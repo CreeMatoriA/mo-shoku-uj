@@ -994,6 +994,44 @@
         </div>
     </div>
 
+    <!-- =====================================================================
+         6. MODÁLIS ABLAK: DIGITÁLIS BÉRLETKÁRTYA (LYUKASZTHATÓ) & E-MAIL ÉRTESÍTŐ
+         ===================================================================== -->
+    <div id="pass-card-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="pass-card-modal-title">
+        <div class="modal-card" style="max-width: 580px;">
+            <div class="modal-header">
+                <h2 id="pass-card-modal-title" class="modal-title">Digitális bérletkártya &amp; értesítő</h2>
+                <button type="button" class="btn btn-sm" data-close-modal="pass-card-modal" aria-label="Ablak bezárása">Bezárás ✕</button>
+            </div>
+
+            <div style="margin-bottom: 16px; border-radius: 12px; overflow: hidden; border: 1px solid var(--accent);">
+                <canvas id="pass-card-canvas" width="900" height="500" style="width: 100%; height: auto; display: block;"></canvas>
+            </div>
+
+            <div class="modal-actions" style="margin-bottom: 16px;">
+                <button type="button" id="pass-download-png-btn" class="btn btn-primary">Bérletkártya letöltése (PNG kép)</button>
+                <a id="pass-email-mailto" class="btn" href="#">E-mail megnyitása (mailto)</a>
+                <button type="button" id="pass-email-copy" class="btn">Szöveg másolása</button>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 8px;">
+                <label for="pass-email-to">Címzett e-mail</label>
+                <input type="text" id="pass-email-to" readonly>
+            </div>
+            <div class="form-group" style="margin-bottom: 8px;">
+                <label for="pass-email-subject">Tárgy</label>
+                <input type="text" id="pass-email-subject" readonly>
+            </div>
+            <div class="form-group" style="margin-bottom: 0;">
+                <label for="pass-email-body">E-mail szövege (a letöltött PNG képet csatolhatod mellé)</label>
+                <textarea id="pass-email-body" style="min-height: 120px;"></textarea>
+            </div>
+            <div id="pass-email-copied" class="alert alert-success hidden" role="status">
+                Az értesítő szövegét a vágólapra másoltuk!
+            </div>
+        </div>
+    </div>
+
     <script>
         (function () {
             const ALL_HOURS = Array.from({ length: 24 }, function (_, i) {
@@ -1673,21 +1711,365 @@
 
             // Bérletek tab
             const passForm = document.getElementById('pass-form');
+            const passCardModal = document.getElementById('pass-card-modal');
+            const passCardCanvas = document.getElementById('pass-card-canvas');
+            const passEmailTo = document.getElementById('pass-email-to');
+            const passEmailSubject = document.getElementById('pass-email-subject');
+            const passEmailBody = document.getElementById('pass-email-body');
+            const passEmailMailto = document.getElementById('pass-email-mailto');
+            const passEmailCopy = document.getElementById('pass-email-copy');
+            const passEmailCopied = document.getElementById('pass-email-copied');
+            const passDownloadPngBtn = document.getElementById('pass-download-png-btn');
+            let activePassObj = null;
+
+            function updatePassMailtoHref() {
+                if (!passEmailMailto || !passEmailTo) return;
+                passEmailMailto.href = 'mailto:' + encodeURIComponent(passEmailTo.value.trim()) +
+                    '?subject=' + encodeURIComponent(passEmailSubject.value.trim()) +
+                    '&body=' + encodeURIComponent(passEmailBody.value);
+            }
+
+            function drawPassCardCanvas(p) {
+                if (!passCardCanvas || !p) return;
+                const ctx = passCardCanvas.getContext('2d');
+                const W = passCardCanvas.width;
+                const H = passCardCanvas.height;
+
+                // 1. Mély sötét háttér + meleg arany középfény
+                const bg = ctx.createLinearGradient(0, 0, W, H);
+                bg.addColorStop(0, '#070709');
+                bg.addColorStop(0.5, '#13110e');
+                bg.addColorStop(1, '#070709');
+                ctx.fillStyle = bg;
+                ctx.fillRect(0, 0, W, H);
+
+                const glow = ctx.createRadialGradient(W * 0.5, 118, 20, W * 0.5, 118, 340);
+                glow.addColorStop(0, 'rgba(200, 169, 126, 0.25)');
+                glow.addColorStop(1, 'rgba(200, 169, 126, 0)');
+                ctx.fillStyle = glow;
+                ctx.fillRect(0, 0, W, H);
+
+                // Shoji-rács a két oldalon
+                ctx.strokeStyle = 'rgba(200, 169, 126, 0.12)';
+                ctx.lineWidth = 1.2;
+                for (let x = 24; x <= 144; x += 40) {
+                    ctx.beginPath(); ctx.moveTo(x, 24); ctx.lineTo(x, H - 24); ctx.stroke();
+                    ctx.beginPath(); ctx.moveTo(W - x, 24); ctx.lineTo(W - x, H - 24); ctx.stroke();
+                }
+                for (let y = 24; y <= H - 24; y += 56) {
+                    ctx.beginPath(); ctx.moveTo(24, y); ctx.lineTo(144, y); ctx.stroke();
+                    ctx.beginPath(); ctx.moveTo(W - 144, y); ctx.lineTo(W - 24, y); ctx.stroke();
+                }
+
+                // Dupla arany keret
+                ctx.strokeStyle = '#c8a97e';
+                ctx.lineWidth = 3;
+                ctx.strokeRect(16, 16, W - 32, H - 32);
+                ctx.strokeStyle = 'rgba(200, 169, 126, 0.35)';
+                ctx.lineWidth = 1;
+                ctx.strokeRect(24, 24, W - 48, H - 48);
+
+                // 2. Központi nagy arany logó (Mo Shoku Therapy Yin-Yang / örvény tartalék rajz)
+                const logoX = W * 0.5;
+                const logoY = 92;
+                const logoR = 46;
+
+                const aura = ctx.createRadialGradient(logoX, logoY, logoR * 0.5, logoX, logoY, logoR * 1.6);
+                aura.addColorStop(0, 'rgba(227, 200, 159, 0.35)');
+                aura.addColorStop(1, 'rgba(227, 200, 159, 0)');
+                ctx.fillStyle = aura;
+                ctx.beginPath();
+                ctx.arc(logoX, logoY, logoR * 1.6, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.beginPath();
+                ctx.arc(logoX, logoY, logoR, 0, Math.PI * 2);
+                ctx.fillStyle = '#0e0c0a';
+                ctx.fill();
+                ctx.strokeStyle = '#e3c89f';
+                ctx.lineWidth = 3;
+                ctx.stroke();
+
+                // Örvény vonalak a logón belül
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(logoX, logoY, logoR - 5, 0, Math.PI * 2);
+                ctx.clip();
+                ctx.strokeStyle = '#e3c89f';
+                ctx.lineWidth = 2.6;
+                for (let t = 0; t < 4; t++) {
+                    ctx.beginPath();
+                    for (let a = 0; a < Math.PI * 3.2; a += 0.15) {
+                        const sr = 2 + a * 3.8;
+                        const sx = logoX + Math.cos(a + t * Math.PI * 0.5) * sr;
+                        const sy = logoY + Math.sin(a + t * Math.PI * 0.5) * sr;
+                        if (a === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+                    }
+                    ctx.stroke();
+                }
+                ctx.restore();
+
+                // 3. Címek
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#e3c89f';
+                ctx.font = 'bold 14px system-ui, sans-serif';
+                ctx.fillText('BUDAPEST  •  ZUGLÓ', W * 0.5, 160);
+
+                ctx.fillStyle = '#c8a97e';
+                ctx.font = 'italic 15px Georgia, serif';
+                ctx.fillText('Csend, egyensúly és valódi figyelem', W * 0.5, 180);
+
+                const total = Math.max(1, Number(p.total) || 5);
+                const used = Math.max(0, total - (Number(p.remaining) || 0));
+
+                ctx.fillStyle = '#f4f1ea';
+                ctx.font = 'bold 34px Georgia, serif';
+                ctx.fillText(total + ' ALKALMAS BÉRLET', W * 0.5, 220);
+
+                // Kis vörös japán pecsét a cím mellett
+                ctx.strokeStyle = '#dc2626';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(W * 0.5 + 195, 192, 32, 32);
+                ctx.fillStyle = '#dc2626';
+                ctx.font = 'bold 15px serif';
+                ctx.fillText('墨', W * 0.5 + 211, 214);
+
+                // Elválasztó vonal
+                ctx.strokeStyle = 'rgba(200, 169, 126, 0.35)';
+                ctx.lineWidth = 1;
+                ctx.beginPath(); ctx.moveTo(110, 240); ctx.lineTo(W - 110, 240); ctx.stroke();
+
+                // 4. Arany érmék (1–5) különböző szögű kardvágásokkal
+                const perRow = Math.min(total, 5);
+                const r = total <= 5 ? 46 : 34;
+                const gapX = Math.min(138, (W - 220) / perRow);
+                const startX = W * 0.5 - ((perRow - 1) * gapX) / 2;
+                const cy = 308;
+
+                // Minden alkalomnak saját kardvágás-szöge (radiánban)
+                const slashAngles = [-0.55, 0.48, -1.15, 0.25, -0.82];
+
+                for (let i = 0; i < total; i++) {
+                    const cx = startX + (i % perRow) * gapX;
+                    const isUsed = i < used;
+                    const angle = slashAngles[i % slashAngles.length];
+
+                    if (isUsed) {
+                        // Félbevágott, látványosan szétcsúszott és kissé elfordult érme két félben
+                        const sep = 11;
+                        const dx = Math.sin(angle) * sep;
+                        const dy = -Math.cos(angle) * sep;
+
+                        [-1, 1].forEach(function (side) {
+                            ctx.save();
+                            // Az alsó/jobb fél jobban elcsúszik és enyhén megdől, mintha lecsúszna
+                            const driftX = side === 1 ? Math.cos(angle) * 6 : -Math.cos(angle) * 3;
+                            const driftY = side === 1 ? 8 : -2;
+                            ctx.translate(cx + side * dx + driftX, cy + side * dy + driftY);
+                            ctx.rotate(angle + (side === 1 ? 0.14 : -0.04));
+                            ctx.beginPath();
+                            ctx.rect(-r - 8, side === -1 ? -r - 8 : 1, (r + 8) * 2, r + 8);
+                            ctx.clip();
+                            ctx.rotate(-angle);
+
+                            const coinGrad = ctx.createRadialGradient(-8, -8, 4, 0, 0, r);
+                            coinGrad.addColorStop(0, '#f7e5be');
+                            coinGrad.addColorStop(0.7, '#b89258');
+                            coinGrad.addColorStop(1, '#5e4522');
+                            ctx.beginPath();
+                            ctx.arc(0, 0, r, 0, Math.PI * 2);
+                            ctx.fillStyle = coinGrad;
+                            ctx.fill();
+                            ctx.strokeStyle = '#e3c89f';
+                            ctx.lineWidth = 3;
+                            ctx.stroke();
+
+                            ctx.fillStyle = '#1b140b';
+                            ctx.font = 'bold ' + Math.round(r * 0.72) + 'px Georgia, serif';
+                            ctx.textBaseline = 'middle';
+                            ctx.fillText(String(i + 1), 0, 2);
+                            ctx.restore();
+                        });
+
+                        // Látványos, széles kardvágás-villanás és szikrák a két fél között
+                        ctx.save();
+                        ctx.translate(cx, cy);
+                        ctx.rotate(angle);
+                        // Külső vörös aura
+                        ctx.strokeStyle = '#ef4444';
+                        ctx.lineWidth = 5;
+                        ctx.shadowColor = '#ef4444';
+                        ctx.shadowBlur = 16;
+                        ctx.beginPath();
+                        ctx.moveTo(-r - 20, 0);
+                        ctx.lineTo(r + 20, 0);
+                        ctx.stroke();
+                        // Belső tűéles fehér penge-csík
+                        ctx.shadowBlur = 8;
+                        ctx.strokeStyle = '#ffffff';
+                        ctx.lineWidth = 2.4;
+                        ctx.beginPath();
+                        ctx.moveTo(-r - 24, 0);
+                        ctx.lineTo(r + 24, 0);
+                        ctx.stroke();
+                        // Apró arany/fehér szikrák a vágás mentén
+                        ctx.fillStyle = '#fef08a';
+                        ctx.shadowColor = '#facc15';
+                        ctx.shadowBlur = 6;
+                        [[-r * 0.6, -12, 2.5], [r * 0.4, 14, 2.8], [r * 0.85, -9, 2], [-r * 0.2, 16, 2.2]].forEach(function (sp) {
+                            ctx.beginPath();
+                            ctx.arc(sp[0], sp[1], sp[2], 0, Math.PI * 2);
+                            ctx.fill();
+                        });
+                        ctx.restore();
+                    } else {
+                        // Ép arany érme
+                        const coinGrad = ctx.createRadialGradient(cx - 10, cy - 10, 4, cx, cy, r);
+                        coinGrad.addColorStop(0, '#f7e5be');
+                        coinGrad.addColorStop(0.68, '#c8a165');
+                        coinGrad.addColorStop(1, '#6b4f26');
+                        ctx.beginPath();
+                        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+                        ctx.fillStyle = coinGrad;
+                        ctx.fill();
+                        ctx.strokeStyle = '#f4e1ba';
+                        ctx.lineWidth = 3;
+                        ctx.stroke();
+
+                        ctx.strokeStyle = 'rgba(20, 14, 8, 0.45)';
+                        ctx.lineWidth = 1.5;
+                        ctx.beginPath();
+                        ctx.arc(cx, cy, r - 8, 0, Math.PI * 2);
+                        ctx.stroke();
+
+                        ctx.fillStyle = '#1a120a';
+                        ctx.font = 'bold ' + Math.round(r * 0.72) + 'px Georgia, serif';
+                        ctx.textBaseline = 'middle';
+                        ctx.fillText(String(i + 1), cx, cy + 2);
+                    }
+                    ctx.textBaseline = 'alphabetic';
+                }
+
+                // 5. Kis szamuráj sziluett mindig az utoljára elhasznált szám mellett
+                if (used > 0) {
+                    const lastIdx = Math.min(used - 1, perRow - 1);
+                    const sx = startX + lastIdx * gapX + r * 0.72;
+                    const sy = cy + r * 0.78;
+                    ctx.save();
+                    ctx.translate(sx, sy);
+                    ctx.fillStyle = '#0c0c0e';
+                    ctx.strokeStyle = '#e3c89f';
+                    ctx.lineWidth = 1.5;
+                    // Test / köpeny
+                    ctx.beginPath();
+                    ctx.moveTo(-12, 16); ctx.lineTo(-6, -12); ctx.lineTo(8, -10); ctx.lineTo(14, 16); ctx.closePath();
+                    ctx.fill(); ctx.stroke();
+                    // Fej + szamuráj kalap (kasa)
+                    ctx.beginPath(); ctx.arc(1, -18, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                    ctx.beginPath(); ctx.moveTo(-14, -22); ctx.lineTo(1, -30); ctx.lineTo(16, -22); ctx.closePath();
+                    ctx.fill(); ctx.stroke();
+                    // Katana kard
+                    ctx.strokeStyle = '#f8fafc';
+                    ctx.lineWidth = 2.2;
+                    ctx.beginPath(); ctx.moveTo(4, -6); ctx.lineTo(28, -28); ctx.stroke();
+                    ctx.restore();
+                }
+
+                // 6. Tulajdonos + automatikus +6 hónap lejárati dátum
+                const expDate = new Date();
+                expDate.setMonth(expDate.getMonth() + 6);
+                const expStr = expDate.getFullYear() + '. ' +
+                    String(expDate.getMonth() + 1).padStart(2, '0') + '. ' +
+                    String(expDate.getDate()).padStart(2, '0') + '.';
+
+                ctx.textAlign = 'left';
+                ctx.fillStyle = '#c8a97e';
+                ctx.font = 'bold 17px system-ui, sans-serif';
+                ctx.fillText('Tulajdonos:', 210, 404);
+                ctx.fillStyle = '#f4f1ea';
+                ctx.font = 'bold 20px Georgia, serif';
+                ctx.fillText(p.name || 'Vendég', 326, 404);
+
+                ctx.fillStyle = '#c8a97e';
+                ctx.font = 'bold 17px system-ui, sans-serif';
+                ctx.fillText('Érvényes:', 210, 434);
+                ctx.fillStyle = '#f4f1ea';
+                ctx.font = '18px system-ui, sans-serif';
+                ctx.fillText(expStr + '  (vásárlástól számított fél évig)', 326, 434);
+
+                // Lábléc
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#9ca3af';
+                ctx.font = '14px system-ui, sans-serif';
+                ctx.fillText('www.moshokutherapy.hu  •  Budapest, Zugló  •  +36 70 433 5545', W * 0.5, H - 32);
+                ctx.textAlign = 'left';
+            }
+
+            function openPassCardModal(p, mode) {
+                activePassObj = p;
+                drawPassCardCanvas(p);
+                passEmailTo.value = p.email || '';
+                if (mode === 'new') {
+                    passEmailSubject.value = 'Moshoku Therapy — Bérlet aktiválva (' + p.total + ' alkalom)';
+                    passEmailBody.value =
+                        'Kedves ' + p.name + '!\n\n' +
+                        'Köszönjük a bizalmadat! A(z) ' + p.treatment + ' bérletedet aktiváltuk.\n' +
+                        'Jelenlegi egyenleged: ' + p.remaining + ' / ' + p.total + ' alkalom.\n\n' +
+                        'A csatolt digitális bérletkártyán bármikor követheted a felhasznált alkalmaidat.\n\n' +
+                        'Várunk szeretettel,\nMoshoku Therapy';
+                } else {
+                    const leftText = p.remaining === 0
+                        ? 'A bérleted minden alkalma elfogyott (0 / ' + p.total + '). Köszönjük, hogy minket választottál!'
+                        : 'Már csak ' + p.remaining + ' alkalom maradt a bérletedből (' + p.remaining + ' / ' + p.total + ').';
+                    passEmailSubject.value = 'Moshoku Therapy — Bérlet egyenleg értesítő (' + p.remaining + '/' + p.total + ')';
+                    passEmailBody.value =
+                        'Kedves ' + p.name + '!\n\n' +
+                        'Levontunk 1 alkalmat a(z) ' + p.treatment + ' bérletedből.\n' +
+                        leftText + '\n\n' +
+                        'Üdvözlettel,\nMoshoku Therapy';
+                }
+                passEmailCopied.classList.add('hidden');
+                updatePassMailtoHref();
+                passCardModal.classList.remove('hidden');
+            }
+
+            if (passEmailBody) passEmailBody.addEventListener('input', updatePassMailtoHref);
+            if (passEmailCopy) {
+                passEmailCopy.addEventListener('click', function () {
+                    passEmailBody.select();
+                    try { document.execCommand('copy'); } catch (err) {}
+                    passEmailCopied.classList.remove('hidden');
+                });
+            }
+            if (passDownloadPngBtn) {
+                passDownloadPngBtn.addEventListener('click', function () {
+                    if (!passCardCanvas || !activePassObj) return;
+                    const a = document.createElement('a');
+                    a.href = passCardCanvas.toDataURL('image/png');
+                    a.download = 'moshoku-berlet-' + (activePassObj.remaining) + '-' + (activePassObj.total) + '.png';
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                });
+            }
+
             if (passForm) {
                 passForm.addEventListener('submit', function (e) {
                     e.preventDefault();
                     const total = Number(document.getElementById('pass-total').value) || 5;
-                    state.passes.push({
+                    const newPass = {
                         id: 'pass_' + Date.now(),
                         name: document.getElementById('pass-name').value.trim(),
                         email: document.getElementById('pass-email').value.trim().toLowerCase(),
                         treatment: document.getElementById('pass-treatment').value.trim(),
                         total: total,
                         remaining: total
-                    });
+                    };
+                    state.passes.push(newPass);
                     saveState();
                     passForm.reset();
                     renderAll();
+                    announce('Új bérlet rögzítve: ' + newPass.name + ' (' + newPass.total + ' alkalom).');
                 });
             }
 
@@ -1702,13 +2084,29 @@
                     const tr = document.createElement('tr');
                     tr.innerHTML = '<td><strong>' + escapeHtml(p.name) + '</strong></td><td>' + escapeHtml(p.email) + '</td><td>' + escapeHtml(p.treatment) + '</td><td><strong>' + p.remaining + ' / ' + p.total + '</strong> alkalom</td>';
                     const td = document.createElement('td');
+                    td.className = 'table-actions';
+
                     const mBtn = document.createElement('button');
                     mBtn.className = 'btn btn-sm btn-primary';
                     mBtn.textContent = '−1 alkalom';
                     mBtn.addEventListener('click', function () {
-                        if (p.remaining > 0) { p.remaining--; saveState(); renderAll(); }
+                        if (p.remaining > 0) {
+                            p.remaining--;
+                            saveState();
+                            renderAll();
+                            announce(p.name + ': levonva 1 alkalom, maradék ' + p.remaining + ' / ' + p.total + '.');
+                        }
                     });
+
+                    const cBtn = document.createElement('button');
+                    cBtn.className = 'btn btn-sm';
+                    cBtn.textContent = 'Kártya / E-mail';
+                    cBtn.addEventListener('click', function () {
+                        openPassCardModal(p, 'deduct');
+                    });
+
                     td.appendChild(mBtn);
+                    td.appendChild(cBtn);
                     tr.appendChild(td);
                     tbody.appendChild(tr);
                 });

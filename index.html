@@ -202,6 +202,29 @@
         .hero-caption {
             text-align: center;
             max-width: 640px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Kiemelt mozgó logó a főoldal tetején */
+        .hero-logo-wrap {
+            width: 112px;
+            height: 112px;
+            border-radius: 50%;
+            padding: 5px;
+            margin-bottom: 14px;
+            border: 1.5px solid var(--border-accent);
+            background: #000000;
+            box-shadow: 0 0 36px rgba(200, 169, 126, 0.28), 0 12px 28px rgba(0, 0, 0, 0.75);
+        }
+
+        .hero-logo-img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            display: block;
         }
 
         .hero-eyebrow {
@@ -836,6 +859,9 @@
         <section id="tab-kezdolap" class="page-section">
             <div class="hero-wrapper">
                 <div class="hero-caption">
+                    <div class="hero-logo-wrap" aria-hidden="true">
+                        <img src="logogif.gif" alt="Mo Shoku Therapy mozgó logó" class="hero-logo-img" onerror="this.parentElement.style.display='none'">
+                    </div>
                     <div class="hero-eyebrow">Budapest • Zugló</div>
                     <h1 class="hero-title">Csend, egyensúly és valódi figyelem</h1>
                     <p class="hero-subtitle">Lépj be a nyugalom terébe — nyisd ki a shoji ajtókat a gyors online időpontfoglaláshoz.</p>
@@ -1350,51 +1376,121 @@
             document.querySelectorAll('[data-book]').forEach(function (btn) {
                 btn.addEventListener('click', function (e) {
                     e.stopPropagation();
-                    const val = btn.getAttribute('data-book');
-                    if (bookTreatment && val) bookTreatment.value = val;
+                    const treatment = btn.getAttribute('data-book');
+                    if (bookTreatment && treatment) {
+                        bookTreatment.value = treatment;
+                    }
                     switchTab('kezdolap');
-                    setTimeout(function () { setDoorsOpen(true); }, 120);
+                    setTimeout(function () {
+                        setDoorsOpen(true);
+                    }, 120);
                 });
             });
 
-            document.querySelectorAll('#tab-kezelesek .card').forEach(function (card) {
-                card.addEventListener('click', function () {
-                    card.classList.toggle('is-revealed');
-                });
-            });
-
-            // Mai dátum és idősávok
+            // Mai dátum, max 1 hét előre (adminból szinkronizálva) és idősávok
             const today = new Date();
             const todayStr = today.getFullYear() + '-' +
                 String(today.getMonth() + 1).padStart(2, '0') + '-' +
                 String(today.getDate()).padStart(2, '0');
             if (bookDate) {
-                bookDate.min = todayStr;
-                bookDate.value = todayStr;
-            }
-
-            function populateTimes() {
-                if (!bookTime) return;
-                let startH = 9, endH = 19;
+                let maxDays = 7;
                 try {
                     const raw = localStorage.getItem(SYNC_KEY);
                     if (raw) {
                         const parsed = JSON.parse(raw);
-                        if (parsed && parsed.window) {
-                            startH = parseInt(parsed.window.startHour, 10) || 9;
-                            endH = parseInt(parsed.window.endHour, 10) || 19;
-                        }
+                        if (parsed && parsed.maxDaysAhead) maxDays = Number(parsed.maxDaysAhead) || 7;
                     }
                 } catch (err) {}
+                const maxD = new Date(today.getFullYear(), today.getMonth(), today.getDate() + Math.max(0, maxDays - 1));
+                const maxStr = maxD.getFullYear() + '-' +
+                    String(maxD.getMonth() + 1).padStart(2, '0') + '-' +
+                    String(maxD.getDate()).padStart(2, '0');
+                bookDate.min = todayStr;
+                bookDate.max = maxStr;
+                bookDate.value = todayStr;
+            }
 
+            function populateTimes() {
+                if (!bookTime || !bookDate) return;
+                const selectedDate = bookDate.value || todayStr;
+
+                let syncData = null;
+                try {
+                    const raw = localStorage.getItem(SYNC_KEY);
+                    if (raw) syncData = JSON.parse(raw);
+                } catch (err) {}
+
+                const parts = String(selectedDate).split('-').map(Number);
+                const dObj = new Date(parts[0], parts[1] - 1, parts[2]);
+                const isWeekend = dObj.getDay() === 0 || dObj.getDay() === 6;
+
+                const closedDates = (syncData && syncData.closedDates) || {};
+                const openDates = (syncData && syncData.openDates) || {};
+                const customWindows = (syncData && syncData.customWindows) || {};
+                const slots = (syncData && syncData.slots && syncData.slots[selectedDate]) || {};
+
+                // Megnézzük, hogy 90 perces kezelést választott-e a vendég (ha igen, +30 perc pihi miatt 2 órát foglal)
+                const is90Min = bookTreatment && bookTreatment.value.includes('90 perc');
+
+                // Ha a nap le van zárva (és nincs egyedileg megnyitva)
+                const isClosed = Boolean(closedDates[selectedDate]) && !openDates[selectedDate];
                 bookTime.innerHTML = '';
+                if (isClosed) {
+                    const opt = document.createElement('option');
+                    opt.value = '';
+                    opt.textContent = 'Ez a nap zárva van — válassz másik napot';
+                    opt.disabled = true;
+                    opt.selected = true;
+                    bookTime.appendChild(opt);
+                    return;
+                }
+
+                // Egyedi időablak -> egyébként hétvégi/hétköznapi Quick menüs ablak
+                let startH = 10, endH = 19;
+                if (customWindows[selectedDate]) {
+                    startH = parseInt(customWindows[selectedDate].start, 10) || 10;
+                    endH = parseInt(customWindows[selectedDate].end, 10) || 19;
+                } else if (syncData && syncData.window) {
+                    startH = parseInt(isWeekend ? syncData.window.weekendStartHour : syncData.window.startHour, 10) || 10;
+                    endH = parseInt(isWeekend ? syncData.window.weekendEndHour : syncData.window.endHour, 10) || 19;
+                }
+
+                let added = 0;
                 for (let h = startH; h < endH; h++) {
                     const t = String(h).padStart(2, '0') + ':00';
+                    const st = slots[t];
+                    if (st === 'closed' || st === 'booked') continue;
+
+                    // 90 perces kezelésnél ellenőrizzük a következő órát is (30 perc pihenőidőhöz)
+                    if (is90Min) {
+                        if (h + 1 >= endH) continue;
+                        const nextT = String(h + 1).padStart(2, '0') + ':00';
+                        const nextSt = slots[nextT];
+                        if (nextSt === 'closed' || nextSt === 'booked') continue;
+                    }
+
                     const opt = document.createElement('option');
                     opt.value = t;
-                    opt.textContent = t;
+                    opt.textContent = is90Min ? (t + ' (90 perc + 30p pihi)') : t;
+                    bookTime.appendChild(opt);
+                    added++;
+                }
+
+                if (added === 0) {
+                    const opt = document.createElement('option');
+                    opt.value = '';
+                    opt.textContent = 'Nincs szabad időpont ezen a napon';
+                    opt.disabled = true;
+                    opt.selected = true;
                     bookTime.appendChild(opt);
                 }
+            }
+
+            if (bookDate) {
+                bookDate.addEventListener('change', populateTimes);
+            }
+            if (bookTreatment) {
+                bookTreatment.addEventListener('change', populateTimes);
             }
 
             populateTimes();
@@ -1408,6 +1504,7 @@
                     const date = bookDate.value;
                     const time = bookTime.value;
                     const treatment = bookTreatment.value;
+                    const is90Min = treatment.includes('90 perc');
 
                     try {
                         const ADMIN_KEY = 'moshoku_admin_state_v1';
@@ -1426,6 +1523,23 @@
                             email: email,
                             notes: 'Online foglalás a weboldalról'
                         };
+
+                        // 90 perces kezelésnél a következő órát is lefoglaljuk (30 perc pihenőidő)
+                        if (is90Min) {
+                            const nextHour = parseInt(time.split(':')[0], 10) + 1;
+                            const nextTime = String(nextHour).padStart(2, '0') + ':00';
+                            adminState.slotsByDate[date][nextTime] = 'green';
+                            adminState.bookings[date + '_' + nextTime] = {
+                                date: date,
+                                time: nextTime,
+                                name: name + ' (90p + pihi)',
+                                treatment: treatment,
+                                phone: phone,
+                                email: email,
+                                notes: 'Automatikusan blokkolva a 90 perces kezelés és a 30 perc pihenő miatt'
+                            };
+                        }
+
                         localStorage.setItem(ADMIN_KEY, JSON.stringify(adminState));
                     } catch (err) {}
 

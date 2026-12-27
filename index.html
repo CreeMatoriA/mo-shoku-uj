@@ -626,6 +626,49 @@
             gap: 12px;
         }
 
+        .card-options {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: auto;
+            padding-top: 10px;
+            border-top: 1px solid var(--border);
+        }
+
+        .card-option-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 8px 10px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .card-option-info {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            min-width: 0;
+        }
+
+        .card-option-label {
+            font-size: 0.84rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .card-option-prices {
+            display: flex;
+            align-items: baseline;
+            gap: 6px;
+        }
+
+        .card-option-prices .price-new {
+            font-size: 1rem;
+        }
+
         .card-price {
             display: flex;
             flex-direction: column;
@@ -721,20 +764,20 @@
         <div class="header-inner">
             <button type="button" id="menu-toggle" class="menu-toggle" aria-label="Menü megnyitása" aria-expanded="false">☰</button>
 
+            <nav id="mobile-nav" class="mobile-nav hidden" aria-label="Mobil navigáció">
+                <a href="#kezdolap" class="nav-link active" data-tab="kezdolap">Kezdőlap</a>
+                <a href="#kezelesek" class="nav-link" data-tab="kezelesek">Kezelések</a>
+                <a href="#rolunk" class="nav-link" data-tab="rolunk">Rólam</a>
+                <a href="#ertekelesek" class="nav-link" data-tab="ertekelesek">Értékelések</a>
+                <a href="#hazirend" class="nav-link" data-tab="hazirend">Házirend</a>
+                <a href="#kapcsolat" class="nav-link" data-tab="kapcsolat">Kapcsolat</a>
+            </nav>
+
             <button type="button" class="brand-btn" data-tab="kezdolap" aria-label="Mo Shoku Therapy kezdőlap">
                 <span class="brand-name">Mo Shoku Therapy</span>
                 <img src="logogif.gif" alt="Mo Shoku Therapy logó" class="brand-logo-img" onerror="this.style.display='none'">
             </button>
         </div>
-
-        <nav id="mobile-nav" class="mobile-nav hidden" aria-label="Mobil navigáció">
-            <a href="#kezdolap" class="nav-link active" data-tab="kezdolap">Kezdőlap</a>
-            <a href="#kezelesek" class="nav-link" data-tab="kezelesek">Kezelések</a>
-            <a href="#rolunk" class="nav-link" data-tab="rolunk">Rólam</a>
-            <a href="#ertekelesek" class="nav-link" data-tab="ertekelesek">Értékelések</a>
-            <a href="#hazirend" class="nav-link" data-tab="hazirend">Házirend</a>
-            <a href="#kapcsolat" class="nav-link" data-tab="kapcsolat">Kapcsolat</a>
-        </nav>
     </header>
 
     <main>
@@ -899,141 +942,120 @@
              ================================================================= -->
         <section id="tab-kezelesek" class="page-section hidden">
             <h2 class="section-title">Kezelések és árak</h2>
-            <p class="section-lead">Az árak tájékoztató jellegűek és magánszemélyeknek szólnak. Céges partnereimnek személyre szabott ajánlatot készítek.</p>
+            <p class="section-lead">Minden kezelésből egyetlen kártyát látsz — vidd rá az egeret (vagy koppints rá) az összes választható időtartamhoz és árhoz.</p>
 
             <div class="cards-grid">
+                <!-- 1. Svédmasszázs (3 opció egy kártyán) -->
                 <article class="card">
                     <div class="card-gif-layer">
-                        <img src="svedgif.gif" alt="Svédmasszázs – Hát / nyak / váll" onerror="this.style.display='none'">
-                        <div class="card-gif-caption"><h3>Svédmasszázs – Hát</h3><span>30 perc</span></div>
-                    </div>
-                    <div class="card-content">
-                        <div class="card-top">
-                            <span class="card-tag">Frissítő</span>
-                            <span class="card-duration">30 perc</span>
-                        </div>
-                        <h3 class="card-title">Svédmasszázs – Hát / nyak / váll</h3>
-                        <p class="card-desc">Célzott, lazító masszázs az ülőmunkából eredő nyak-, váll- és hátfeszültség gyors oldására.</p>
-                        <div class="card-footer">
-                            <div class="card-price">
-                                <span class="price-old">7 500 Ft</span>
-                                <span class="price-new">6 500 Ft</span>
-                            </div>
-                            <button type="button" class="btn btn-lilac" data-book="Svédmasszázs – Hát / nyak / váll (30 perc) – 6 500 Ft">Foglalás</button>
-                        </div>
-                    </div>
-                </article>
-
-                <article class="card">
-                    <div class="card-gif-layer">
-                        <img src="svedgif.gif" alt="Svédmasszázs – Teljes test" onerror="this.style.display='none'">
-                        <div class="card-gif-caption"><h3>Svédmasszázs – Teljes test</h3><span>60 perc</span></div>
+                        <img src="svedgif.gif" alt="Svédmasszázs" onerror="this.style.display='none'">
+                        <div class="card-gif-caption"><h3>Svédmasszázs</h3><span>30 / 60 / 90 perc</span></div>
                     </div>
                     <div class="card-content">
                         <div class="card-top">
                             <span class="card-tag">Klasszikus</span>
-                            <span class="card-duration">60 perc</span>
+                            <span class="card-duration">30–90 perc</span>
                         </div>
-                        <h3 class="card-title">Svédmasszázs – Teljes test</h3>
-                        <p class="card-desc">Átfogó, keringést serkentő és izomlazító kezelés az egész test megújulásáért és pihenéséért.</p>
-                        <div class="card-footer">
-                            <div class="card-price">
-                                <span class="price-old">13 500 Ft</span>
-                                <span class="price-new">11 500 Ft</span>
+                        <h3 class="card-title">Svédmasszázs</h3>
+                        <p class="card-desc">Átfogó, keringést serkentő és izomlazító kezelés az ülőmunkából eredő feszültség oldására és a teljes megújulásért.</p>
+                        <div class="card-options">
+                            <div class="card-option-row">
+                                <div class="card-option-info">
+                                    <span class="card-option-label">Hát / nyak / váll (30 perc)</span>
+                                    <div class="card-option-prices"><span class="price-old">7 500 Ft</span><span class="price-new">6 500 Ft</span></div>
+                                </div>
+                                <button type="button" class="btn btn-lilac" data-book="Svédmasszázs – Hát / nyak / váll (30 perc) – 6 500 Ft">Foglalás</button>
                             </div>
-                            <button type="button" class="btn btn-lilac" data-book="Svédmasszázs – Teljes test (60 perc) – 11 500 Ft">Foglalás</button>
+                            <div class="card-option-row">
+                                <div class="card-option-info">
+                                    <span class="card-option-label">Teljes test (60 perc)</span>
+                                    <div class="card-option-prices"><span class="price-old">13 500 Ft</span><span class="price-new">11 500 Ft</span></div>
+                                </div>
+                                <button type="button" class="btn btn-lilac" data-book="Svédmasszázs – Teljes test (60 perc) – 11 500 Ft">Foglalás</button>
+                            </div>
+                            <div class="card-option-row">
+                                <div class="card-option-info">
+                                    <span class="card-option-label">Teljes test (90 perc)</span>
+                                    <div class="card-option-prices"><span class="price-old">19 000 Ft</span><span class="price-new">16 500 Ft</span></div>
+                                </div>
+                                <button type="button" class="btn btn-lilac" data-book="Svédmasszázs – Teljes test (90 perc) – 16 500 Ft">Foglalás</button>
+                            </div>
                         </div>
                     </div>
                 </article>
 
-                <article class="card">
-                    <div class="card-gif-layer">
-                        <img src="svedgif.gif" alt="Svédmasszázs – Teljes test 90 perc" onerror="this.style.display='none'">
-                        <div class="card-gif-caption"><h3>Svédmasszázs – Teljes test</h3><span>90 perc</span></div>
-                    </div>
-                    <div class="card-content">
-                        <div class="card-top">
-                            <span class="card-tag">Mélyrelaxáció</span>
-                            <span class="card-duration">90 perc</span>
-                        </div>
-                        <h3 class="card-title">Svédmasszázs – Teljes test</h3>
-                        <p class="card-desc">Hosszabb, alapos teljes testmasszázs, amely extra időt hagy a mélyen letapadt izmok oldására.</p>
-                        <div class="card-footer">
-                            <div class="card-price">
-                                <span class="price-old">19 000 Ft</span>
-                                <span class="price-new">16 500 Ft</span>
-                            </div>
-                            <button type="button" class="btn btn-lilac" data-book="Svédmasszázs – Teljes test (90 perc) – 16 500 Ft">Foglalás</button>
-                        </div>
-                    </div>
-                </article>
-
+                <!-- 2. Trigger pont masszázs (3 opció egy kártyán) -->
                 <article class="card">
                     <div class="card-gif-layer">
                         <img src="triggergif.gif" alt="Trigger pont masszázs" onerror="this.style.display='none'">
-                        <div class="card-gif-caption"><h3>Trigger pont masszázs</h3><span>60 perc</span></div>
+                        <div class="card-gif-caption"><h3>Trigger pont masszázs</h3><span>30 / 60 / 90 perc</span></div>
                     </div>
                     <div class="card-content">
                         <div class="card-top">
                             <span class="card-tag">Célzott</span>
-                            <span class="card-duration">60 perc</span>
+                            <span class="card-duration">30–90 perc</span>
                         </div>
                         <h3 class="card-title">Trigger pont masszázs</h3>
                         <p class="card-desc">A feszült izomcsomók célzott oldása, hogy csökkenjen a fájdalom és helyreálljon az izmok harmóniája.</p>
-                        <div class="card-footer">
-                            <div class="card-price">
-                                <span class="price-old">13 500 Ft</span>
-                                <span class="price-new">11 500 Ft</span>
+                        <div class="card-options">
+                            <div class="card-option-row">
+                                <div class="card-option-info">
+                                    <span class="card-option-label">30 perc</span>
+                                    <div class="card-option-prices"><span class="price-old">7 500 Ft</span><span class="price-new">6 500 Ft</span></div>
+                                </div>
+                                <button type="button" class="btn btn-lilac" data-book="Trigger pont masszázs (30 perc) – 6 500 Ft">Foglalás</button>
                             </div>
-                            <button type="button" class="btn btn-lilac" data-book="Trigger pont masszázs (60 perc) – 11 500 Ft">Foglalás</button>
+                            <div class="card-option-row">
+                                <div class="card-option-info">
+                                    <span class="card-option-label">60 perc</span>
+                                    <div class="card-option-prices"><span class="price-old">13 500 Ft</span><span class="price-new">11 500 Ft</span></div>
+                                </div>
+                                <button type="button" class="btn btn-lilac" data-book="Trigger pont masszázs (60 perc) – 11 500 Ft">Foglalás</button>
+                            </div>
+                            <div class="card-option-row">
+                                <div class="card-option-info">
+                                    <span class="card-option-label">90 perc</span>
+                                    <div class="card-option-prices"><span class="price-old">19 000 Ft</span><span class="price-new">16 500 Ft</span></div>
+                                </div>
+                                <button type="button" class="btn btn-lilac" data-book="Trigger pont masszázs (90 perc) – 16 500 Ft">Foglalás</button>
+                            </div>
                         </div>
                     </div>
                 </article>
 
+                <!-- 3. Shiatsu kezelés (2 opció egy kártyán) -->
                 <article class="card">
                     <div class="card-gif-layer">
-                        <img src="shiatsugif.gif" alt="Shiatsu kezelés 60 perc" onerror="this.style.display='none'">
-                        <div class="card-gif-caption"><h3>Shiatsu kezelés</h3><span>60 perc</span></div>
+                        <img src="shiatsugif.gif" alt="Shiatsu kezelés" onerror="this.style.display='none'">
+                        <div class="card-gif-caption"><h3>Shiatsu kezelés</h3><span>60 / 90 perc</span></div>
                     </div>
                     <div class="card-content">
                         <div class="card-top">
                             <span class="card-tag">Kezelő szint</span>
-                            <span class="card-duration">60 perc</span>
+                            <span class="card-duration">60–90 perc</span>
                         </div>
                         <h3 class="card-title">Shiatsu kezelés</h3>
                         <p class="card-desc">Hagyományos japán ujjnyomásos kezelés az energiaáramlás harmonizálásáért és a stressz oldásáért.</p>
-                        <div class="card-footer">
-                            <div class="card-price">
-                                <span class="price-old">15 000 Ft</span>
-                                <span class="price-new">12 500 Ft</span>
+                        <div class="card-options">
+                            <div class="card-option-row">
+                                <div class="card-option-info">
+                                    <span class="card-option-label">60 perc (alap)</span>
+                                    <div class="card-option-prices"><span class="price-old">15 000 Ft</span><span class="price-new">12 500 Ft</span></div>
+                                </div>
+                                <button type="button" class="btn btn-lilac" data-book="Shiatsu kezelés (60 perc) – 12 500 Ft">Foglalás</button>
                             </div>
-                            <button type="button" class="btn btn-lilac" data-book="Shiatsu kezelés (60 perc) – 12 500 Ft">Foglalás</button>
+                            <div class="card-option-row">
+                                <div class="card-option-info">
+                                    <span class="card-option-label">90 perc (mély)</span>
+                                    <div class="card-option-prices"><span class="price-old">20 500 Ft</span><span class="price-new">17 500 Ft</span></div>
+                                </div>
+                                <button type="button" class="btn btn-lilac" data-book="Shiatsu kezelés (90 perc) – 17 500 Ft">Foglalás</button>
+                            </div>
                         </div>
                     </div>
                 </article>
 
-                <article class="card">
-                    <div class="card-gif-layer">
-                        <img src="shiatsugif.gif" alt="Shiatsu kezelés 90 perc" onerror="this.style.display='none'">
-                        <div class="card-gif-caption"><h3>Shiatsu kezelés</h3><span>90 perc</span></div>
-                    </div>
-                    <div class="card-content">
-                        <div class="card-top">
-                            <span class="card-tag">Kezelő szint</span>
-                            <span class="card-duration">90 perc</span>
-                        </div>
-                        <h3 class="card-title">Shiatsu kezelés</h3>
-                        <p class="card-desc">Mély, teljes testre kiterjedő japán shiatsu kezelés extra idővel a teljes feltöltődésért.</p>
-                        <div class="card-footer">
-                            <div class="card-price">
-                                <span class="price-old">20 500 Ft</span>
-                                <span class="price-new">17 500 Ft</span>
-                            </div>
-                            <button type="button" class="btn btn-lilac" data-book="Shiatsu kezelés (90 perc) – 17 500 Ft">Foglalás</button>
-                        </div>
-                    </div>
-                </article>
-
+                <!-- 4. Talpreflexológia -->
                 <article class="card">
                     <div class="card-gif-layer">
                         <img src="talpgif.gif" alt="Talpreflexológia" onerror="this.style.display='none'">
@@ -1056,6 +1078,7 @@
                     </div>
                 </article>
 
+                <!-- 5. Manager / Irodai -->
                 <article class="card">
                     <div class="card-gif-layer">
                         <img src="managergif.gif" alt="Manager / Irodai / Székes masszázs" onerror="this.style.display='none'">
@@ -1078,6 +1101,7 @@
                     </div>
                 </article>
 
+                <!-- 6. Champi -->
                 <article class="card">
                     <div class="card-gif-layer">
                         <img src="champigif.gif" alt="Champi – Fej- és hátmasszázs" onerror="this.style.display='none'">

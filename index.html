@@ -268,14 +268,23 @@
             display: flex;
             flex-direction: column;
             justify-content: center;
+            opacity: 0;
+            transition: opacity 0.65s ease;
+        }
+
+        .shoji-stage.is-open .shoji-interior {
+            opacity: 1;
+            transition: opacity 0.9s ease 0.35s;
         }
 
         .booking-card {
-            background: rgba(12, 12, 14, 0.92);
-            border: 1px solid var(--border-accent);
+            background: rgba(12, 12, 14, 0.88);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(227, 200, 159, 0.55);
             border-radius: var(--radius);
-            padding: 22px 20px;
-            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
+            padding: 24px 22px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.78);
         }
 
         .booking-card h2 {
@@ -314,12 +323,18 @@
 
         .form-control {
             width: 100%;
-            min-height: 44px;
-            padding: 10px 12px;
+            min-height: 46px;
+            padding: 10px 14px;
             border-radius: var(--radius-sm);
-            border: 1px solid var(--border);
-            background: var(--bg-input);
-            color: var(--text-main);
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            background: rgba(20, 20, 24, 0.96);
+            color: #ffffff;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--accent-bright);
+            box-shadow: 0 0 0 3px rgba(200, 169, 126, 0.25);
         }
 
         .form-control:focus {
@@ -385,24 +400,58 @@
             z-index: 5;
             display: flex;
             cursor: pointer;
-            transition: pointer-events 0.2s ease;
+            background: #140b06;
+            transition: background-color 1.1s ease, pointer-events 0.2s ease;
         }
 
         .shoji-stage.is-open .shoji-doors {
             pointer-events: none;
+            background: transparent;
+        }
+
+        .shoji-doors > .shoji-svg {
+            transition: opacity 1.1s ease;
+        }
+
+        .shoji-stage.is-open .shoji-doors > .shoji-svg {
+            opacity: 0;
+        }
+
+        /* Gyertyafény vibrálás — csukott ajtó mögött és nyitott szobában egyaránt */
+        @keyframes candleFlicker {
+            0%   { opacity: 0.45; transform: scale(1); }
+            25%  { opacity: 0.95; transform: scale(1.03); }
+            50%  { opacity: 0.55; transform: scale(0.98); }
+            75%  { opacity: 1.00; transform: scale(1.04); }
+            100% { opacity: 0.45; transform: scale(1); }
+        }
+
+        .shoji-stage::before {
+            content: '';
+            position: absolute;
+            inset: -20px;
+            z-index: 0;
+            pointer-events: none;
+            background:
+                radial-gradient(circle at 22% 72%, rgba(255, 140, 45, 0.48) 0%, transparent 46%),
+                radial-gradient(circle at 78% 68%, rgba(255, 120, 35, 0.44) 0%, transparent 48%),
+                radial-gradient(circle at 50% 42%, rgba(255, 185, 95, 0.30) 0%, transparent 60%);
+            animation: candleFlicker 6.5s ease-in-out infinite;
+        }
+
+        .candle-flicker-layer {
+            animation: candleFlicker 6s ease-in-out infinite;
+            transform-origin: center center;
         }
 
         .shoji-panel {
-            flex: 1;
+            position: relative;
+            width: 50%;
             height: 100%;
-            background-color: var(--paper);
-            border: 8px solid var(--cedar-dark);
-            box-shadow: inset 0 0 24px rgba(59, 38, 24, 0.35);
             display: flex;
             align-items: center;
-            position: relative;
             overflow: hidden;
-            transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s ease;
+            transition: transform 1.7s cubic-bezier(0.22, 1, 0.36, 1), opacity 1.7s ease;
         }
 
         .shoji-left {
@@ -856,8 +905,8 @@
                     </div>
 
                     <div id="shoji-doors" class="shoji-doors" role="button" tabindex="0" aria-label="Shoji ajtók nyitása vagy zárása">
-                        <!-- Belső, sejtelmesen átsejlő árnyék-sziluett réteg (masszázs jelenet) -->
-                        <svg class="shoji-svg" viewBox="0 0 800 460" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="z-index: 0;">
+                        <!-- Belső, sejtelmesen átsejlő árnyék-sziluett réteg (masszázs jelenet + gyertyafény vibrálás) -->
+                        <svg class="shoji-svg candle-flicker-layer" viewBox="0 0 800 460" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="z-index: 0;">
                             <defs>
                                 <radialGradient id="roomWarmLight" cx="50%" cy="42%" r="60%">
                                     <stop offset="0%" stop-color="#ffdca8" stop-opacity="0.7"/>
@@ -957,7 +1006,7 @@
                             <span class="card-duration">30–90 perc</span>
                         </div>
                         <h3 class="card-title">Svédmasszázs</h3>
-                        <p class="card-desc">Átfogó, keringést serkentő és izomlazító kezelés az ülőmunkából eredő feszültség oldására és a teljes megújulásért.</p>
+                        <p class="card-desc">Átfogó, keringést serkentő és izomlazító kezelés a feszültség oldására, a test felfrissítésére és a teljes megújulásért.</p>
                         <div class="card-options">
                             <div class="card-option-row">
                                 <div class="card-option-info">
@@ -1199,6 +1248,14 @@
                     <p><strong>Telefon:</strong> <a href="tel:+36704335545" style="color:var(--accent-bright);">+36 70 433 5545</a></p>
                     <p><strong>E-mail:</strong> <a href="mailto:info@moshokutherapy.hu" style="color:var(--accent-bright);">info@moshokutherapy.hu</a></p>
                     <p><strong>Cím:</strong> 1143 Budapest, Hungária körút 35.</p>
+                    <div style="margin-top:8px; padding-top:12px; border-top:1px solid var(--border); font-size:0.9rem; color:var(--text-muted); display:flex; flex-direction:column; gap:6px;">
+                        <p><strong style="color:var(--accent-bright);">Tömegközlekedés:</strong></p>
+                        <p>• <strong>Villamos:</strong> 1-es, 1A (Puskás Ferenc Stadion / Egressy út)</p>
+                        <p>• <strong>Metró:</strong> M2 (Puskás Ferenc Stadion — kb. 6–8 perc séta)</p>
+                        <p>• <strong>Busz:</strong> 5, 7, 7E, 108E, 110, 112, 133E</p>
+                        <p>• <strong>Troli:</strong> 75, 77, 80</p>
+                        <p style="margin-top:6px;"><strong style="color:var(--accent-bright);">Parkolás:</strong> A környező mellékutcákban (Zugló, XIV. kerület) fizetős parkolási zóna van érvényben hétköznapokon; a környéken általában könnyen található parkolóhely.</p>
+                    </div>
                     <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px;">
                         <a href="tel:+36704335545" class="btn btn-primary">Hívás most</a>
                         <a href="https://maps.google.com/?q=1143+Budapest,+Hung%C3%A1ria+k%C3%B6r%C3%BAt+35" target="_blank" rel="noopener noreferrer" class="btn btn-outline">Útvonaltervezés</a>

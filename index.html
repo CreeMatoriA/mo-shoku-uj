@@ -3,33 +3,55 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mo Shoku Therapy — Budapest</title>
+    <title>Mo Shoku Therapy - 3D Japán Masszázsstúdió</title>
     <style>
-        /* =====================================================================
-           DESIGN TOKENS — MÉLYFEKETE & ARANY/CÉDRUS JAPÁN MINIMALISTA STÍLUS
-           ===================================================================== */
         :root {
             --bg-body: #000000;
-            --bg-surface: #0b0b0c;
-            --bg-card: #111113;
-            --bg-input: #080809;
-            --border: rgba(255, 255, 255, 0.14);
-            --border-accent: rgba(200, 169, 126, 0.45);
-
+            --bg-card: #0c0c0e;
+            --bg-input: #141417;
             --text-main: #ffffff;
             --text-muted: #b5b5be;
             --accent: #c8a97e;
             --accent-bright: #e3c89f;
             --accent-lilac: #d8b4fe;
-            --cedar: #3b2618;
-            --cedar-dark: #21140c;
+            --cedar: #4a3020;
+            --cedar-dark: #2c1b11;
             --paper: #f3ece0;
-            --paper-glow: #fff7e6;
-
+            --border: rgba(255, 255, 255, 0.14);
+            --border-accent: rgba(200, 169, 126, 0.45);
             --radius: 16px;
             --radius-sm: 10px;
             --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
             --font-serif: Georgia, "Palatino Linotype", "Book Antiqua", Palatino, serif;
+        }
+
+        /* Mobil menü — kis, lebegő téglalap a ☰ gomb alatt */
+        .mobile-nav {
+            position: absolute;
+            top: calc(100% + 6px);
+            left: 16px;
+            width: 240px;
+            max-width: calc(100vw - 32px);
+            background: rgba(12, 12, 14, 0.98);
+            border: 1px solid var(--border-accent);
+            border-radius: 14px;
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85);
+            z-index: 250;
+        }
+
+        .mobile-nav .nav-link {
+            display: block;
+            padding: 10px 14px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .header-inner {
+            position: relative;
         }
 
         *, *::before, *::after {
@@ -374,32 +396,35 @@
             flex: 1;
             height: 100%;
             background-color: var(--paper);
-            background-image:
-                linear-gradient(to right, var(--cedar) 0, var(--cedar) 6px, transparent 6px),
-                linear-gradient(to bottom, var(--cedar) 0, var(--cedar) 6px, transparent 6px),
-                radial-gradient(circle at 50% 45%, var(--paper-glow) 0%, var(--paper) 65%, #e2d5be 100%);
-            background-size: 25% 100%, 100% 20%, 100% 100%;
             border: 8px solid var(--cedar-dark);
             box-shadow: inset 0 0 24px rgba(59, 38, 24, 0.35);
             display: flex;
             align-items: center;
             position: relative;
+            overflow: hidden;
             transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s ease;
         }
 
         .shoji-left {
             justify-content: flex-end;
-            border-right-width: 4px;
-            transform-origin: left center;
         }
 
         .shoji-right {
             justify-content: flex-start;
-            border-left-width: 4px;
-            transform-origin: right center;
+        }
+
+        .shoji-svg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            display: block;
+            pointer-events: none;
         }
 
         .shoji-handle {
+            position: relative;
+            z-index: 2;
             width: 14px;
             height: 54px;
             border-radius: 999px;
@@ -472,13 +497,88 @@
         }
 
         .card {
+            position: relative;
             background: var(--bg-card);
             border: 1px solid rgba(255, 255, 255, 0.16);
             border-radius: var(--radius);
+            min-height: 310px;
+            overflow: hidden;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            transition: border-color 0.25s ease, transform 0.25s ease;
+        }
+
+        .card:hover,
+        .card.is-revealed {
+            border-color: var(--border-accent);
+            transform: translateY(-2px);
+        }
+
+        .card-gif-layer {
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+            background: #0d0d0f;
+            transition: opacity 0.35s ease;
+        }
+
+        .card-gif-layer img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .card-gif-caption {
+            position: absolute;
+            inset: auto 0 0 0;
+            padding: 18px 16px 14px;
+            background: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.9) 100%);
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .card-gif-caption h3 {
+            font-family: var(--font-serif);
+            font-size: 1.15rem;
+            color: #ffffff;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+        }
+
+        .card-gif-caption span {
+            font-size: 0.78rem;
+            color: var(--accent-bright);
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .card-content {
+            position: relative;
+            z-index: 2;
             padding: 20px;
             display: flex;
             flex-direction: column;
             gap: 12px;
+            flex: 1;
+            background: rgba(11, 11, 13, 0.95);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .card:hover .card-content,
+        .card:focus-within .card-content,
+        .card.is-revealed .card-content {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .card:hover .card-gif-layer,
+        .card.is-revealed .card-gif-layer {
+            opacity: 0.18;
         }
 
         .card-top {
@@ -713,10 +813,75 @@
                     </div>
 
                     <div id="shoji-doors" class="shoji-doors" role="button" tabindex="0" aria-label="Shoji ajtók nyitása vagy zárása">
+                        <!-- Belső, sejtelmesen átsejlő árnyék-sziluett réteg (masszázs jelenet) -->
+                        <svg class="shoji-svg" viewBox="0 0 800 460" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="z-index: 0;">
+                            <defs>
+                                <radialGradient id="roomWarmLight" cx="50%" cy="42%" r="60%">
+                                    <stop offset="0%" stop-color="#ffdca8" stop-opacity="0.7"/>
+                                    <stop offset="45%" stop-color="#b87b44" stop-opacity="0.35"/>
+                                    <stop offset="100%" stop-color="#1d110a" stop-opacity="0.9"/>
+                                </radialGradient>
+                                <filter id="phantomBlur" x="-20%" y="-20%" width="140%" height="140%">
+                                    <feGaussianBlur stdDeviation="7"/>
+                                </filter>
+                            </defs>
+                            <rect x="0" y="0" width="800" height="460" fill="url(#roomWarmLight)"/>
+                            <!-- Fantom árnyék-sziluett: masszázságy, fekvő vendég és fölé hajoló masszőr -->
+                            <g filter="url(#phantomBlur)" fill="#231209" opacity="0.62">
+                                <!-- Masszázságy -->
+                                <rect x="170" y="318" width="460" height="26" rx="10"/>
+                                <rect x="205" y="344" width="22" height="116" rx="6"/>
+                                <rect x="573" y="344" width="22" height="116" rx="6"/>
+                                <!-- Fekvő vendég sziluettje -->
+                                <ellipse cx="222" cy="296" rx="34" ry="24"/>
+                                <path d="M250,318 C275,274 345,264 415,278 C475,290 540,282 595,298 L610,320 L248,320 Z"/>
+                                <!-- Masszőr sziluettje (oldalt állva, előrehajolva) -->
+                                <circle cx="430" cy="112" r="34"/>
+                                <path d="M402,146 C382,158 372,190 366,232 L348,284 C344,296 364,302 372,290 L398,242 L416,294 L468,294 L484,234 C490,205 478,164 456,146 Z"/>
+                                <!-- Nyújtott karok és kezek a vendég hátán -->
+                                <path d="M394,166 C362,198 342,238 338,280 L358,286 C366,248 386,214 410,186 Z"/>
+                                <path d="M460,168 C478,204 468,248 442,282 L424,274 C446,244 454,208 442,182 Z"/>
+                            </g>
+                        </svg>
+
                         <div class="shoji-panel shoji-left">
+                            <svg class="shoji-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                                <defs>
+                                    <radialGradient id="washiGlowLeft" cx="72%" cy="46%" r="75%">
+                                        <stop offset="0%" stop-color="#fff9ec" stop-opacity="0.58"/>
+                                        <stop offset="48%" stop-color="#f3e6cf" stop-opacity="0.46"/>
+                                        <stop offset="100%" stop-color="#cbb393" stop-opacity="0.38"/>
+                                    </radialGradient>
+                                </defs>
+                                <rect x="0" y="0" width="100" height="100" fill="url(#washiGlowLeft)" stroke="#2c1b11" stroke-width="5"/>
+                                <line x1="25" y1="0" x2="25" y2="100" stroke="#3b2618" stroke-width="2.2"/>
+                                <line x1="50" y1="0" x2="50" y2="100" stroke="#3b2618" stroke-width="2.2"/>
+                                <line x1="75" y1="0" x2="75" y2="100" stroke="#3b2618" stroke-width="2.2"/>
+                                <line x1="0" y1="20" x2="100" y2="20" stroke="#3b2618" stroke-width="2.2"/>
+                                <line x1="0" y1="40" x2="100" y2="40" stroke="#3b2618" stroke-width="2.2"/>
+                                <line x1="0" y1="60" x2="100" y2="60" stroke="#3b2618" stroke-width="2.2"/>
+                                <line x1="0" y1="80" x2="100" y2="80" stroke="#3b2618" stroke-width="2.2"/>
+                            </svg>
                             <span class="shoji-handle" aria-hidden="true"></span>
                         </div>
                         <div class="shoji-panel shoji-right">
+                            <svg class="shoji-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                                <defs>
+                                    <radialGradient id="washiGlowRight" cx="28%" cy="46%" r="75%">
+                                        <stop offset="0%" stop-color="#fff9ec" stop-opacity="0.58"/>
+                                        <stop offset="48%" stop-color="#f3e6cf" stop-opacity="0.46"/>
+                                        <stop offset="100%" stop-color="#cbb393" stop-opacity="0.38"/>
+                                    </radialGradient>
+                                </defs>
+                                <rect x="0" y="0" width="100" height="100" fill="url(#washiGlowRight)" stroke="#2c1b11" stroke-width="5"/>
+                                <line x1="25" y1="0" x2="25" y2="100" stroke="#3b2618" stroke-width="2.2"/>
+                                <line x1="50" y1="0" x2="50" y2="100" stroke="#3b2618" stroke-width="2.2"/>
+                                <line x1="75" y1="0" x2="75" y2="100" stroke="#3b2618" stroke-width="2.2"/>
+                                <line x1="0" y1="20" x2="100" y2="20" stroke="#3b2618" stroke-width="2.2"/>
+                                <line x1="0" y1="40" x2="100" y2="40" stroke="#3b2618" stroke-width="2.2"/>
+                                <line x1="0" y1="60" x2="100" y2="60" stroke="#3b2618" stroke-width="2.2"/>
+                                <line x1="0" y1="80" x2="100" y2="80" stroke="#3b2618" stroke-width="2.2"/>
+                            </svg>
                             <span class="shoji-handle" aria-hidden="true"></span>
                         </div>
                     </div>
@@ -738,146 +903,200 @@
 
             <div class="cards-grid">
                 <article class="card">
-                    <div class="card-top">
-                        <span class="card-tag">Frissítő</span>
-                        <span class="card-duration">30 perc</span>
+                    <div class="card-gif-layer">
+                        <img src="svedgif.gif" alt="Svédmasszázs – Hát / nyak / váll" onerror="this.style.display='none'">
+                        <div class="card-gif-caption"><h3>Svédmasszázs – Hát</h3><span>30 perc</span></div>
                     </div>
-                    <h3 class="card-title">Svédmasszázs – Hát / nyak / váll</h3>
-                    <p class="card-desc">Célzott, lazító masszázs az ülőmunkából eredő nyak-, váll- és hátfeszültség gyors oldására.</p>
-                    <div class="card-footer">
-                        <div class="card-price">
-                            <span class="price-old">7 500 Ft</span>
-                            <span class="price-new">6 500 Ft</span>
+                    <div class="card-content">
+                        <div class="card-top">
+                            <span class="card-tag">Frissítő</span>
+                            <span class="card-duration">30 perc</span>
                         </div>
-                        <button type="button" class="btn btn-lilac" data-book="Svédmasszázs – Hát / nyak / váll (30 perc) – 6 500 Ft">Foglalás</button>
+                        <h3 class="card-title">Svédmasszázs – Hát / nyak / váll</h3>
+                        <p class="card-desc">Célzott, lazító masszázs az ülőmunkából eredő nyak-, váll- és hátfeszültség gyors oldására.</p>
+                        <div class="card-footer">
+                            <div class="card-price">
+                                <span class="price-old">7 500 Ft</span>
+                                <span class="price-new">6 500 Ft</span>
+                            </div>
+                            <button type="button" class="btn btn-lilac" data-book="Svédmasszázs – Hát / nyak / váll (30 perc) – 6 500 Ft">Foglalás</button>
+                        </div>
                     </div>
                 </article>
 
                 <article class="card">
-                    <div class="card-top">
-                        <span class="card-tag">Klasszikus</span>
-                        <span class="card-duration">60 perc</span>
+                    <div class="card-gif-layer">
+                        <img src="svedgif.gif" alt="Svédmasszázs – Teljes test" onerror="this.style.display='none'">
+                        <div class="card-gif-caption"><h3>Svédmasszázs – Teljes test</h3><span>60 perc</span></div>
                     </div>
-                    <h3 class="card-title">Svédmasszázs – Teljes test</h3>
-                    <p class="card-desc">Átfogó, keringést serkentő és izomlazító kezelés az egész test megújulásáért és pihenéséért.</p>
-                    <div class="card-footer">
-                        <div class="card-price">
-                            <span class="price-old">13 500 Ft</span>
-                            <span class="price-new">11 500 Ft</span>
+                    <div class="card-content">
+                        <div class="card-top">
+                            <span class="card-tag">Klasszikus</span>
+                            <span class="card-duration">60 perc</span>
                         </div>
-                        <button type="button" class="btn btn-lilac" data-book="Svédmasszázs – Teljes test (60 perc) – 11 500 Ft">Foglalás</button>
+                        <h3 class="card-title">Svédmasszázs – Teljes test</h3>
+                        <p class="card-desc">Átfogó, keringést serkentő és izomlazító kezelés az egész test megújulásáért és pihenéséért.</p>
+                        <div class="card-footer">
+                            <div class="card-price">
+                                <span class="price-old">13 500 Ft</span>
+                                <span class="price-new">11 500 Ft</span>
+                            </div>
+                            <button type="button" class="btn btn-lilac" data-book="Svédmasszázs – Teljes test (60 perc) – 11 500 Ft">Foglalás</button>
+                        </div>
                     </div>
                 </article>
 
                 <article class="card">
-                    <div class="card-top">
-                        <span class="card-tag">Mélyrelaxáció</span>
-                        <span class="card-duration">90 perc</span>
+                    <div class="card-gif-layer">
+                        <img src="svedgif.gif" alt="Svédmasszázs – Teljes test 90 perc" onerror="this.style.display='none'">
+                        <div class="card-gif-caption"><h3>Svédmasszázs – Teljes test</h3><span>90 perc</span></div>
                     </div>
-                    <h3 class="card-title">Svédmasszázs – Teljes test</h3>
-                    <p class="card-desc">Hosszabb, alapos teljes testmasszázs, amely extra időt hagy a mélyen letapadt izmok oldására.</p>
-                    <div class="card-footer">
-                        <div class="card-price">
-                            <span class="price-old">19 000 Ft</span>
-                            <span class="price-new">16 500 Ft</span>
+                    <div class="card-content">
+                        <div class="card-top">
+                            <span class="card-tag">Mélyrelaxáció</span>
+                            <span class="card-duration">90 perc</span>
                         </div>
-                        <button type="button" class="btn btn-lilac" data-book="Svédmasszázs – Teljes test (90 perc) – 16 500 Ft">Foglalás</button>
+                        <h3 class="card-title">Svédmasszázs – Teljes test</h3>
+                        <p class="card-desc">Hosszabb, alapos teljes testmasszázs, amely extra időt hagy a mélyen letapadt izmok oldására.</p>
+                        <div class="card-footer">
+                            <div class="card-price">
+                                <span class="price-old">19 000 Ft</span>
+                                <span class="price-new">16 500 Ft</span>
+                            </div>
+                            <button type="button" class="btn btn-lilac" data-book="Svédmasszázs – Teljes test (90 perc) – 16 500 Ft">Foglalás</button>
+                        </div>
                     </div>
                 </article>
 
                 <article class="card">
-                    <div class="card-top">
-                        <span class="card-tag">Célzott</span>
-                        <span class="card-duration">60 perc</span>
+                    <div class="card-gif-layer">
+                        <img src="triggergif.gif" alt="Trigger pont masszázs" onerror="this.style.display='none'">
+                        <div class="card-gif-caption"><h3>Trigger pont masszázs</h3><span>60 perc</span></div>
                     </div>
-                    <h3 class="card-title">Trigger pont masszázs</h3>
-                    <p class="card-desc">A feszült izomcsomók célzott oldása, hogy csökkenjen a fájdalom és helyreálljon az izmok harmóniája.</p>
-                    <div class="card-footer">
-                        <div class="card-price">
-                            <span class="price-old">13 500 Ft</span>
-                            <span class="price-new">11 500 Ft</span>
+                    <div class="card-content">
+                        <div class="card-top">
+                            <span class="card-tag">Célzott</span>
+                            <span class="card-duration">60 perc</span>
                         </div>
-                        <button type="button" class="btn btn-lilac" data-book="Trigger pont masszázs (60 perc) – 11 500 Ft">Foglalás</button>
+                        <h3 class="card-title">Trigger pont masszázs</h3>
+                        <p class="card-desc">A feszült izomcsomók célzott oldása, hogy csökkenjen a fájdalom és helyreálljon az izmok harmóniája.</p>
+                        <div class="card-footer">
+                            <div class="card-price">
+                                <span class="price-old">13 500 Ft</span>
+                                <span class="price-new">11 500 Ft</span>
+                            </div>
+                            <button type="button" class="btn btn-lilac" data-book="Trigger pont masszázs (60 perc) – 11 500 Ft">Foglalás</button>
+                        </div>
                     </div>
                 </article>
 
                 <article class="card">
-                    <div class="card-top">
-                        <span class="card-tag">Kezelő szint</span>
-                        <span class="card-duration">60 perc</span>
+                    <div class="card-gif-layer">
+                        <img src="shiatsugif.gif" alt="Shiatsu kezelés 60 perc" onerror="this.style.display='none'">
+                        <div class="card-gif-caption"><h3>Shiatsu kezelés</h3><span>60 perc</span></div>
                     </div>
-                    <h3 class="card-title">Shiatsu kezelés</h3>
-                    <p class="card-desc">Hagyományos japán ujjnyomásos kezelés az energiaáramlás harmonizálásáért és a stressz oldásáért.</p>
-                    <div class="card-footer">
-                        <div class="card-price">
-                            <span class="price-old">15 000 Ft</span>
-                            <span class="price-new">12 500 Ft</span>
+                    <div class="card-content">
+                        <div class="card-top">
+                            <span class="card-tag">Kezelő szint</span>
+                            <span class="card-duration">60 perc</span>
                         </div>
-                        <button type="button" class="btn btn-lilac" data-book="Shiatsu kezelés (60 perc) – 12 500 Ft">Foglalás</button>
+                        <h3 class="card-title">Shiatsu kezelés</h3>
+                        <p class="card-desc">Hagyományos japán ujjnyomásos kezelés az energiaáramlás harmonizálásáért és a stressz oldásáért.</p>
+                        <div class="card-footer">
+                            <div class="card-price">
+                                <span class="price-old">15 000 Ft</span>
+                                <span class="price-new">12 500 Ft</span>
+                            </div>
+                            <button type="button" class="btn btn-lilac" data-book="Shiatsu kezelés (60 perc) – 12 500 Ft">Foglalás</button>
+                        </div>
                     </div>
                 </article>
 
                 <article class="card">
-                    <div class="card-top">
-                        <span class="card-tag">Kezelő szint</span>
-                        <span class="card-duration">90 perc</span>
+                    <div class="card-gif-layer">
+                        <img src="shiatsugif.gif" alt="Shiatsu kezelés 90 perc" onerror="this.style.display='none'">
+                        <div class="card-gif-caption"><h3>Shiatsu kezelés</h3><span>90 perc</span></div>
                     </div>
-                    <h3 class="card-title">Shiatsu kezelés</h3>
-                    <p class="card-desc">Mély, teljes testre kiterjedő japán shiatsu kezelés extra idővel a teljes feltöltődésért.</p>
-                    <div class="card-footer">
-                        <div class="card-price">
-                            <span class="price-old">20 500 Ft</span>
-                            <span class="price-new">17 500 Ft</span>
+                    <div class="card-content">
+                        <div class="card-top">
+                            <span class="card-tag">Kezelő szint</span>
+                            <span class="card-duration">90 perc</span>
                         </div>
-                        <button type="button" class="btn btn-lilac" data-book="Shiatsu kezelés (90 perc) – 17 500 Ft">Foglalás</button>
+                        <h3 class="card-title">Shiatsu kezelés</h3>
+                        <p class="card-desc">Mély, teljes testre kiterjedő japán shiatsu kezelés extra idővel a teljes feltöltődésért.</p>
+                        <div class="card-footer">
+                            <div class="card-price">
+                                <span class="price-old">20 500 Ft</span>
+                                <span class="price-new">17 500 Ft</span>
+                            </div>
+                            <button type="button" class="btn btn-lilac" data-book="Shiatsu kezelés (90 perc) – 17 500 Ft">Foglalás</button>
+                        </div>
                     </div>
                 </article>
 
                 <article class="card">
-                    <div class="card-top">
-                        <span class="card-tag">Egyensúly</span>
-                        <span class="card-duration">45 perc</span>
+                    <div class="card-gif-layer">
+                        <img src="talpgif.gif" alt="Talpreflexológia" onerror="this.style.display='none'">
+                        <div class="card-gif-caption"><h3>Talpreflexológia</h3><span>45 perc</span></div>
                     </div>
-                    <h3 class="card-title">Talpreflexológia</h3>
-                    <p class="card-desc">Ősi masszázsfajta, amely a talpon található reflexzónák stimulálásával segít helyreállítani a test egyensúlyát.</p>
-                    <div class="card-footer">
-                        <div class="card-price">
-                            <span class="price-old">11 500 Ft</span>
-                            <span class="price-new">9 500 Ft</span>
+                    <div class="card-content">
+                        <div class="card-top">
+                            <span class="card-tag">Egyensúly</span>
+                            <span class="card-duration">45 perc</span>
                         </div>
-                        <button type="button" class="btn btn-lilac" data-book="Talpreflexológia (45 perc) – 9 500 Ft">Foglalás</button>
+                        <h3 class="card-title">Talpreflexológia</h3>
+                        <p class="card-desc">Ősi masszázsfajta, amely a talpon található reflexzónák stimulálásával segít helyreállítani a test egyensúlyát.</p>
+                        <div class="card-footer">
+                            <div class="card-price">
+                                <span class="price-old">11 500 Ft</span>
+                                <span class="price-new">9 500 Ft</span>
+                            </div>
+                            <button type="button" class="btn btn-lilac" data-book="Talpreflexológia (45 perc) – 9 500 Ft">Foglalás</button>
+                        </div>
                     </div>
                 </article>
 
                 <article class="card">
-                    <div class="card-top">
-                        <span class="card-tag">Gyors felfrissülés</span>
-                        <span class="card-duration">30 perc</span>
+                    <div class="card-gif-layer">
+                        <img src="managergif.gif" alt="Manager / Irodai / Székes masszázs" onerror="this.style.display='none'">
+                        <div class="card-gif-caption"><h3>Manager / Irodai</h3><span>30 perc</span></div>
                     </div>
-                    <h3 class="card-title">Manager / Irodai / Székes masszázs</h3>
-                    <p class="card-desc">Ülőmunka okozta hát-, nyak- és vállfájdalmakra kidolgozott, gyors és hatékony megoldás.</p>
-                    <div class="card-footer">
-                        <div class="card-price">
-                            <span class="price-old">7 000 Ft</span>
-                            <span class="price-new">6 000 Ft</span>
+                    <div class="card-content">
+                        <div class="card-top">
+                            <span class="card-tag">Gyors felfrissülés</span>
+                            <span class="card-duration">30 perc</span>
                         </div>
-                        <button type="button" class="btn btn-lilac" data-book="Manager / Irodai / Székes masszázs (30 perc) – 6 000 Ft">Foglalás</button>
+                        <h3 class="card-title">Manager / Irodai / Székes masszázs</h3>
+                        <p class="card-desc">Ülőmunka okozta hát-, nyak- és vállfájdalmakra kidolgozott, gyors és hatékony megoldás.</p>
+                        <div class="card-footer">
+                            <div class="card-price">
+                                <span class="price-old">7 000 Ft</span>
+                                <span class="price-new">6 000 Ft</span>
+                            </div>
+                            <button type="button" class="btn btn-lilac" data-book="Manager / Irodai / Székes masszázs (30 perc) – 6 000 Ft">Foglalás</button>
+                        </div>
                     </div>
                 </article>
 
                 <article class="card">
-                    <div class="card-top">
-                        <span class="card-tag">Ayurvédikus</span>
-                        <span class="card-duration">60 perc</span>
+                    <div class="card-gif-layer">
+                        <img src="champigif.gif" alt="Champi – Fej- és hátmasszázs" onerror="this.style.display='none'">
+                        <div class="card-gif-caption"><h3>Champi – Fej &amp; hát</h3><span>60 perc</span></div>
                     </div>
-                    <h3 class="card-title">Champi – Fej- és hátmasszázs</h3>
-                    <p class="card-desc">Az ayurvéda ősi hagyományaira épülő, mélyreható fej- és hátmasszázs a feszültség oldására.</p>
-                    <div class="card-footer">
-                        <div class="card-price">
-                            <span class="price-old">14 000 Ft</span>
-                            <span class="price-new">12 000 Ft</span>
+                    <div class="card-content">
+                        <div class="card-top">
+                            <span class="card-tag">Ayurvédikus</span>
+                            <span class="card-duration">60 perc</span>
                         </div>
-                        <button type="button" class="btn btn-lilac" data-book="Champi – Fej- és hátmasszázs (60 perc) – 12 000 Ft">Foglalás</button>
+                        <h3 class="card-title">Champi – Fej- és hátmasszázs</h3>
+                        <p class="card-desc">Az ayurvéda ősi hagyományaira épülő, mélyreható fej- és hátmasszázs a feszültség oldására.</p>
+                        <div class="card-footer">
+                            <div class="card-price">
+                                <span class="price-old">14 000 Ft</span>
+                                <span class="price-new">12 000 Ft</span>
+                            </div>
+                            <button type="button" class="btn btn-lilac" data-book="Champi – Fej- és hátmasszázs (60 perc) – 12 000 Ft">Foglalás</button>
+                        </div>
                     </div>
                 </article>
             </div>
@@ -1048,11 +1267,18 @@
             }
 
             document.querySelectorAll('[data-book]').forEach(function (btn) {
-                btn.addEventListener('click', function () {
+                btn.addEventListener('click', function (e) {
+                    e.stopPropagation();
                     const val = btn.getAttribute('data-book');
                     if (bookTreatment && val) bookTreatment.value = val;
                     switchTab('kezdolap');
                     setTimeout(function () { setDoorsOpen(true); }, 120);
+                });
+            });
+
+            document.querySelectorAll('#tab-kezelesek .card').forEach(function (card) {
+                card.addEventListener('click', function () {
+                    card.classList.toggle('is-revealed');
                 });
             });
 

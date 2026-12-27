@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mo Shoku Therapy — Budapest</title>
+    <style>
+        /* =====================================================================
+           DESIGN TOKENS — MÉLYFEKETE & ARANY/CÉDRUS JAPÁN MINIMALISTA STÍLUS
+           ===================================================================== */
+        :root {
+            --bg-body: #000000;
+            --bg-surface: #0b0b0c;
+            --bg-card: #111113;
+            --bg-input: #080809;
+            --border: rgba(255, 255, 255, 0.14);
+            --border-accent: rgba(200, 169, 126, 0.45);
+
+            --text-main: #ffffff;
+            --text-muted: #b5b5be;
+            --accent: #c8a97e;
+            --accent-bright: #e3c89f;
+            --accent-lilac: #d8b4fe;
+            --cedar: #3b2618;
+            --cedar-dark: #21140c;
+            --paper: #f3ece0;
+            --paper-glow: #fff7e6;
+
+            --radius: 16px;
+            --radius-sm: 10px;
+            --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            --font-serif: Georgia, "Palatino Linotype", "Book Antiqua", Palatino, serif;
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            font-family: var(--font-sans);
+            line-height: 1.55;
+            min-height: 100vh;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        a { color: inherit; text-decoration: none; }
+        button, input, select, textarea { font-family: inherit; font-size: 1rem; color: inherit; }
+        button { cursor: pointer; background: transparent; border: none; }
+        img { max-width: 100%; display: block; }
+
+        .hidden { display: none !important; }
+
+        /* =====================================================================
+           FEJLÉC — MO SHOKU THERAPY + JOBB FELSŐ LOGÓ
+           ===================================================================== */
+        .site-header {
+            position: sticky;
+            top: 0;
+            z-index: 200;
+            background: rgba(0, 0, 0, 0.92);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .header-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .nav-desktop {
+            display: none;
+            align-items: center;
+            gap: 6px;
+        }
+
+        @media (min-width: 900px) {
+            .nav-desktop { display: flex; }
+            .menu-toggle { display: none; }
+        }
+
+        .nav-link {
+            padding: 8px 12px;
+            border-radius: 999px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            transition: color 0.16s ease, background-color 0.16s ease;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            color: var(--text-main);
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .menu-toggle {
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            color: var(--text-main);
+        }
+
+        .brand-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            margin-left: auto;
+            padding: 4px 6px;
+            border-radius: 999px;
+            text-align: right;
+        }
+
+        .brand-name {
+            font-family: var(--font-sans);
+            font-size: 1.05rem;
+            font-weight: 800;
+            letter-spacing: 0.02em;
+            color: var(--text-main);
+            white-space: nowrap;
+        }
+
+        .brand-logo-img {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 1px solid var(--border-accent);
+            background: #000000;
+            flex-shrink: 0;
+        }
+
+        /* Mobil menü */
+        .mobile-nav {
+            background: #070708;
+            border-bottom: 1px solid var(--border);
+            padding: 10px 16px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .mobile-nav .nav-link {
+            display: block;
+            padding: 12px 14px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        /* =====================================================================
+           FŐOLDAL — 3D SHOJI AJTÓ SZÍNPAD & BEÉPÍTETT FOGLALÁS
+           ===================================================================== */
+        .page-section {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 28px 16px 64px;
+        }
+
+        .hero-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .hero-caption {
+            text-align: center;
+            max-width: 640px;
+        }
+
+        .hero-eyebrow {
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.22em;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 6px;
+        }
+
+        .hero-title {
+            font-family: var(--font-serif);
+            font-size: clamp(1.8rem, 4vw, 2.75rem);
+            font-weight: 700;
+            line-height: 1.15;
+            margin-bottom: 8px;
+        }
+
+        .hero-subtitle {
+            color: var(--text-muted);
+            font-size: 0.98rem;
+        }
+
+        /* Shoji ajtó színpad */
+        .shoji-stage {
+            position: relative;
+            width: 100%;
+            max-width: 760px;
+            min-height: 460px;
+            max-height: 460px;
+            border-radius: 18px;
+            overflow: hidden;
+            border: 3px solid var(--cedar);
+            box-shadow: 0 28px 70px rgba(0, 0, 0, 0.85), inset 0 0 0 1px rgba(200, 169, 126, 0.22);
+            background: radial-gradient(circle at 50% 30%, #2a1d14 0%, #0d0a08 65%, #050505 100%);
+            transition: max-height 0.45s ease;
+        }
+
+        .shoji-stage.is-open {
+            max-height: 1600px;
+        }
+
+        @media (max-width: 600px) {
+            .shoji-stage {
+                min-height: 390px;
+                max-height: 390px;
+            }
+            .shoji-stage.is-open {
+                max-height: 1800px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .shoji-stage { min-height: 430px; }
+        }
+
+        /* Belső foglalási szoba */
+        .shoji-interior {
+            position: relative;
+            z-index: 1;
+            padding: 26px 20px;
+            min-height: 460px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .booking-card {
+            background: rgba(12, 12, 14, 0.92);
+            border: 1px solid var(--border-accent);
+            border-radius: var(--radius);
+            padding: 22px 20px;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
+        }
+
+        .booking-card h2 {
+            font-family: var(--font-serif);
+            font-size: 1.45rem;
+            color: var(--accent-bright);
+            margin-bottom: 4px;
+        }
+
+        .booking-card p.lead {
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            margin-bottom: 16px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        @media (max-width: 600px) {
+            .form-grid { grid-template-columns: 1fr; }
+        }
+
+        .form-group { margin-bottom: 12px; }
+        .form-group label {
+            display: block;
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 5px;
+        }
+
+        .form-control {
+            width: 100%;
+            min-height: 44px;
+            padding: 10px 12px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+            background: var(--bg-input);
+            color: var(--text-main);
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--accent-bright);
+        }
+
+        textarea.form-control {
+            min-height: 84px;
+            resize: vertical;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-height: 46px;
+            padding: 12px 24px;
+            border-radius: 999px;
+            font-size: 0.92rem;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            transition: transform 0.14s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+        }
+
+        .btn:active { transform: scale(0.98); }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-bright), var(--accent));
+            color: #0f0d0a;
+            box-shadow: 0 8px 24px rgba(200, 169, 126, 0.28);
+        }
+
+        .btn-primary:hover {
+            box-shadow: 0 10px 28px rgba(200, 169, 126, 0.42);
+        }
+
+        .btn-lilac {
+            background: var(--accent-lilac);
+            color: #140b1d;
+            font-weight: 800;
+            padding: 10px 18px;
+            min-height: 40px;
+            font-size: 0.82rem;
+        }
+
+        .btn-lilac:hover {
+            background: #e9d5ff;
+        }
+
+        .btn-outline {
+            border: 1px solid var(--border-accent);
+            color: var(--accent-bright);
+            background: rgba(200, 169, 126, 0.08);
+        }
+
+        /* Shoji ajtó szárnyak */
+        .shoji-doors {
+            position: absolute;
+            inset: 0;
+            z-index: 5;
+            display: flex;
+            cursor: pointer;
+            transition: pointer-events 0.2s ease;
+        }
+
+        .shoji-stage.is-open .shoji-doors {
+            pointer-events: none;
+        }
+
+        .shoji-panel {
+            flex: 1;
+            height: 100%;
+            background-color: var(--paper);
+            background-image:
+                linear-gradient(to right, var(--cedar) 0, var(--cedar) 6px, transparent 6px),
+                linear-gradient(to bottom, var(--cedar) 0, var(--cedar) 6px, transparent 6px),
+                radial-gradient(circle at 50% 45%, var(--paper-glow) 0%, var(--paper) 65%, #e2d5be 100%);
+            background-size: 25% 100%, 100% 20%, 100% 100%;
+            border: 8px solid var(--cedar-dark);
+            box-shadow: inset 0 0 24px rgba(59, 38, 24, 0.35);
+            display: flex;
+            align-items: center;
+            position: relative;
+            transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s ease;
+        }
+
+        .shoji-left {
+            justify-content: flex-end;
+            border-right-width: 4px;
+            transform-origin: left center;
+        }
+
+        .shoji-right {
+            justify-content: flex-start;
+            border-left-width: 4px;
+            transform-origin: right center;
+        }
+
+        .shoji-handle {
+            width: 14px;
+            height: 54px;
+            border-radius: 999px;
+            background: var(--cedar-dark);
+            border: 2px solid var(--accent);
+            margin: 0 12px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45);
+        }
+
+        .shoji-stage.is-open .shoji-left {
+            transform: translateX(-100%);
+            opacity: 0.2;
+        }
+
+        .shoji-stage.is-open .shoji-right {
+            transform: translateX(100%);
+            opacity: 0.2;
+        }
+
+        .shoji-cta-row {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .shoji-hint {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+        }
+
+        .booking-success {
+            text-align: center;
+            padding: 28px 16px;
+        }
+
+        .success-circle {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: rgba(45, 157, 98, 0.22);
+            border: 2px solid #2d9d62;
+            color: #6ef0a4;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            margin-bottom: 12px;
+        }
+
+        /* =====================================================================
+           KÁRTYÁK, KEZELÉSEK, ÁTHÚZOTT ÁRAK
+           ===================================================================== */
+        .section-title {
+            font-family: var(--font-serif);
+            font-size: clamp(1.6rem, 3.5vw, 2.2rem);
+            margin-bottom: 8px;
+        }
+
+        .section-lead {
+            color: var(--text-muted);
+            max-width: 700px;
+            margin-bottom: 24px;
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 16px;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: var(--radius);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .card-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .card-tag {
+            font-size: 0.72rem;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            padding: 4px 10px;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            color: var(--text-main);
+        }
+
+        .card-duration {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .card-title {
+            font-family: var(--font-serif);
+            font-size: 1.32rem;
+            line-height: 1.25;
+        }
+
+        .card-desc {
+            font-size: 0.92rem;
+            color: var(--text-muted);
+            flex: 1;
+        }
+
+        .card-footer {
+            padding-top: 14px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .card-price {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            line-height: 1.2;
+        }
+
+        .price-old {
+            font-size: 0.86rem;
+            color: var(--text-muted);
+            text-decoration: line-through;
+            white-space: nowrap;
+        }
+
+        .price-new {
+            font-size: 1.28rem;
+            font-weight: 800;
+            color: var(--text-main);
+            white-space: nowrap;
+        }
+
+        .promo-strip {
+            margin-top: 28px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 16px;
+        }
+
+        .promo-card {
+            background: #0d0d0f;
+            border: 1px solid var(--border-accent);
+            border-radius: var(--radius);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        /* Rólunk */
+        .about-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 24px;
+            align-items: start;
+        }
+
+        @media (min-width: 780px) {
+            .about-grid { grid-template-columns: 320px 1fr; }
+        }
+
+        .about-photo {
+            width: 100%;
+            border-radius: var(--radius);
+            border: 1px solid var(--border-accent);
+            background: #111113;
+            object-fit: cover;
+            aspect-ratio: 3 / 4;
+        }
+
+        /* Kapcsolat */
+        .contact-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        @media (min-width: 820px) {
+            .contact-grid { grid-template-columns: 1fr 1.2fr; }
+        }
+
+        .map-frame {
+            width: 100%;
+            min-height: 300px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            background: #111;
+        }
+
+        .site-footer {
+            border-top: 1px solid var(--border);
+            padding: 24px 16px;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- =====================================================================
+         FEJLÉC
+         ===================================================================== -->
+    <header class="site-header">
+        <div class="header-inner">
+            <button type="button" id="menu-toggle" class="menu-toggle" aria-label="Menü megnyitása" aria-expanded="false">☰</button>
+
+            <button type="button" class="brand-btn" data-tab="kezdolap" aria-label="Mo Shoku Therapy kezdőlap">
+                <span class="brand-name">Mo Shoku Therapy</span>
+                <img src="logogif.gif" alt="Mo Shoku Therapy logó" class="brand-logo-img" onerror="this.style.display='none'">
+            </button>
+        </div>
+
+        <nav id="mobile-nav" class="mobile-nav hidden" aria-label="Mobil navigáció">
+            <a href="#kezdolap" class="nav-link active" data-tab="kezdolap">Kezdőlap</a>
+            <a href="#kezelesek" class="nav-link" data-tab="kezelesek">Kezelések</a>
+            <a href="#rolunk" class="nav-link" data-tab="rolunk">Rólam</a>
+            <a href="#ertekelesek" class="nav-link" data-tab="ertekelesek">Értékelések</a>
+            <a href="#hazirend" class="nav-link" data-tab="hazirend">Házirend</a>
+            <a href="#kapcsolat" class="nav-link" data-tab="kapcsolat">Kapcsolat</a>
+        </nav>
+    </header>
+
+    <main>
+        <!-- =================================================================
+             1. KEZDŐLAP — 3D SHOJI AJTÓK & IDŐPONTFOGLALÁS
+             ================================================================= -->
+        <section id="tab-kezdolap" class="page-section">
+            <div class="hero-wrapper">
+                <div class="hero-caption">
+                    <div class="hero-eyebrow">Budapest • Zugló</div>
+                    <h1 class="hero-title">Csend, egyensúly és valódi figyelem</h1>
+                    <p class="hero-subtitle">Lépj be a nyugalom terébe — nyisd ki a shoji ajtókat a gyors online időpontfoglaláshoz.</p>
+                </div>
+
+                <div id="shoji-stage" class="shoji-stage">
+                    <div class="shoji-interior">
+                        <div class="booking-card">
+                            <form id="booking-form">
+                                <h2>Időpontfoglalás</h2>
+                                <p class="lead">Válassz kezelést és időpontot. A bevezető árak visszavonásig érvényesek.</p>
+
+                                <div class="form-group">
+                                    <label for="book-treatment">Kezelés típusa</label>
+                                    <select id="book-treatment" class="form-control" required>
+                                        <option value="Svédmasszázs – Hát / nyak / váll (30 perc) – 6 500 Ft">Svédmasszázs – Hát / nyak / váll (30 perc) — 7̶ ̶5̶0̶0̶ ̶F̶t̶ → 6 500 Ft</option>
+                                        <option value="Svédmasszázs – Teljes test (60 perc) – 11 500 Ft" selected>Svédmasszázs – Teljes test (60 perc) — 1̶3̶ ̶5̶0̶0̶ ̶F̶t̶ → 11 500 Ft</option>
+                                        <option value="Svédmasszázs – Teljes test (90 perc) – 16 500 Ft">Svédmasszázs – Teljes test (90 perc) — 1̶9̶ ̶0̶0̶0̶ ̶F̶t̶ → 16 500 Ft</option>
+                                        <option value="Trigger pont masszázs (30 perc) – 6 500 Ft">Trigger pont masszázs (30 perc) — 7̶ ̶5̶0̶0̶ ̶F̶t̶ → 6 500 Ft</option>
+                                        <option value="Trigger pont masszázs (60 perc) – 11 500 Ft">Trigger pont masszázs (60 perc) — 1̶3̶ ̶5̶0̶0̶ ̶F̶t̶ → 11 500 Ft</option>
+                                        <option value="Trigger pont masszázs (90 perc) – 16 500 Ft">Trigger pont masszázs (90 perc) — 1̶9̶ ̶0̶0̶0̶ ̶F̶t̶ → 16 500 Ft</option>
+                                        <option value="Talpreflexológia (45 perc) – 9 500 Ft">Talpreflexológia (45 perc) — 1̶1̶ ̶5̶0̶0̶ ̶F̶t̶ → 9 500 Ft</option>
+                                        <option value="Manager / Irodai / Székes masszázs (30 perc) – 6 000 Ft">Manager / Irodai / Székes masszázs (30 perc) — 7̶ ̶0̶0̶0̶ ̶F̶t̶ → 6 000 Ft</option>
+                                        <option value="Champi – Fej- és hátmasszázs (60 perc) – 12 000 Ft">Champi – Fej- és hátmasszázs (60 perc) — 1̶4̶ ̶0̶0̶0̶ ̶F̶t̶ → 12 000 Ft</option>
+                                        <option value="Shiatsu kezelés (60 perc) – 12 500 Ft">Shiatsu kezelés (60 perc) — 1̶5̶ ̶0̶0̶0̶ ̶F̶t̶ → 12 500 Ft</option>
+                                        <option value="Shiatsu kezelés (90 perc) – 17 500 Ft">Shiatsu kezelés (90 perc) — 2̶0̶ ̶5̶0̶0̶ ̶F̶t̶ → 17 500 Ft</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-grid">
+                                    <div class="form-group">
+                                        <label for="book-date">Dátum</label>
+                                        <input type="date" id="book-date" class="form-control" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="book-time">Időpont</label>
+                                        <select id="book-time" class="form-control" required></select>
+                                    </div>
+                                </div>
+
+                                <div class="form-grid">
+                                    <div class="form-group">
+                                        <label for="book-name">Teljes név</label>
+                                        <input type="text" id="book-name" class="form-control" placeholder="Pl. Kovács Anna" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="book-phone">Telefonszám</label>
+                                        <input type="tel" id="book-phone" class="form-control" placeholder="+36 30 123 4567" required>
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="book-email">E-mail cím</label>
+                                    <input type="email" id="book-email" class="form-control" placeholder="anna@pelda.hu" required>
+                                </div>
+
+                                <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 6px;">Foglalás elküldése</button>
+                            </form>
+
+                            <div id="booking-success" class="booking-success hidden">
+                                <div class="success-circle" aria-hidden="true">✓</div>
+                                <h3 style="font-family:var(--font-serif);font-size:1.5rem;margin-bottom:8px;">Sikeres foglalás!</h3>
+                                <p id="booking-success-text" style="color:var(--text-muted);margin-bottom:18px;"></p>
+                                <button type="button" id="new-booking-btn" class="btn btn-outline">Új időpont foglalása</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="shoji-doors" class="shoji-doors" role="button" tabindex="0" aria-label="Shoji ajtók nyitása vagy zárása">
+                        <div class="shoji-panel shoji-left">
+                            <span class="shoji-handle" aria-hidden="true"></span>
+                        </div>
+                        <div class="shoji-panel shoji-right">
+                            <span class="shoji-handle" aria-hidden="true"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="shoji-cta-row">
+                    <button type="button" id="shoji-toggle-btn" class="btn btn-primary">Időpontfoglalás</button>
+                    <span class="shoji-hint">Kattints az ajtókra vagy a gombra a nyitáshoz</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================================
+             2. KEZELÉSEK ÉS ÁRAK
+             ================================================================= -->
+        <section id="tab-kezelesek" class="page-section hidden">
+            <h2 class="section-title">Kezelések és árak</h2>
+            <p class="section-lead">Az árak tájékoztató jellegűek és magánszemélyeknek szólnak. Céges partnereimnek személyre szabott ajánlatot készítek.</p>
+
+            <div class="cards-grid">
+                <article class="card">
+                    <div class="card-top">
+                        <span class="card-tag">Frissítő</span>
+                        <span class="card-duration">30 perc</span>
+                    </div>
+                    <h3 class="card-title">Svédmasszázs – Hát / nyak / váll</h3>
+                    <p class="card-desc">Célzott, lazító masszázs az ülőmunkából eredő nyak-, váll- és hátfeszültség gyors oldására.</p>
+                    <div class="card-footer">
+                        <div class="card-price">
+                            <span class="price-old">7 500 Ft</span>
+                            <span class="price-new">6 500 Ft</span>
+                        </div>
+                        <button type="button" class="btn btn-lilac" data-book="Svédmasszázs – Hát / nyak / váll (30 perc) – 6 500 Ft">Foglalás</button>
+                    </div>
+                </article>
+
+                <article class="card">
+                    <div class="card-top">
+                        <span class="card-tag">Klasszikus</span>
+                        <span class="card-duration">60 perc</span>
+                    </div>
+                    <h3 class="card-title">Svédmasszázs – Teljes test</h3>
+                    <p class="card-desc">Átfogó, keringést serkentő és izomlazító kezelés az egész test megújulásáért és pihenéséért.</p>
+                    <div class="card-footer">
+                        <div class="card-price">
+                            <span class="price-old">13 500 Ft</span>
+                            <span class="price-new">11 500 Ft</span>
+                        </div>
+                        <button type="button" class="btn btn-lilac" data-book="Svédmasszázs – Teljes test (60 perc) – 11 500 Ft">Foglalás</button>
+                    </div>
+                </article>
+
+                <article class="card">
+                    <div class="card-top">
+                        <span class="card-tag">Mélyrelaxáció</span>
+                        <span class="card-duration">90 perc</span>
+                    </div>
+                    <h3 class="card-title">Svédmasszázs – Teljes test</h3>
+                    <p class="card-desc">Hosszabb, alapos teljes testmasszázs, amely extra időt hagy a mélyen letapadt izmok oldására.</p>
+                    <div class="card-footer">
+                        <div class="card-price">
+                            <span class="price-old">19 000 Ft</span>
+                            <span class="price-new">16 500 Ft</span>
+                        </div>
+                        <button type="button" class="btn btn-lilac" data-book="Svédmasszázs – Teljes test (90 perc) – 16 500 Ft">Foglalás</button>
+                    </div>
+                </article>
+
+                <article class="card">
+                    <div class="card-top">
+                        <span class="card-tag">Célzott</span>
+                        <span class="card-duration">60 perc</span>
+                    </div>
+                    <h3 class="card-title">Trigger pont masszázs</h3>
+                    <p class="card-desc">A feszült izomcsomók célzott oldása, hogy csökkenjen a fájdalom és helyreálljon az izmok harmóniája.</p>
+                    <div class="card-footer">
+                        <div class="card-price">
+                            <span class="price-old">13 500 Ft</span>
+                            <span class="price-new">11 500 Ft</span>
+                        </div>
+                        <button type="button" class="btn btn-lilac" data-book="Trigger pont masszázs (60 perc) – 11 500 Ft">Foglalás</button>
+                    </div>
+                </article>
+
+                <article class="card">
+                    <div class="card-top">
+                        <span class="card-tag">Kezelő szint</span>
+                        <span class="card-duration">60 perc</span>
+                    </div>
+                    <h3 class="card-title">Shiatsu kezelés</h3>
+                    <p class="card-desc">Hagyományos japán ujjnyomásos kezelés az energiaáramlás harmonizálásáért és a stressz oldásáért.</p>
+                    <div class="card-footer">
+                        <div class="card-price">
+                            <span class="price-old">15 000 Ft</span>
+                            <span class="price-new">12 500 Ft</span>
+                        </div>
+                        <button type="button" class="btn btn-lilac" data-book="Shiatsu kezelés (60 perc) – 12 500 Ft">Foglalás</button>
+                    </div>
+                </article>
+
+                <article class="card">
+                    <div class="card-top">
+                        <span class="card-tag">Kezelő szint</span>
+                        <span class="card-duration">90 perc</span>
+                    </div>
+                    <h3 class="card-title">Shiatsu kezelés</h3>
+                    <p class="card-desc">Mély, teljes testre kiterjedő japán shiatsu kezelés extra idővel a teljes feltöltődésért.</p>
+                    <div class="card-footer">
+                        <div class="card-price">
+                            <span class="price-old">20 500 Ft</span>
+                            <span class="price-new">17 500 Ft</span>
+                        </div>
+                        <button type="button" class="btn btn-lilac" data-book="Shiatsu kezelés (90 perc) – 17 500 Ft">Foglalás</button>
+                    </div>
+                </article>
+
+                <article class="card">
+                    <div class="card-top">
+                        <span class="card-tag">Egyensúly</span>
+                        <span class="card-duration">45 perc</span>
+                    </div>
+                    <h3 class="card-title">Talpreflexológia</h3>
+                    <p class="card-desc">Ősi masszázsfajta, amely a talpon található reflexzónák stimulálásával segít helyreállítani a test egyensúlyát.</p>
+                    <div class="card-footer">
+                        <div class="card-price">
+                            <span class="price-old">11 500 Ft</span>
+                            <span class="price-new">9 500 Ft</span>
+                        </div>
+                        <button type="button" class="btn btn-lilac" data-book="Talpreflexológia (45 perc) – 9 500 Ft">Foglalás</button>
+                    </div>
+                </article>
+
+                <article class="card">
+                    <div class="card-top">
+                        <span class="card-tag">Gyors felfrissülés</span>
+                        <span class="card-duration">30 perc</span>
+                    </div>
+                    <h3 class="card-title">Manager / Irodai / Székes masszázs</h3>
+                    <p class="card-desc">Ülőmunka okozta hát-, nyak- és vállfájdalmakra kidolgozott, gyors és hatékony megoldás.</p>
+                    <div class="card-footer">
+                        <div class="card-price">
+                            <span class="price-old">7 000 Ft</span>
+                            <span class="price-new">6 000 Ft</span>
+                        </div>
+                        <button type="button" class="btn btn-lilac" data-book="Manager / Irodai / Székes masszázs (30 perc) – 6 000 Ft">Foglalás</button>
+                    </div>
+                </article>
+
+                <article class="card">
+                    <div class="card-top">
+                        <span class="card-tag">Ayurvédikus</span>
+                        <span class="card-duration">60 perc</span>
+                    </div>
+                    <h3 class="card-title">Champi – Fej- és hátmasszázs</h3>
+                    <p class="card-desc">Az ayurvéda ősi hagyományaira épülő, mélyreható fej- és hátmasszázs a feszültség oldására.</p>
+                    <div class="card-footer">
+                        <div class="card-price">
+                            <span class="price-old">14 000 Ft</span>
+                            <span class="price-new">12 000 Ft</span>
+                        </div>
+                        <button type="button" class="btn btn-lilac" data-book="Champi – Fej- és hátmasszázs (60 perc) – 12 000 Ft">Foglalás</button>
+                    </div>
+                </article>
+            </div>
+
+            <div class="promo-strip">
+                <div class="promo-card">
+                    <h3 class="card-title">5 alkalmas bérlet</h3>
+                    <p class="card-desc">5 alkalmas bérlet vásárlása esetén ajándék 1 kezelés — hosszú távú feltöltődéshez.</p>
+                    <button type="button" class="btn btn-outline" data-tab="kapcsolat">Érdeklődöm</button>
+                </div>
+                <div class="promo-card">
+                    <h3 class="card-title">Ajándékutalványok</h3>
+                    <p class="card-desc">Ajándékozz élményt és pihenést! Szabadon választható értékben, személyes egyeztetéssel.</p>
+                    <button type="button" class="btn btn-outline" data-tab="kapcsolat">Utalvány igénylése</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================================
+             3. RÓLAM
+             ================================================================= -->
+        <section id="tab-rolunk" class="page-section hidden">
+            <h2 class="section-title">Rólam</h2>
+            <div class="about-grid">
+                <img src="atikép.jpeg" alt="Gábor Attila Csaba masszőr" class="about-photo" onerror="this.style.display='none'">
+                <div class="card">
+                    <h3 class="card-title" style="font-size:1.7rem;">Gábor Attila Csaba</h3>
+                    <p style="color:var(--accent);font-weight:700;font-size:0.9rem;">Masszőr • Shiatsu kezelő</p>
+                    <p style="color:var(--text-main);">
+                        Gábor Attila Csaba vagyok, 34 éves látássérült férfi. Egy veleszületett genetikai rendellenesség miatt a látásom fokozatosan romlik, de még nem vesztettem el teljesen.
+                    </p>
+                    <p style="color:var(--text-muted);">
+                        2022-ben fedeztem fel a masszázs világát, és azonnal tudtam, hogy ez az én utam és hivatásom. A látásom romlása során más érzékszerveim, különösen a tapintásom, kifinomultabbá váltak. Ez a képesség segít abban, hogy még mélyebben elmerüljek az ügyfeleim teste és lelke világában.
+                    </p>
+                    <div style="margin-top:8px;">
+                        <button type="button" class="btn btn-primary" data-tab="kezdolap" id="about-book-btn">Időpontot foglalok</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================================
+             4. ÉRTÉKELÉSEK
+             ================================================================= -->
+        <section id="tab-ertekelesek" class="page-section hidden">
+            <h2 class="section-title">Vendégértékelések</h2>
+            <p class="section-lead">Akik már jártak nálam a nyugalom és a feltöltődés miatt.</p>
+            <div class="card" style="max-width:720px; text-align:center; padding:36px 24px;">
+                <p style="color:var(--text-main); font-size:1.05rem; margin-bottom:8px;">Még nincsenek megjelenített értékelések.</p>
+                <p class="card-desc">Hamarosan itt olvashatod vendégeim valódi visszajelzéseit.</p>
+            </div>
+        </section>
+
+        <!-- =================================================================
+             5. HÁZIREND
+             ================================================================= -->
+        <section id="tab-hazirend" class="page-section hidden">
+            <h2 class="section-title">Házirend &amp; Lemondás</h2>
+            <div class="card" style="max-width:760px;">
+                <p><strong>Érkezés:</strong> Kérjük, érkezz 5–10 perccel a lefoglalt időpont előtt, hogy nyugodtan ráhangolódhass a kezelésre.</p>
+                <p><strong>Lemondási szabályzat:</strong> Díjmentes lemondás vagy módosítás legkésőbb <strong>2–3 órával</strong> a kezelés előtt lehetséges telefonon vagy e-mailben.</p>
+                <p><strong>Higiénia &amp; nyugalom:</strong> A stúdióban tiszta, nyugodt környezet vár. Kérjük, kezelés előtt kapcsold le a telefonod csengőhangját.</p>
+                <p><strong>Ellenjavallatok:</strong> Láz, akut gyulladás vagy fertőző betegség esetén kérjük, halasszuk el az időpontot.</p>
+            </div>
+        </section>
+
+        <!-- =================================================================
+             6. KAPCSOLAT
+             ================================================================= -->
+        <section id="tab-kapcsolat" class="page-section hidden">
+            <h2 class="section-title">Kapcsolat &amp; Megközelítés</h2>
+            <div class="contact-grid">
+                <div class="card">
+                    <h3 class="card-title">Elérhetőségek</h3>
+                    <p><strong>Név:</strong> Gábor Attila Csaba</p>
+                    <p><strong>Telefon:</strong> <a href="tel:+36704335545" style="color:var(--accent-bright);">+36 70 433 5545</a></p>
+                    <p><strong>E-mail:</strong> <a href="mailto:info@moshokutherapy.hu" style="color:var(--accent-bright);">info@moshokutherapy.hu</a></p>
+                    <p><strong>Cím:</strong> 1143 Budapest, Hungária körút 35.</p>
+                    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px;">
+                        <a href="tel:+36704335545" class="btn btn-primary">Hívás most</a>
+                        <a href="https://maps.google.com/?q=1143+Budapest,+Hung%C3%A1ria+k%C3%B6r%C3%BAt+35" target="_blank" rel="noopener noreferrer" class="btn btn-outline">Útvonaltervezés</a>
+                    </div>
+                </div>
+                <iframe
+                    class="map-frame"
+                    title="Mo Shoku Therapy térkép"
+                    loading="lazy"
+                    referrerpolicy="no-referrer-when-downgrade"
+                    src="https://www.google.com/maps?q=1143+Budapest,+Hung%C3%A1ria+k%C3%B6r%C3%BAt+35&output=embed">
+                </iframe>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <p>&copy; 2026 Mo Shoku Therapy • 1143 Budapest, Hungária körút 35.</p>
+    </footer>
+
+    <script>
+        (function () {
+            const SYNC_KEY = 'moshoku_sync_v1';
+            const shojiStage = document.getElementById('shoji-stage');
+            const shojiDoors = document.getElementById('shoji-doors');
+            const shojiToggleBtn = document.getElementById('shoji-toggle-btn');
+            const menuToggle = document.getElementById('menu-toggle');
+            const mobileNav = document.getElementById('mobile-nav');
+            const bookDate = document.getElementById('book-date');
+            const bookTime = document.getElementById('book-time');
+            const bookTreatment = document.getElementById('book-treatment');
+            const bookingForm = document.getElementById('booking-form');
+            const bookingSuccess = document.getElementById('booking-success');
+            const bookingSuccessText = document.getElementById('booking-success-text');
+            const newBookingBtn = document.getElementById('new-booking-btn');
+
+            function setDoorsOpen(isOpen) {
+                if (!shojiStage) return;
+                shojiStage.classList.toggle('is-open', isOpen);
+                if (shojiToggleBtn) {
+                    shojiToggleBtn.textContent = isOpen ? 'Ajtók bezárása' : 'Időpontfoglalás';
+                }
+            }
+
+            function switchTab(tabName) {
+                document.querySelectorAll('.page-section').forEach(function (sec) {
+                    sec.classList.toggle('hidden', sec.id !== 'tab-' + tabName);
+                });
+                document.querySelectorAll('.nav-link').forEach(function (link) {
+                    link.classList.toggle('active', link.getAttribute('data-tab') === tabName);
+                });
+                if (mobileNav) mobileNav.classList.add('hidden');
+                if (menuToggle) menuToggle.setAttribute('aria-expanded', 'false');
+                if (tabName === 'kezdolap') {
+                    setDoorsOpen(false);
+                }
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            document.querySelectorAll('[data-tab]').forEach(function (el) {
+                el.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    switchTab(el.getAttribute('data-tab'));
+                });
+            });
+
+            if (menuToggle && mobileNav) {
+                menuToggle.addEventListener('click', function () {
+                    const hidden = mobileNav.classList.toggle('hidden');
+                    menuToggle.setAttribute('aria-expanded', String(!hidden));
+                });
+            }
+
+            if (shojiToggleBtn) {
+                shojiToggleBtn.addEventListener('click', function () {
+                    setDoorsOpen(!shojiStage.classList.contains('is-open'));
+                });
+            }
+
+            if (shojiDoors) {
+                shojiDoors.addEventListener('click', function () {
+                    setDoorsOpen(true);
+                });
+                shojiDoors.addEventListener('keydown', function (e) {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        setDoorsOpen(true);
+                    }
+                });
+            }
+
+            document.querySelectorAll('[data-book]').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    const val = btn.getAttribute('data-book');
+                    if (bookTreatment && val) bookTreatment.value = val;
+                    switchTab('kezdolap');
+                    setTimeout(function () { setDoorsOpen(true); }, 120);
+                });
+            });
+
+            // Mai dátum és idősávok
+            const today = new Date();
+            const todayStr = today.getFullYear() + '-' +
+                String(today.getMonth() + 1).padStart(2, '0') + '-' +
+                String(today.getDate()).padStart(2, '0');
+            if (bookDate) {
+                bookDate.min = todayStr;
+                bookDate.value = todayStr;
+            }
+
+            function populateTimes() {
+                if (!bookTime) return;
+                let startH = 9, endH = 19;
+                try {
+                    const raw = localStorage.getItem(SYNC_KEY);
+                    if (raw) {
+                        const parsed = JSON.parse(raw);
+                        if (parsed && parsed.window) {
+                            startH = parseInt(parsed.window.startHour, 10) || 9;
+                            endH = parseInt(parsed.window.endHour, 10) || 19;
+                        }
+                    }
+                } catch (err) {}
+
+                bookTime.innerHTML = '';
+                for (let h = startH; h < endH; h++) {
+                    const t = String(h).padStart(2, '0') + ':00';
+                    const opt = document.createElement('option');
+                    opt.value = t;
+                    opt.textContent = t;
+                    bookTime.appendChild(opt);
+                }
+            }
+
+            populateTimes();
+
+            if (bookingForm) {
+                bookingForm.addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    const name = document.getElementById('book-name').value.trim();
+                    const phone = document.getElementById('book-phone').value.trim();
+                    const email = document.getElementById('book-email').value.trim();
+                    const date = bookDate.value;
+                    const time = bookTime.value;
+                    const treatment = bookTreatment.value;
+
+                    try {
+                        const ADMIN_KEY = 'moshoku_admin_state_v1';
+                        const raw = localStorage.getItem(ADMIN_KEY);
+                        const adminState = raw ? JSON.parse(raw) : { slotsByDate: {}, bookings: {}, passes: [], settings: {} };
+                        if (!adminState.bookings) adminState.bookings = {};
+                        if (!adminState.slotsByDate) adminState.slotsByDate = {};
+                        if (!adminState.slotsByDate[date]) adminState.slotsByDate[date] = {};
+                        adminState.slotsByDate[date][time] = 'green';
+                        adminState.bookings[date + '_' + time] = {
+                            date: date,
+                            time: time,
+                            name: name,
+                            treatment: treatment,
+                            phone: phone,
+                            email: email,
+                            notes: 'Online foglalás a weboldalról'
+                        };
+                        localStorage.setItem(ADMIN_KEY, JSON.stringify(adminState));
+                    } catch (err) {}
+
+                    bookingSuccessText.textContent =
+                        'Köszönjük, ' + name + '! A(z) ' + date + ' ' + time +
+                        ' időpontra szóló foglalásodat rögzítettük (' + treatment + ').';
+                    bookingForm.classList.add('hidden');
+                    bookingSuccess.classList.remove('hidden');
+                });
+            }
+
+            if (newBookingBtn) {
+                newBookingBtn.addEventListener('click', function () {
+                    bookingForm.reset();
+                    if (bookDate) bookDate.value = todayStr;
+                    populateTimes();
+                    bookingSuccess.classList.add('hidden');
+                    bookingForm.classList.remove('hidden');
+                });
+            }
+        })();
+    </script>
+</body>
+</html>

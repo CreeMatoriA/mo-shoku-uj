@@ -753,55 +753,259 @@
             function drawPassCardCanvas(p) {
                 if (!passCardCanvas || !p) return;
                 const ctx = passCardCanvas.getContext('2d'), W = passCardCanvas.width, H = passCardCanvas.height;
-                ctx.fillStyle = '#0d0b09'; ctx.fillRect(0, 0, W, H);
-                ctx.strokeStyle = '#c8a97e'; ctx.lineWidth = 4; ctx.strokeRect(18, 18, W - 36, H - 36);
-                ctx.strokeStyle = 'rgba(200,169,126,0.35)'; ctx.lineWidth = 1.5; ctx.strokeRect(30, 30, W - 60, H - 60);
 
+                // Háttér + meleg fény
+                const bgGrad = ctx.createRadialGradient(W * 0.5, H * 0.35, 40, W * 0.5, H * 0.5, W * 0.72);
+                bgGrad.addColorStop(0, '#231b12');
+                bgGrad.addColorStop(0.55, '#120e09');
+                bgGrad.addColorStop(1, '#090705');
+                ctx.fillStyle = bgGrad;
+                ctx.fillRect(0, 0, W, H);
+
+                // Finom sötét rácsos minta a háttérben
+                ctx.save();
+                ctx.strokeStyle = 'rgba(200,169,126,0.06)';
+                ctx.lineWidth = 1;
+                for (let x = 0; x < W; x += 48) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+                for (let y = 0; y < H; y += 48) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+                ctx.restore();
+
+                // Dupla arany keret
+                ctx.strokeStyle = '#c8a97e';
+                ctx.lineWidth = 4;
+                ctx.strokeRect(16, 16, W - 32, H - 32);
+                ctx.strokeStyle = 'rgba(227,200,159,0.45)';
+                ctx.lineWidth = 1.5;
+                ctx.strokeRect(28, 28, W - 56, H - 56);
+
+                // Felső logó: ha van logo.png akkor azt, egyébként arany spirál
+                const logoCx = W * 0.5, logoCy = 86, logoR = 38;
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(logoCx, logoCy, logoR, 0, Math.PI * 2);
+                ctx.fillStyle = '#0d0a07';
+                ctx.fill();
+                ctx.strokeStyle = '#c8a97e';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+                ctx.clip();
+                if (brandLogoImg && brandLogoImg.complete && brandLogoImg.naturalWidth > 0) {
+                    ctx.drawImage(brandLogoImg, logoCx - logoR, logoCy - logoR, logoR * 2, logoR * 2);
+                } else {
+                    ctx.strokeStyle = '#e3c89f';
+                    ctx.lineWidth = 2.2;
+                    ctx.beginPath();
+                    for (let a = 0; a < Math.PI * 10; a += 0.12) {
+                        const r = (a / (Math.PI * 10)) * (logoR - 5);
+                        const sx = logoCx + Math.cos(a) * r;
+                        const sy = logoCy + Math.sin(a) * r;
+                        if (a === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+                    }
+                    ctx.stroke();
+                }
+                ctx.restore();
+
+                // Fejléc szövegek
                 ctx.textAlign = 'center';
-                ctx.fillStyle = '#e3c89f'; ctx.font = 'bold 20px Georgia, serif'; ctx.fillText('MO SHOKU THERAPY • BUDAPEST', W * 0.5, 76);
-                ctx.fillStyle = '#f4f1ea'; ctx.font = 'bold 36px Georgia, serif'; ctx.fillText((p.total || 5) + ' ALKALMAS BÉRLET', W * 0.5, 132);
-                ctx.fillStyle = '#c8a97e'; ctx.font = '20px system-ui, sans-serif'; ctx.fillText(p.treatment || 'Masszázs kezelés', W * 0.5, 168);
+                ctx.fillStyle = '#e3c89f';
+                ctx.font = 'bold 14px system-ui, sans-serif';
+                ctx.fillText('BUDAPEST  •  ZUGLÓ', W * 0.5, 146);
+                ctx.fillStyle = '#c8a97e';
+                ctx.font = 'italic 15px Georgia, serif';
+                ctx.fillText('Csend, egyensúly és valódi figyelem', W * 0.5, 168);
 
-                // Arany érmék kirajzolása a hátralévő és felhasznált alkalmakhoz
                 const total = Math.max(1, Number(p.total) || 5);
                 const remaining = Math.max(0, Number(p.remaining) || 0);
-                const maxPerRow = Math.min(total, 10);
+                const usedCount = Math.max(0, total - remaining);
+
+                ctx.fillStyle = '#f4f1ea';
+                ctx.font = 'bold 34px Georgia, serif';
+                ctx.fillText(total + ' ALKALMAS BÉRLET', W * 0.5, 208);
+
+                // Elválasztó vonal
+                ctx.strokeStyle = 'rgba(200,169,126,0.3)';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(70, 224);
+                ctx.lineTo(W - 70, 224);
+                ctx.stroke();
+
+                // Determinisztikus, de minden érménél más vágási szög
+                function getSlashAngle(index, passId) {
+                    const str = String(passId || 'pass') + '_' + index;
+                    let hash = 0;
+                    for (let k = 0; k < str.length; k++) { hash = ((hash << 5) - hash) + str.charCodeAt(k); hash |= 0; }
+                    const presets = [-0.52, -0.35, 0.42, -0.78, 0.62, -0.22, 0.30];
+                    return presets[Math.abs(hash) % presets.length];
+                }
+
+                // Segédfüggvény egy arany érme kirajzolásához
+                function drawGoldCoinBody(x, y, r, label) {
+                    const grad = ctx.createRadialGradient(x - r * 0.25, y - r * 0.28, r * 0.1, x, y, r);
+                    grad.addColorStop(0, '#fff2d1');
+                    grad.addColorStop(0.55, '#d4b079');
+                    grad.addColorStop(1, '#8c6a38');
+                    ctx.beginPath();
+                    ctx.arc(x, y, r, 0, Math.PI * 2);
+                    ctx.fillStyle = grad;
+                    ctx.fill();
+                    ctx.lineWidth = 2.5;
+                    ctx.strokeStyle = '#e8cf9e';
+                    ctx.stroke();
+                    ctx.beginPath();
+                    ctx.arc(x, y, r * 0.8, 0, Math.PI * 2);
+                    ctx.lineWidth = 1.5;
+                    ctx.strokeStyle = 'rgba(70,48,20,0.55)';
+                    ctx.stroke();
+                    ctx.fillStyle = '#1b140c';
+                    ctx.font = 'bold ' + Math.round(r * 0.72) + 'px Georgia, serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(label, x, y + 1);
+                }
+
+                // Kis szamuráj ikon rajzolása
+                function drawSamuraiIcon(sx, sy) {
+                    ctx.save();
+                    ctx.translate(sx, sy);
+                    ctx.strokeStyle = '#e3c89f';
+                    ctx.fillStyle = '#14110d';
+                    ctx.lineWidth = 2;
+                    // Köpeny
+                    ctx.beginPath();
+                    ctx.moveTo(0, -4);
+                    ctx.lineTo(-15, 22);
+                    ctx.lineTo(15, 22);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.stroke();
+                    // Fej
+                    ctx.beginPath();
+                    ctx.arc(0, -10, 6.5, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                    // Szalmakalap (kasa)
+                    ctx.beginPath();
+                    ctx.moveTo(-16, -13);
+                    ctx.lineTo(0, -23);
+                    ctx.lineTo(16, -13);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.stroke();
+                    // Kard (katana)
+                    ctx.beginPath();
+                    ctx.strokeStyle = '#fff5e0';
+                    ctx.lineWidth = 2.2;
+                    ctx.moveTo(6, 4);
+                    ctx.lineTo(25, -15);
+                    ctx.stroke();
+                    ctx.restore();
+                }
+
+                // Érmék elrendezése
+                const maxPerRow = Math.min(total, 5);
                 const rows = Math.ceil(total / maxPerRow);
-                const coinR = total > 8 ? 22 : 28;
-                const gap = coinR * 2.5;
-                const startY = rows > 1 ? 220 : 252;
+                const coinR = rows > 1 ? 34 : 46;
+                const gapX = rows > 1 ? 105 : 148;
+                const startY = rows > 1 ? 268 : 298;
+
                 for (let i = 0; i < total; i++) {
                     const row = Math.floor(i / maxPerRow);
                     const col = i % maxPerRow;
                     const countInRow = row === rows - 1 ? total - row * maxPerRow : maxPerRow;
-                    const rowWidth = (countInRow - 1) * gap;
-                    const cx = W * 0.5 - rowWidth * 0.5 + col * gap;
-                    const cy = startY + row * (coinR * 2.6);
-                    const isUsed = i >= remaining;
-                    ctx.beginPath();
-                    ctx.arc(cx, cy, coinR, 0, Math.PI * 2);
-                    if (isUsed) {
-                        ctx.fillStyle = 'rgba(200,169,126,0.12)';
-                        ctx.fill();
-                        ctx.strokeStyle = 'rgba(200,169,126,0.4)';
-                        ctx.lineWidth = 2;
-                        ctx.stroke();
-                        ctx.fillStyle = 'rgba(244,241,234,0.45)';
-                        ctx.font = 'bold 20px system-ui, sans-serif';
-                        ctx.fillText('✕', cx, cy + 7);
+                    const rowWidth = (countInRow - 1) * gapX;
+                    const cx = W * 0.5 - rowWidth * 0.5 + col * gapX;
+                    const cy = startY + row * 92;
+                    const isUsed = i < usedCount;
+
+                    if (!isUsed) {
+                        drawGoldCoinBody(cx, cy, coinR, String(i + 1));
                     } else {
-                        const grad = ctx.createRadialGradient(cx - 6, cy - 6, 4, cx, cy, coinR);
-                        grad.addColorStop(0, '#f7e6c4');
-                        grad.addColorStop(1, '#b88e52');
-                        ctx.fillStyle = grad;
-                        ctx.fill();
-                        ctx.strokeStyle = '#fff0cc';
-                        ctx.lineWidth = 2;
+                        const angle = getSlashAngle(i, p.id);
+                        const sep = 4.5;
+                        const nx = -Math.sin(angle) * sep;
+                        const ny = Math.cos(angle) * sep;
+
+                        // Felső kettévágott fél
+                        ctx.save();
+                        ctx.translate(cx - nx, cy - ny);
+                        ctx.rotate(angle);
+                        ctx.beginPath();
+                        ctx.rect(-coinR - 8, -coinR - 8, (coinR + 8) * 2, coinR + 8);
+                        ctx.clip();
+                        ctx.rotate(-angle);
+                        drawGoldCoinBody(0, 0, coinR, String(i + 1));
+                        ctx.restore();
+
+                        // Alsó kettévágott fél
+                        ctx.save();
+                        ctx.translate(cx + nx, cy + ny);
+                        ctx.rotate(angle);
+                        ctx.beginPath();
+                        ctx.rect(-coinR - 8, 0, (coinR + 8) * 2, coinR + 8);
+                        ctx.clip();
+                        ctx.rotate(-angle);
+                        drawGoldCoinBody(0, 0, coinR, String(i + 1));
+                        ctx.restore();
+
+                        // Piros-fehér kardvágás ragyogással
+                        ctx.save();
+                        ctx.translate(cx, cy);
+                        ctx.rotate(angle);
+                        ctx.strokeStyle = 'rgba(255, 65, 65, 0.85)';
+                        ctx.lineWidth = 5.5;
+                        ctx.shadowColor = '#ff3838';
+                        ctx.shadowBlur = 12;
+                        ctx.beginPath();
+                        ctx.moveTo(-coinR - 14, 0);
+                        ctx.lineTo(coinR + 14, 0);
                         ctx.stroke();
-                        ctx.fillStyle = '#14110d';
-                        ctx.font = 'bold 18px Georgia, serif';
-                        ctx.fillText(String(i + 1), cx, cy + 6);
+                        ctx.strokeStyle = '#ffffff';
+                        ctx.lineWidth = 2;
+                        ctx.shadowBlur = 0;
+                        ctx.beginPath();
+                        ctx.moveTo(-coinR - 10, 0);
+                        ctx.lineTo(coinR + 10, 0);
+                        ctx.stroke();
+                        ctx.restore();
+
+                        // Arany szikrapöttyök
+                        const sparks = [[-22, -16], [18, -20], [26, 10], [-14, 18], [4, -26]];
+                        sparks.forEach(function (sp) {
+                            ctx.beginPath();
+                            ctx.arc(cx + sp[0], cy + sp[1], 2.5, 0, Math.PI * 2);
+                            ctx.fillStyle = '#ffe89c';
+                            ctx.fill();
+                        });
+
+                        // Kis szamuráj az érme jobb alsó szélén
+                        drawSamuraiIcon(cx + coinR * 0.72, cy + coinR * 0.56);
                     }
+                }
+
+                // Alsó adatok (Tulajdonos, Érvényes)
+                const baseD = p.createdAt ? new Date(p.createdAt) : new Date();
+                const expD = new Date(baseD.getFullYear(), baseD.getMonth() + 6, baseD.getDate());
+                const expStr = expD.getFullYear() + '. ' + String(expD.getMonth() + 1).padStart(2, '0') + '. ' + String(expD.getDate()).padStart(2, '0') + '.';
+
+                ctx.textAlign = 'left';
+                ctx.textBaseline = 'alphabetic';
+                ctx.fillStyle = '#c8a97e';
+                ctx.font = '18px system-ui, sans-serif';
+                ctx.fillText('Tulajdonos', 175, 412);
+                ctx.fillText('Érvényes', 175, 444);
+
+                ctx.fillStyle = '#f4f1ea';
+                ctx.font = 'bold 20px Georgia, serif';
+                ctx.fillText(p.name || 'Vendég', 310, 412);
+                ctx.font = '19px system-ui, sans-serif';
+                ctx.fillText(expStr + ' (vásárlástól +6 hónap)', 310, 444);
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#b5bac4';
+                ctx.font = '13px system-ui, sans-serif';
+                ctx.fillText('www.moshokutherapy.hu  •  Budapest', W * 0.5, 474);
+            }
                 }
 
                 ctx.fillStyle = '#e3c89f'; ctx.font = '24px Georgia, serif'; ctx.fillText('Tulajdonos: ' + (p.name || 'Vendég'), W * 0.5, 392);

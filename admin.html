@@ -500,14 +500,14 @@
             const EMAILJS_PUBLIC_KEY = 'LMlH4DqKr7Nm06YsG';
             if (window.emailjs && typeof window.emailjs.init === 'function') {
                 window.emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
-            }
-            function sendAutoEmail(toEmail, subject, message) {
+            function sendAutoEmail(toEmail, subject, message, extraParams) {
                 if (!window.emailjs || !toEmail) return;
-                window.emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
+                const payload = Object.assign({
                     to_email: toEmail,
                     subject: subject,
                     message: message
-                }).catch(function (err) {
+                }, extraParams || {});
+                window.emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, payload).catch(function (err) {
                     console.warn('EmailJS küldési hiba:', err);
                 });
             }
@@ -1016,6 +1016,15 @@
                 }
                 return coins.join('  ');
             }
+            function getPassCardEmailImage(p) {
+                if (!passCardCanvas || !p) return '';
+                try {
+                    drawPassCardCanvas(p);
+                    return passCardCanvas.toDataURL('image/jpeg', 0.72);
+                } catch (err) {
+                    return '';
+                }
+            }
             document.getElementById('pass-download-png-btn').addEventListener('click', function () { if (!passCardCanvas || !activePassObj) return; const a = document.createElement('a'); a.href = passCardCanvas.toDataURL('image/png'); a.download = 'moshoku-berlet.png'; a.click(); });
             passForm.addEventListener('submit', function (e) {
                 e.preventDefault();
@@ -1023,7 +1032,8 @@
                 const pName = document.getElementById('pass-name').value.trim();
                 const pEmail = document.getElementById('pass-email').value.trim().toLowerCase();
                 const pTreatment = document.getElementById('pass-treatment').value.trim();
-                state.passes.push({ id: 'pass_' + Date.now(), name: pName, email: pEmail, treatment: pTreatment, total: total, remaining: total });
+                const newPass = { id: 'pass_' + Date.now(), name: pName, email: pEmail, treatment: pTreatment, total: total, remaining: total, createdAt: Date.now() };
+                state.passes.push(newPass);
                 sendAutoEmail(
                     pEmail,
                     'Mo Shoku Therapy — Bérleted aktiválva (' + total + ' alkalom)',
@@ -1032,7 +1042,8 @@
                     '• Kezelés: ' + pTreatment + '\n' +
                     '• Bérlet egyenleged:\n' + formatPassCoinsText(total, total) + '\n' +
                     '• Hátralévő alkalmak: ' + total + ' / ' + total + ' alkalom\n\n' +
-                    'Várunk szeretettel,\nMo Shoku Therapy'
+                    'Várunk szeretettel,\nMo Shoku Therapy',
+                    { pass_image: getPassCardEmailImage(newPass) }
                 );
                 saveState();
                 passForm.reset();
@@ -1056,7 +1067,8 @@
                                 'Levontunk 1 alkalmat a(z) ' + p.treatment + ' bérletedből.\n\n' +
                                 '• Bérlet egyenleged:\n' + formatPassCoinsText(p.remaining, p.total) + '\n' +
                                 '• Hátralévő alkalmak száma: ' + p.remaining + ' / ' + p.total + '.\n\n' +
-                                'Köszönjük, hogy minket választottál!\nMo Shoku Therapy'
+                                'Köszönjük, hogy minket választottál!\nMo Shoku Therapy',
+                                { pass_image: getPassCardEmailImage(p) }
                             );
                             saveState();
                             renderAll();

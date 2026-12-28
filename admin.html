@@ -1021,7 +1021,12 @@
                 if (!passCardCanvas || !p) return '';
                 try {
                     drawPassCardCanvas(p);
-                    return passCardCanvas.toDataURL('image/jpeg', 0.72);
+                    const off = document.createElement('canvas');
+                    off.width = 450;
+                    off.height = 250;
+                    const octx = off.getContext('2d');
+                    octx.drawImage(passCardCanvas, 0, 0, off.width, off.height);
+                    return off.toDataURL('image/jpeg', 0.45);
                 } catch (err) {
                     return '';
                 }

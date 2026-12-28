@@ -751,12 +751,61 @@
             let activePassObj = null;
             const brandLogoImg = new Image(); brandLogoImg.src = 'logo.png';
             function drawPassCardCanvas(p) {
-                if (!passCardCanvas || !p) return; const ctx = passCardCanvas.getContext('2d'), W = passCardCanvas.width, H = passCardCanvas.height;
+                if (!passCardCanvas || !p) return;
+                const ctx = passCardCanvas.getContext('2d'), W = passCardCanvas.width, H = passCardCanvas.height;
                 ctx.fillStyle = '#0d0b09'; ctx.fillRect(0, 0, W, H);
-                ctx.strokeStyle = '#c8a97e'; ctx.lineWidth = 3; ctx.strokeRect(16, 16, W - 32, H - 32);
-                ctx.textAlign = 'center'; ctx.fillStyle = '#f4f1ea'; ctx.font = 'bold 32px Georgia, serif'; ctx.fillText((p.total || 5) + ' ALKALMAS BÉRLET', W * 0.5, 140);
-                ctx.fillStyle = '#e3c89f'; ctx.font = '24px Georgia, serif'; ctx.fillText('Tulajdonos: ' + (p.name || 'Vendég'), W * 0.5, 290);
-                ctx.fillStyle = '#c8a97e'; ctx.font = '20px system-ui, sans-serif'; ctx.fillText('Hátralévő: ' + p.remaining + ' / ' + p.total, W * 0.5, 340);
+                ctx.strokeStyle = '#c8a97e'; ctx.lineWidth = 4; ctx.strokeRect(18, 18, W - 36, H - 36);
+                ctx.strokeStyle = 'rgba(200,169,126,0.35)'; ctx.lineWidth = 1.5; ctx.strokeRect(30, 30, W - 60, H - 60);
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#e3c89f'; ctx.font = 'bold 20px Georgia, serif'; ctx.fillText('MO SHOKU THERAPY • BUDAPEST', W * 0.5, 76);
+                ctx.fillStyle = '#f4f1ea'; ctx.font = 'bold 36px Georgia, serif'; ctx.fillText((p.total || 5) + ' ALKALMAS BÉRLET', W * 0.5, 132);
+                ctx.fillStyle = '#c8a97e'; ctx.font = '20px system-ui, sans-serif'; ctx.fillText(p.treatment || 'Masszázs kezelés', W * 0.5, 168);
+
+                // Arany érmék kirajzolása a hátralévő és felhasznált alkalmakhoz
+                const total = Math.max(1, Number(p.total) || 5);
+                const remaining = Math.max(0, Number(p.remaining) || 0);
+                const maxPerRow = Math.min(total, 10);
+                const rows = Math.ceil(total / maxPerRow);
+                const coinR = total > 8 ? 22 : 28;
+                const gap = coinR * 2.5;
+                const startY = rows > 1 ? 220 : 252;
+                for (let i = 0; i < total; i++) {
+                    const row = Math.floor(i / maxPerRow);
+                    const col = i % maxPerRow;
+                    const countInRow = row === rows - 1 ? total - row * maxPerRow : maxPerRow;
+                    const rowWidth = (countInRow - 1) * gap;
+                    const cx = W * 0.5 - rowWidth * 0.5 + col * gap;
+                    const cy = startY + row * (coinR * 2.6);
+                    const isUsed = i >= remaining;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, coinR, 0, Math.PI * 2);
+                    if (isUsed) {
+                        ctx.fillStyle = 'rgba(200,169,126,0.12)';
+                        ctx.fill();
+                        ctx.strokeStyle = 'rgba(200,169,126,0.4)';
+                        ctx.lineWidth = 2;
+                        ctx.stroke();
+                        ctx.fillStyle = 'rgba(244,241,234,0.45)';
+                        ctx.font = 'bold 20px system-ui, sans-serif';
+                        ctx.fillText('✕', cx, cy + 7);
+                    } else {
+                        const grad = ctx.createRadialGradient(cx - 6, cy - 6, 4, cx, cy, coinR);
+                        grad.addColorStop(0, '#f7e6c4');
+                        grad.addColorStop(1, '#b88e52');
+                        ctx.fillStyle = grad;
+                        ctx.fill();
+                        ctx.strokeStyle = '#fff0cc';
+                        ctx.lineWidth = 2;
+                        ctx.stroke();
+                        ctx.fillStyle = '#14110d';
+                        ctx.font = 'bold 18px Georgia, serif';
+                        ctx.fillText(String(i + 1), cx, cy + 6);
+                    }
+                }
+
+                ctx.fillStyle = '#e3c89f'; ctx.font = '24px Georgia, serif'; ctx.fillText('Tulajdonos: ' + (p.name || 'Vendég'), W * 0.5, 392);
+                ctx.fillStyle = '#c8a97e'; ctx.font = 'bold 20px system-ui, sans-serif'; ctx.fillText('Hátralévő alkalmak: ' + remaining + ' / ' + total, W * 0.5, 432);
             }
             function openPassCardModal(p) { activePassObj = p; drawPassCardCanvas(p); document.getElementById('pass-email-to').value = p.email || ''; document.getElementById('pass-email-subject').value = 'Moshoku Therapy — Bérlet'; document.getElementById('pass-email-body').value = 'Kedves ' + p.name + '! Egyenleg: ' + p.remaining + '/' + p.total; passCardModal.classList.remove('hidden'); }
             document.getElementById('pass-download-png-btn').addEventListener('click', function () { if (!passCardCanvas || !activePassObj) return; const a = document.createElement('a'); a.href = passCardCanvas.toDataURL('image/png'); a.download = 'moshoku-berlet.png'; a.click(); });
@@ -806,14 +855,6 @@
                     const c = document.createElement('button'); c.className = 'btn btn-sm'; c.textContent = 'Kártya'; c.addEventListener('click', function () { openPassCardModal(p); });
                     td.appendChild(m); td.appendChild(c); tr.appendChild(td); tbody.appendChild(tr);
                 });
-            }
-            function openPassCardModal(p) { activePassObj = p; drawPassCardCanvas(p); document.getElementById('pass-email-to').value = p.email || ''; document.getElementById('pass-email-subject').value = 'Moshoku Therapy — Bérlet'; document.getElementById('pass-email-body').value = 'Kedves ' + p.name + '! Egyenleg: ' + p.remaining + '/' + p.total; passCardModal.classList.remove('hidden'); }
-            document.getElementById('pass-download-png-btn').addEventListener('click', function () { if (!passCardCanvas || !activePassObj) return; const a = document.createElement('a'); a.href = passCardCanvas.toDataURL('image/png'); a.download = 'moshoku-berlet.png'; a.click(); });
-            passForm.addEventListener('submit', function (e) { e.preventDefault(); const total = Number(document.getElementById('pass-total').value) || 5; state.passes.push({ id: 'pass_' + Date.now(), name: document.getElementById('pass-name').value.trim(), email: document.getElementById('pass-email').value.trim().toLowerCase(), treatment: document.getElementById('pass-treatment').value.trim(), total: total, remaining: total }); saveState(); passForm.reset(); renderAll(); });
-            function renderPassesTab() {
-                const tbody = document.getElementById('passes-tbody'), empty = document.getElementById('passes-empty'); tbody.innerHTML = '';
-                if (!state.passes.length) { empty.classList.remove('hidden'); return; } empty.classList.add('hidden');
-                state.passes.forEach(function (p) { const tr = document.createElement('tr'); tr.innerHTML = '<td>' + escapeHtml(p.name) + '</td><td>' + escapeHtml(p.email) + '</td><td>' + escapeHtml(p.treatment) + '</td><td>' + p.remaining + ' / ' + p.total + '</td>'; const td = document.createElement('td'); td.className = 'table-actions'; const m = document.createElement('button'); m.className = 'btn btn-sm btn-primary'; m.textContent = '−1 alkalom'; m.addEventListener('click', function () { if (p.remaining > 0) { p.remaining--; saveState(); renderAll(); } }); const c = document.createElement('button'); c.className = 'btn btn-sm'; c.textContent = 'Kártya'; c.addEventListener('click', function () { openPassCardModal(p); }); td.appendChild(m); td.appendChild(c); tr.appendChild(td); tbody.appendChild(tr); });
             }
             function renderStatsTab() { const list = Object.values(state.bookings || {}); document.getElementById('stat-total-bookings').textContent = String(list.length); document.getElementById('stat-est-revenue').textContent = (list.length * 11500).toLocaleString('hu-HU') + ' Ft'; document.getElementById('stat-pass-remaining').textContent = String(state.passes.reduce(function (s, p) { return s + (Number(p.remaining) || 0); }, 0)); document.getElementById('stat-pass-ratio').textContent = (list.length ? Math.round((list.filter(findPassForBooking).length / list.length) * 100) : 0) + '%'; }
             function loadSettingsForm() { document.getElementById('set-email').value = state.settings.email || ''; document.getElementById('set-phone').value = state.settings.phone || ''; populateSelect(document.getElementById('set-open'), START_OPTIONS, state.settings.openTime || '10:00'); populateSelect(document.getElementById('set-close'), END_OPTIONS, state.settings.closeTime || '19:00'); document.getElementById('set-duration').value = state.settings.duration || '60'; document.getElementById('set-cancel-hours').value = state.settings.cancelHours || '3'; document.getElementById('set-cancel-template').value = state.settings.cancelTemplate || DEFAULT_CANCEL_TEMPLATE; }

@@ -500,6 +500,7 @@
             const EMAILJS_PUBLIC_KEY = 'LMlH4DqKr7Nm06YsG';
             if (window.emailjs && typeof window.emailjs.init === 'function') {
                 window.emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
+            }
             function sendAutoEmail(toEmail, subject, message, extraParams) {
                 if (!window.emailjs || !toEmail) return;
                 const payload = Object.assign({

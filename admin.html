@@ -540,6 +540,127 @@
                     const p = JSON.parse(raw);
                     if (!p || !p.slotsByDate || !p.bookings || !p.settings) return createDefaultState();
                     p.closedDates = p.closedDates || {}; p.openDates = p.openDates || {}; p.customWindows = p.customWindows || {}; p.passes = Array.isArray(p.passes) ? p.passes : [];
+                    return p;
+                } catch (e) {
+                    return createDefaultState();
+                }
+            }
+
+            let state = loadState();
+            let currentDate = getTodayStr();
+            let activeDetailKey = null;
+
+            function escapeHtml(str) {
+                return String(str == null ? '' : str)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#039;');
+            }
+
+            function findPassForBooking(b) {
+                if (!b || !b.email) return null;
+                const em = String(b.email).trim().toLowerCase();
+                return (state.passes || []).find(function (p) { return p.email && p.email.toLowerCase() === em && p.remaining > 0; }) || null;
+            }
+
+            function saveState() {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                    const slots = {};
+                    Object.keys(state.slotsByDate || {}).forEach(function (dk) {
+                        slots[dk] = {};
+                        ALL_HOURS.forEach(function (h) {
+                            const v = state.slotsByDate[dk][h];
+                            if (v === 'green') slots[dk][h] = 'booked';
+                            else if (v === 'red') slots[dk][h] = 'closed';
+                            else slots[dk][h] = 'open';
+                        });
+                    });
+                    const syncPayload = {
+                        window: {
+                            startHour: state.settings.openTime || '10:00',
+                            endHour: state.settings.closeTime || '19:00',
+                            weekendStartHour: state.settings.weekendOpen || '10:00',
+                            weekendEndHour: state.settings.weekendClose || '16:00'
+                        },
+                        maxDaysAhead: Number(state.settings.maxDaysAhead) || 7,
+                        closedDates: state.closedDates || {},
+                        openDates: state.openDates || {},
+                        customWindows: state.customWindows || {},
+                        slots: slots
+                    };
+                    localStorage.setItem(SYNC_KEY, JSON.stringify(syncPayload));
+                } catch (e) {}
+            }
+
+            const loginScreen = document.getElementById('login-screen');
+            const adminApp = document.getElementById('admin-app');
+            const loginForm = document.getElementById('login-form');
+            const loginError = document.getElementById('login-error');
+            const logoutBtn = document.getElementById('logout-btn');
+
+            function setAuthenticated(isAuth, remember) {
+                if (loginScreen) loginScreen.classList.toggle('hidden', isAuth);
+                if (adminApp) adminApp.classList.toggle('hidden', !isAuth);
+                if (isAuth) {
+                    try {
+                        sessionStorage.setItem(AUTH_KEY, '1');
+                        if (remember) localStorage.setItem(AUTH_KEY, '1');
+                    } catch (e) {}
+                    renderAll();
+                } else {
+                    try {
+                        sessionStorage.removeItem(AUTH_KEY);
+                        localStorage.removeItem(AUTH_KEY);
+                    } catch (e) {}
+                }
+            }
+
+            if (loginForm) {
+                loginForm.addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    const email = (document.getElementById('login-email').value || '').trim().toLowerCase();
+                    const pass = document.getElementById('login-password').value || '';
+                    const remember = Boolean(document.getElementById('login-remember').checked);
+                    if (email === 'admin@moshokutherapy.hu' && pass === 'moshoku2026') {
+                        if (loginError) loginError.classList.add('hidden');
+                        setAuthenticated(true, remember);
+                    } else {
+                        if (loginError) loginError.classList.remove('hidden');
+                    }
+                });
+            }
+
+            if (logoutBtn) {
+                logoutBtn.addEventListener('click', function () {
+                    setAuthenticated(false, false);
+                });
+            }
+
+            document.querySelectorAll('.tab-btn').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    const targetId = btn.getAttribute('aria-controls');
+                    document.querySelectorAll('.tab-btn').forEach(function (b) { b.setAttribute('aria-selected', String(b === btn)); });
+                    document.querySelectorAll('[role="tabpanel"]').forEach(function (panel) { panel.classList.toggle('hidden', panel.id !== targetId); });
+                });
+            });
+
+            document.querySelectorAll('[data-close-modal]').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    const m = document.getElementById(btn.getAttribute('data-close-modal'));
+                    if (m) m.classList.add('hidden');
+                });
+            });
+
+            document.querySelectorAll('[data-contrast-toggle]').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    const on = document.body.classList.toggle('high-contrast');
+                    document.querySelectorAll('[data-contrast-toggle]').forEach(function (b) { b.setAttribute('aria-pressed', String(on)); });
+                });
+            });
+
             document.getElementById('detail-confirm-yes').addEventListener('click', function () {
                 if (!activeDetailKey) return;
                 const booking = state.bookings[activeDetailKey];

@@ -1046,7 +1046,6 @@
                     'Kedves ' + pName + '!\n\n' +
                     'Bérletedet sikeresen aktiváltuk a Mo Shoku Therapy stúdióban.\n\n' +
                     '• Kezelés: ' + pTreatment + '\n' +
-                    '• Bérlet egyenleged:\n' + formatPassCoinsText(total, total) + '\n' +
                     '• Hátralévő alkalmak: ' + total + ' / ' + total + ' alkalom\n\n' +
                     'Várunk szeretettel,\nMo Shoku Therapy',
                     { pass_image: getPassCardEmailImage(newPass) }
@@ -1071,7 +1070,6 @@
                                 'Mo Shoku Therapy — Bérlet egyenleg frissítve (' + p.remaining + '/' + p.total + ')',
                                 'Kedves ' + p.name + '!\n\n' +
                                 'Levontunk 1 alkalmat a(z) ' + p.treatment + ' bérletedből.\n\n' +
-                                '• Bérlet egyenleged:\n' + formatPassCoinsText(p.remaining, p.total) + '\n' +
                                 '• Hátralévő alkalmak száma: ' + p.remaining + ' / ' + p.total + '.\n\n' +
                                 'Köszönjük, hogy minket választottál!\nMo Shoku Therapy',
                                 { pass_image: getPassCardEmailImage(p) }

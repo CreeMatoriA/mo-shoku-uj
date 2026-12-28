@@ -808,6 +808,15 @@
                 ctx.fillStyle = '#c8a97e'; ctx.font = 'bold 20px system-ui, sans-serif'; ctx.fillText('Hátralévő alkalmak: ' + remaining + ' / ' + total, W * 0.5, 432);
             }
             function openPassCardModal(p) { activePassObj = p; drawPassCardCanvas(p); document.getElementById('pass-email-to').value = p.email || ''; document.getElementById('pass-email-subject').value = 'Moshoku Therapy — Bérlet'; document.getElementById('pass-email-body').value = 'Kedves ' + p.name + '! Egyenleg: ' + p.remaining + '/' + p.total; passCardModal.classList.remove('hidden'); }
+            function formatPassCoinsText(remaining, total) {
+                const t = Math.max(1, Number(total) || 5);
+                const r = Math.max(0, Math.min(t, Number(remaining) || 0));
+                const coins = [];
+                for (let i = 0; i < t; i++) {
+                    coins.push(i < r ? '🟡' : '✕');
+                }
+                return coins.join('  ');
+            }
             document.getElementById('pass-download-png-btn').addEventListener('click', function () { if (!passCardCanvas || !activePassObj) return; const a = document.createElement('a'); a.href = passCardCanvas.toDataURL('image/png'); a.download = 'moshoku-berlet.png'; a.click(); });
             passForm.addEventListener('submit', function (e) {
                 e.preventDefault();
@@ -822,7 +831,8 @@
                     'Kedves ' + pName + '!\n\n' +
                     'Bérletedet sikeresen aktiváltuk a Mo Shoku Therapy stúdióban.\n\n' +
                     '• Kezelés: ' + pTreatment + '\n' +
-                    '• Jelenlegi egyenleg: ' + total + ' / ' + total + ' alkalom\n\n' +
+                    '• Bérlet egyenleged:\n' + formatPassCoinsText(total, total) + '\n' +
+                    '• Hátralévő alkalmak: ' + total + ' / ' + total + ' alkalom\n\n' +
                     'Várunk szeretettel,\nMo Shoku Therapy'
                 );
                 saveState();
@@ -832,7 +842,7 @@
             function renderPassesTab() {
                 const tbody = document.getElementById('passes-tbody'), empty = document.getElementById('passes-empty'); tbody.innerHTML = '';
                 if (!state.passes.length) { empty.classList.remove('hidden'); return; } empty.classList.add('hidden');
-                state.passes.forEach(function (p) {
+                state.passes.forEach(function (p, idx) {
                     const tr = document.createElement('tr');
                     tr.innerHTML = '<td>' + escapeHtml(p.name) + '</td><td>' + escapeHtml(p.email) + '</td><td>' + escapeHtml(p.treatment) + '</td><td>' + p.remaining + ' / ' + p.total + '</td>';
                     const td = document.createElement('td'); td.className = 'table-actions';
@@ -844,8 +854,9 @@
                                 p.email,
                                 'Mo Shoku Therapy — Bérlet egyenleg frissítve (' + p.remaining + '/' + p.total + ')',
                                 'Kedves ' + p.name + '!\n\n' +
-                                'Levontunk 1 alkalmat a(z) ' + p.treatment + ' bérletedből.\n' +
-                                'Hátralévő alkalmak száma: ' + p.remaining + ' / ' + p.total + '.\n\n' +
+                                'Levontunk 1 alkalmat a(z) ' + p.treatment + ' bérletedből.\n\n' +
+                                '• Bérlet egyenleged:\n' + formatPassCoinsText(p.remaining, p.total) + '\n' +
+                                '• Hátralévő alkalmak száma: ' + p.remaining + ' / ' + p.total + '.\n\n' +
                                 'Köszönjük, hogy minket választottál!\nMo Shoku Therapy'
                             );
                             saveState();
@@ -853,7 +864,13 @@
                         }
                     });
                     const c = document.createElement('button'); c.className = 'btn btn-sm'; c.textContent = 'Kártya'; c.addEventListener('click', function () { openPassCardModal(p); });
-                    td.appendChild(m); td.appendChild(c); tr.appendChild(td); tbody.appendChild(tr);
+                    const del = document.createElement('button'); del.className = 'btn btn-sm btn-danger'; del.textContent = 'Törlés';
+                    del.addEventListener('click', function () {
+                        state.passes.splice(idx, 1);
+                        saveState();
+                        renderAll();
+                    });
+                    td.appendChild(m); td.appendChild(c); td.appendChild(del); tr.appendChild(td); tbody.appendChild(tr);
                 });
             }
             function renderStatsTab() { const list = Object.values(state.bookings || {}); document.getElementById('stat-total-bookings').textContent = String(list.length); document.getElementById('stat-est-revenue').textContent = (list.length * 11500).toLocaleString('hu-HU') + ' Ft'; document.getElementById('stat-pass-remaining').textContent = String(state.passes.reduce(function (s, p) { return s + (Number(p.remaining) || 0); }, 0)); document.getElementById('stat-pass-ratio').textContent = (list.length ? Math.round((list.filter(findPassForBooking).length / list.length) * 100) : 0) + '%'; }

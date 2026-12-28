@@ -1115,9 +1115,27 @@
         <p>&copy; 2026 Mo Shoku Therapy • 1143 Budapest, Hungária körút 35.</p>
     </footer>
 
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
     <script>
         (function () {
             const SYNC_KEY = 'moshoku_sync_v1';
+            const EMAILJS_SERVICE_ID = 'service_b585yuj';
+            const EMAILJS_TEMPLATE_ID = 'template_pvaa41g';
+            const EMAILJS_PUBLIC_KEY = 'LMlH4DqKr7Nm06YsG';
+            const ADMIN_NOTIFY_EMAIL = 'moshokutherapy@gmail.com';
+            if (window.emailjs && typeof window.emailjs.init === 'function') {
+                window.emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
+            }
+            function sendAutoEmail(toEmail, subject, message) {
+                if (!window.emailjs || !toEmail) return;
+                window.emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
+                    to_email: toEmail,
+                    subject: subject,
+                    message: message
+                }).catch(function (err) {
+                    console.warn('EmailJS küldési hiba:', err);
+                });
+            }
             const shojiStage = document.getElementById('shoji-stage');
             const shojiDoors = document.getElementById('shoji-doors');
             const shojiToggleBtn = document.getElementById('shoji-toggle-btn');
@@ -1343,6 +1361,32 @@
 
                         localStorage.setItem(ADMIN_KEY, JSON.stringify(adminState));
                     } catch (err) {}
+
+                    // Automatikus e-mail küldés a vendégnek
+                    sendAutoEmail(
+                        email,
+                        'Mo Shoku Therapy — Foglalás visszaigazolása (' + date + ' ' + time + ')',
+                        'Kedves ' + name + '!\n\n' +
+                        'Köszönjük foglalásodat! Az alábbi időpontra rögzítettük:\n\n' +
+                        '• Kezelés: ' + treatment + '\n' +
+                        '• Időpont: ' + date + ' ' + time + '\n' +
+                        '• Helyszín: 1143 Budapest, Hungária körút 35.\n\n' +
+                        'Lemondás vagy módosítás legkésőbb 2–3 órával a kezelés előtt lehetséges telefonon (+36 70 433 5545) vagy e-mailben.\n\n' +
+                        'Várunk szeretettel,\nMo Shoku Therapy'
+                    );
+
+                    // Automatikus értesítő e-mail az adminnak
+                    sendAutoEmail(
+                        ADMIN_NOTIFY_EMAIL,
+                        'Új online foglalás: ' + name + ' (' + date + ' ' + time + ')',
+                        'Új online foglalás érkezett a weboldalról:\n\n' +
+                        '• Vendég: ' + name + '\n' +
+                        '• Telefon: ' + phone + '\n' +
+                        '• E-mail: ' + email + '\n' +
+                        '• Kezelés: ' + treatment + '\n' +
+                        '• Időpont: ' + date + ' ' + time + '\n' +
+                        (is90Min ? '\n(A következő óra automatikusan blokkolva lett a 90 perc + 30 perc pihenő miatt.)' : '')
+                    );
 
                     bookingSuccessText.textContent =
                         'Köszönjük, ' + name + '! A(z) ' + date + ' ' + time +

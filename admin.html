@@ -5,9 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Moshoku Therapy — Admin &amp; Időpontkezelő</title>
     <style>
-        /* =====================================================================
-           1. DESIGN TOKENS — SÖTÉT, NYUGODT, JAPÁN MINIMALISTA ADMIN TÉMA
-           ===================================================================== */
         :root {
             --bg-body: #0f1115;
             --bg-card: #171b22;
@@ -61,70 +58,15 @@
             --focus-ring: #ffff00;
         }
 
-        *, *::before, *::after {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
-        body {
-            background-color: var(--bg-body);
-            color: var(--text-main);
-            font-family: var(--font-sans);
-            line-height: 1.5;
-            min-height: 100vh;
-            min-height: 100svh;
-            -webkit-font-smoothing: antialiased;
-        }
-
-        button, input, select, textarea {
-            font-family: inherit;
-            font-size: 1rem;
-            color: inherit;
-        }
-
-        button {
-            cursor: pointer;
-            background: transparent;
-            border: none;
-        }
-
-        :focus-visible {
-            outline: 3px solid var(--focus-ring);
-            outline-offset: 2px;
-        }
-
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        body { background-color: var(--bg-body); color: var(--text-main); font-family: var(--font-sans); line-height: 1.5; min-height: 100vh; min-height: 100svh; -webkit-font-smoothing: antialiased; }
+        button, input, select, textarea { font-family: inherit; font-size: 1rem; color: inherit; }
+        button { cursor: pointer; background: transparent; border: none; }
+        :focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
         .hidden { display: none !important; }
+        .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 
-        .sr-only {
-            position: absolute;
-            width: 1px;
-            height: 1px;
-            padding: 0;
-            margin: -1px;
-            overflow: hidden;
-            clip: rect(0, 0, 0, 0);
-            white-space: nowrap;
-            border: 0;
-        }
-
-        .btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            min-height: 44px;
-            padding: 10px 18px;
-            border-radius: var(--radius-sm);
-            border: 1px solid var(--border-strong);
-            background: var(--bg-card-hover);
-            color: var(--text-main);
-            font-size: 0.9rem;
-            font-weight: 600;
-            transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
-            text-decoration: none;
-        }
-
+        .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 10px 18px; border-radius: var(--radius-sm); border: 1px solid var(--border-strong); background: var(--bg-card-hover); color: var(--text-main); font-size: 0.9rem; font-weight: 600; transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease; text-decoration: none; }
         .btn:hover { border-color: var(--accent); color: var(--accent-bright); }
         .btn-primary { background: var(--accent); color: #0f1115; border-color: var(--accent-bright); font-weight: 700; }
         .btn-primary:hover { background: var(--accent-bright); color: #0f1115; }
@@ -133,143 +75,40 @@
         .btn-sm { min-height: 36px; padding: 6px 12px; font-size: 0.82rem; }
         .btn-contrast[aria-pressed="true"] { background: #ffff00; color: #000000; border-color: #ffff00; font-weight: 700; }
 
-        .card {
-            background: var(--bg-card);
-            border: 1px solid var(--border);
-            border-radius: var(--radius);
-            padding: 20px;
-        }
-
+        .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; }
         .form-group { margin-bottom: 16px; }
-
-        label {
-            display: block;
-            font-size: 0.82rem;
-            font-weight: 700;
-            letter-spacing: 0.04em;
-            text-transform: uppercase;
-            color: var(--accent);
-            margin-bottom: 6px;
-        }
-
-        input, select, textarea {
-            width: 100%;
-            min-height: 44px;
-            padding: 10px 12px;
-            border-radius: var(--radius-sm);
-            border: 1px solid var(--border-strong);
-            background: var(--bg-input);
-            color: var(--text-main);
-        }
-
+        label { display: block; font-size: 0.82rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+        input, select, textarea { width: 100%; min-height: 44px; padding: 10px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-strong); background: var(--bg-input); color: var(--text-main); }
         textarea { min-height: 92px; resize: vertical; }
         input:focus, select:focus, textarea:focus { border-color: var(--accent-bright); }
-
-        .alert {
-            padding: 12px 14px;
-            border-radius: var(--radius-sm);
-            font-size: 0.9rem;
-            font-weight: 600;
-            margin-top: 12px;
-            border: 1px solid transparent;
-        }
+        .alert { padding: 12px 14px; border-radius: var(--radius-sm); font-size: 0.9rem; font-weight: 600; margin-top: 12px; border: 1px solid transparent; }
         .alert-error { background: var(--red-bg); border-color: var(--red); color: #ffd5d5; }
         .alert-success { background: var(--green-bg); border-color: var(--green); color: #d6ffe6; }
 
-        .login-screen {
-            min-height: 100vh;
-            min-height: 100svh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 24px 16px;
-        }
-
+        .login-screen { min-height: 100vh; min-height: 100svh; display: flex; align-items: center; justify-content: center; padding: 24px 16px; }
         .login-card { width: 100%; max-width: 440px; padding: 32px 28px; }
         .login-brand { display: flex; flex-direction: column; align-items: center; text-align: center; margin-bottom: 24px; }
-
-        .logo-wrap {
-            width: 56px;
-            height: 56px;
-            border-radius: 50%;
-            border: 1px solid var(--accent);
-            padding: 4px;
-            background: var(--bg-input);
-            margin-bottom: 12px;
-            flex-shrink: 0;
-        }
+        .logo-wrap { width: 56px; height: 56px; border-radius: 50%; border: 1px solid var(--accent); padding: 4px; background: var(--bg-input); margin-bottom: 12px; flex-shrink: 0; }
         .logo-wrap svg { width: 100%; height: 100%; display: block; }
         .login-title { font-family: var(--font-serif); font-size: 1.5rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-main); }
         .login-sub { color: var(--text-muted); font-size: 0.9rem; margin-top: 4px; }
-
-        .demo-note {
-            margin-top: 18px;
-            padding: 12px 14px;
-            border-radius: var(--radius-sm);
-            border: 1px dashed var(--border-strong);
-            background: var(--bg-input);
-            font-size: 0.84rem;
-            color: var(--text-muted);
-            line-height: 1.5;
-        }
-        .demo-note strong { color: var(--accent-bright); }
         .login-contrast-row { display: flex; justify-content: center; margin-top: 16px; }
 
-        .admin-header {
-            background: var(--bg-card);
-            border-bottom: 1px solid var(--border);
-            position: sticky;
-            top: 0;
-            z-index: 100;
-        }
-        .admin-header-inner {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 12px 16px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            flex-wrap: wrap;
-        }
+        .admin-header { background: var(--bg-card); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; }
+        .admin-header-inner { max-width: 1200px; margin: 0 auto; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
         .header-brand { display: flex; align-items: center; gap: 12px; }
         .header-brand .logo-wrap { width: 40px; height: 40px; margin-bottom: 0; }
         .header-brand-text { font-family: var(--font-serif); font-size: 1rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-main); }
         .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
         .admin-main { max-width: 1200px; margin: 0 auto; padding: 20px 16px 56px; }
-
-        .tablist {
-            display: flex;
-            gap: 8px;
-            border-bottom: 1px solid var(--border);
-            margin-bottom: 24px;
-            overflow-x: auto;
-            padding-bottom: 2px;
-        }
-        .tab-btn {
-            min-height: 48px;
-            padding: 10px 20px;
-            border-radius: var(--radius-sm) var(--radius-sm) 0 0;
-            border: 1px solid transparent;
-            border-bottom: 3px solid transparent;
-            color: var(--text-muted);
-            font-size: 0.95rem;
-            font-weight: 700;
-            letter-spacing: 0.03em;
-            white-space: nowrap;
-        }
+        .tablist { display: flex; gap: 8px; border-bottom: 1px solid var(--border); margin-bottom: 24px; overflow-x: auto; padding-bottom: 2px; }
+        .tab-btn { min-height: 48px; padding: 10px 20px; border-radius: var(--radius-sm) var(--radius-sm) 0 0; border: 1px solid transparent; border-bottom: 3px solid transparent; color: var(--text-muted); font-size: 0.95rem; font-weight: 700; letter-spacing: 0.03em; white-space: nowrap; }
         .tab-btn:hover { color: var(--text-main); background: var(--bg-card); }
-        .tab-btn[aria-selected="true"] {
-            color: var(--accent-bright);
-            background: var(--bg-card);
-            border-color: var(--border);
-            border-bottom: 3px solid var(--accent);
-        }
+        .tab-btn[aria-selected="true"] { color: var(--accent-bright); background: var(--bg-card); border-color: var(--border); border-bottom: 3px solid var(--accent); }
 
         .section-heading { font-family: var(--font-serif); font-size: 1.45rem; color: var(--text-main); margin-bottom: 4px; }
         .section-desc { color: var(--text-muted); font-size: 0.92rem; margin-bottom: 18px; }
-
         .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
         .date-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
         .date-controls input[type="date"] { width: auto; min-width: 170px; }
@@ -279,20 +118,11 @@
         .legend-red { background: var(--red-bg); border-color: var(--red); color: #ffd5d5; }
         .legend-yellow { background: var(--yellow-bg); border-color: var(--yellow); color: #fff0b8; }
         .legend-green { background: var(--green-bg); border-color: var(--green); color: #d6ffe6; }
-        .legend-pass { background: var(--pass-bg); border-color: var(--pass); color: #f3d9ff; }
         .legend-dot { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 4px; font-size: 0.72rem; font-weight: 900; color: #000000; }
         .legend-red .legend-dot { background: var(--red); color: #fff; }
-        .legend-yellow .legend-dot { background: var(--yellow); color: #000; }
         .legend-green .legend-dot { background: var(--green); color: #fff; }
-        .legend-pass .legend-dot { background: var(--pass); color: #fff; }
 
-        .window-panel {
-            background: var(--bg-card);
-            border: 1px solid var(--border-strong);
-            border-radius: var(--radius);
-            padding: 18px 20px;
-            margin-bottom: 20px;
-        }
+        .window-panel { background: var(--bg-card); border: 1px solid var(--border-strong); border-radius: var(--radius); padding: 18px 20px; margin-bottom: 20px; }
         .window-panel-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
         .window-panel-title { font-family: var(--font-serif); font-size: 1.15rem; color: var(--accent-bright); }
         .window-current-badge { font-size: 0.82rem; font-weight: 700; color: #fff0b8; background: var(--yellow-bg); border: 1px solid var(--yellow); padding: 4px 10px; border-radius: 999px; }
@@ -300,118 +130,26 @@
         .window-field { display: flex; flex-direction: column; min-width: 150px; flex: 1 1 150px; max-width: 200px; }
         .window-field label { margin-bottom: 6px; }
 
-        .inline-confirm {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            margin-top: 12px;
-            padding: 12px 14px;
-            border-radius: var(--radius-sm);
-            background: var(--red-bg);
-            border: 1px solid var(--red);
-            color: #ffd5d5;
-            font-size: 0.88rem;
-            font-weight: 600;
-        }
+        .inline-confirm { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; padding: 12px 14px; border-radius: var(--radius-sm); background: var(--red-bg); border: 1px solid var(--red); color: #ffd5d5; font-size: 0.88rem; font-weight: 600; }
         .inline-confirm-btns { display: flex; gap: 8px; flex-wrap: wrap; }
 
-        /* --- Gyors naptár (Piros = Zárva, Zöld = Nyitva, Arany = Egyedi) --- */
-        .cal-panel {
-            background: var(--bg-card);
-            border: 1px solid var(--border-strong);
-            border-radius: var(--radius);
-            padding: 16px 18px;
-            margin-bottom: 20px;
-        }
-        .cal-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            flex-wrap: wrap;
-            margin-bottom: 12px;
-        }
-        .cal-title {
-            font-family: var(--font-serif);
-            font-size: 1.15rem;
-            color: var(--accent-bright);
-        }
-        .cal-grid {
-            display: grid;
-            grid-template-columns: repeat(7, 1fr);
-            gap: 6px;
-        }
-        .cal-weekday {
-            text-align: center;
-            font-size: 0.72rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            color: var(--text-muted);
-            padding: 4px 0;
-        }
-        .cal-day {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 5px;
-            min-height: 78px;
-            padding: 10px 4px;
-            border-radius: var(--radius-sm);
-            border: 2.5px solid var(--border);
-            font-size: 0.94rem;
-            font-weight: 800;
-            transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
-        }
+        .cal-panel { background: var(--bg-card); border: 1px solid var(--border-strong); border-radius: var(--radius); padding: 16px 18px; margin-bottom: 20px; }
+        .cal-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+        .cal-title { font-family: var(--font-serif); font-size: 1.15rem; color: var(--accent-bright); }
+        .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+        .cal-weekday { text-align: center; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); padding: 4px 0; }
+        .cal-day { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; min-height: 78px; padding: 10px 4px; border-radius: var(--radius-sm); border: 2.5px solid var(--border); font-size: 0.94rem; font-weight: 800; transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease; }
         .cal-day:hover { transform: translateY(-2px); border-color: var(--accent-bright); }
-        .cal-day.is-open {
-            background: rgba(45, 157, 98, 0.34);
-            border-color: #34d399;
-            border-style: solid;
-            color: #ecfdf5;
-            box-shadow: inset 0 0 18px rgba(52, 211, 153, 0.18);
-        }
-        .cal-day.is-closed {
-            background: rgba(201, 59, 59, 0.28);
-            border-color: #f87171;
-            border-style: dashed;
-            color: #fee2e2;
-            opacity: 0.88;
-        }
-        .cal-day.is-custom-open {
-            background: rgba(217, 165, 32, 0.28);
-            border-color: #fbbf24;
-            border-style: solid;
-            color: #fef3c7;
-            box-shadow: inset 0 0 18px rgba(251, 191, 36, 0.2);
-        }
-        .cal-day.is-selected {
-            box-shadow: 0 0 0 3px var(--accent-bright), 0 6px 16px rgba(0, 0, 0, 0.45);
-            opacity: 1;
-        }
+        .cal-day.is-open { background: rgba(45, 157, 98, 0.34); border-color: #34d399; border-style: solid; color: #ecfdf5; box-shadow: inset 0 0 18px rgba(52, 211, 153, 0.18); }
+        .cal-day.is-closed { background: rgba(201, 59, 59, 0.28); border-color: #f87171; border-style: dashed; color: #fee2e2; opacity: 0.88; }
+        .cal-day.is-custom-open { background: rgba(217, 165, 32, 0.28); border-color: #fbbf24; border-style: solid; color: #fef3c7; box-shadow: inset 0 0 18px rgba(251, 191, 36, 0.2); }
+        .cal-day.is-selected { box-shadow: 0 0 0 3px var(--accent-bright), 0 6px 16px rgba(0, 0, 0, 0.45); opacity: 1; }
         .cal-day-icon { width: 26px; height: 26px; display: block; flex-shrink: 0; }
         .cal-day-sub { font-size: 0.68rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; }
 
-        .day-editor-box {
-            background: var(--bg-card);
-            border: 1px solid var(--border-strong);
-            border-radius: var(--radius);
-            padding: 18px 20px;
-            margin-top: 16px;
-        }
-        .day-editor-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            flex-wrap: wrap;
-            margin-bottom: 10px;
-        }
-        .day-editor-title {
-            font-family: var(--font-serif);
-            font-size: 1.2rem;
-            color: var(--accent-bright);
-        }
+        .day-editor-box { background: var(--bg-card); border: 1px solid var(--border-strong); border-radius: var(--radius); padding: 18px 20px; margin-top: 16px; }
+        .day-editor-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+        .day-editor-title { font-family: var(--font-serif); font-size: 1.2rem; color: var(--accent-bright); }
 
         .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 20px; }
         .stat-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; }
@@ -419,7 +157,6 @@
         .stat-value { font-family: var(--font-serif); font-size: 2rem; font-weight: 700; margin-top: 4px; }
         .stat-yellow .stat-value { color: #ffe07d; }
         .stat-green .stat-value { color: #6ef0a4; }
-        .stat-red .stat-value { color: #ff9c9c; }
 
         .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-card); }
         table { width: 100%; border-collapse: collapse; min-width: 720px; }
@@ -434,27 +171,8 @@
         .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
         @media (max-width: 480px) { .form-row-2 { grid-template-columns: 1fr; } }
 
-        .modal-backdrop {
-            position: fixed;
-            inset: 0;
-            z-index: 500;
-            background: rgba(0, 0, 0, 0.78);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 16px;
-        }
-        .modal-card {
-            width: 100%;
-            max-width: 520px;
-            max-height: 92vh;
-            overflow-y: auto;
-            background: var(--bg-card);
-            border: 2px solid var(--border-strong);
-            border-radius: var(--radius);
-            padding: 24px;
-            box-shadow: 0 24px 64px rgba(0, 0, 0, 0.7);
-        }
+        .modal-backdrop { position: fixed; inset: 0; z-index: 500; background: rgba(0, 0, 0, 0.78); display: flex; align-items: center; justify-content: center; padding: 16px; }
+        .modal-card { width: 100%; max-width: 520px; max-height: 92vh; overflow-y: auto; background: var(--bg-card); border: 2px solid var(--border-strong); border-radius: var(--radius); padding: 24px; box-shadow: 0 24px 64px rgba(0, 0, 0, 0.7); }
         .modal-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
         .modal-title { font-family: var(--font-serif); font-size: 1.35rem; color: var(--accent-bright); }
         .detail-list { display: grid; gap: 10px; margin-bottom: 20px; }
@@ -463,41 +181,12 @@
         .detail-val { font-size: 0.96rem; color: var(--text-main); margin-top: 2px; }
         .modal-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 
-        .admin-footer {
-            border-top: 1px solid var(--border);
-            background: var(--bg-card);
-            text-align: center;
-            padding: 20px 16px;
-            color: var(--text-muted);
-            font-size: 0.82rem;
-        }
-
-        @media (forced-colors: active) {
-            body, .card, .admin-header, .admin-footer, .modal-card, .table-wrap, .stat-card, .detail-row, .demo-note, .day-editor-box {
-                background: Canvas !important;
-                color: CanvasText !important;
-                border: 2px solid CanvasText !important;
-            }
-            .btn, input, select, textarea, .tab-btn, .legend-item, .cal-day { border: 2px solid ButtonText !important; }
-            .cal-day.is-closed { border-style: dashed !important; border-width: 3px !important; }
-            .cal-day.is-open { border-style: solid !important; border-width: 3px !important; }
-            .cal-day.is-selected { outline: 3px solid Highlight !important; outline-offset: 2px !important; }
-            .btn-primary, .tab-btn[aria-selected="true"], .btn-contrast[aria-pressed="true"] {
-                background: Highlight !important;
-                color: HighlightText !important;
-                border-color: Highlight !important;
-                forced-color-adjust: none;
-            }
-            :focus-visible { outline: 3px solid Highlight !important; outline-offset: 2px !important; }
-        }
+        .admin-footer { border-top: 1px solid var(--border); background: var(--bg-card); text-align: center; padding: 20px 16px; color: var(--text-muted); font-size: 0.82rem; }
     </style>
 </head>
 <body>
     <div id="live-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
 
-    <!-- =====================================================================
-         1. BELÉPÉSI KÉPERNYŐ
-         ===================================================================== -->
     <main id="login-screen" class="login-screen">
         <div class="card login-card">
             <div class="login-brand">
@@ -540,9 +229,6 @@
         </div>
     </main>
 
-    <!-- =====================================================================
-         2. ADMIN FELÜLET (BEJELENTKEZÉS UTÁN)
-         ===================================================================== -->
     <div id="admin-app" class="hidden">
         <header class="admin-header">
             <div class="admin-header-inner">
@@ -570,24 +256,13 @@
 
         <main class="admin-main">
             <div class="tablist" role="tablist" aria-label="Adminisztrációs nézetek">
-                <button type="button" id="tab-btn-zones" class="tab-btn" role="tab" aria-selected="true" aria-controls="panel-zones">
-                    Időpontzóna
-                </button>
-                <button type="button" id="tab-btn-bookings" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-bookings">
-                    Foglalások
-                </button>
-                <button type="button" id="tab-btn-passes" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-passes">
-                    Bérletek
-                </button>
-                <button type="button" id="tab-btn-stats" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-stats">
-                    Statisztika
-                </button>
-                <button type="button" id="tab-btn-settings" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-settings">
-                    Beállítások
-                </button>
+                <button type="button" id="tab-btn-zones" class="tab-btn" role="tab" aria-selected="true" aria-controls="panel-zones">Időpontzóna</button>
+                <button type="button" id="tab-btn-bookings" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-bookings">Foglalások</button>
+                <button type="button" id="tab-btn-passes" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-passes">Bérletek</button>
+                <button type="button" id="tab-btn-stats" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-stats">Statisztika</button>
+                <button type="button" id="tab-btn-settings" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-settings">Beállítások</button>
             </div>
 
-            <!-- TAB 1: IDŐPONTZÓNA -->
             <section id="panel-zones" role="tabpanel" aria-labelledby="tab-btn-zones">
                 <h2 class="section-heading">Időpontzóna kezelő</h2>
                 <p class="section-desc">Állítsd be a napi foglalható időablakot (hétköznap &amp; hétvége), vagy kattints bármelyik napra a Gyors naptárban az egyedi nyitáshoz, záráshoz vagy eltérő időpont megadásához.</p>
@@ -600,41 +275,24 @@
                     <p id="sync-status-badge" style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 12px;" role="status" aria-live="polite">
                         Szinkronizálva a foglalási oldallal (moshoku_sync_v1)
                     </p>
-
                     <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px;">
                         <div style="background: var(--bg-input); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 14px;">
                             <div style="font-size: 0.85rem; font-weight: 700; color: var(--accent-bright); margin-bottom: 10px;">Hétköznap (Hétfő – Péntek)</div>
                             <div class="window-controls">
-                                <div class="window-field" style="min-width: 110px;">
-                                    <label for="win-weekday-start">Kezdete</label>
-                                    <select id="win-weekday-start"></select>
-                                </div>
-                                <div class="window-field" style="min-width: 110px;">
-                                    <label for="win-weekday-end">Vége</label>
-                                    <select id="win-weekday-end"></select>
-                                </div>
+                                <div class="window-field" style="min-width: 110px;"><label for="win-weekday-start">Kezdete</label><select id="win-weekday-start"></select></div>
+                                <div class="window-field" style="min-width: 110px;"><label for="win-weekday-end">Vége</label><select id="win-weekday-end"></select></div>
                             </div>
                         </div>
-
                         <div style="background: var(--bg-input); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 14px;">
                             <div style="font-size: 0.85rem; font-weight: 700; color: var(--accent-bright); margin-bottom: 10px;">Hétvége (Szombat – Vasárnap)</div>
                             <div class="window-controls">
-                                <div class="window-field" style="min-width: 110px;">
-                                    <label for="win-weekend-start">Kezdete</label>
-                                    <select id="win-weekend-start"></select>
-                                </div>
-                                <div class="window-field" style="min-width: 110px;">
-                                    <label for="win-weekend-end">Vége</label>
-                                    <select id="win-weekend-end"></select>
-                                </div>
+                                <div class="window-field" style="min-width: 110px;"><label for="win-weekend-start">Kezdete</label><select id="win-weekend-start"></select></div>
+                                <div class="window-field" style="min-width: 110px;"><label for="win-weekend-end">Vége</label><select id="win-weekend-end"></select></div>
                             </div>
                         </div>
                     </div>
-
                     <div style="margin-top: 14px;">
-                        <button type="button" id="apply-window-btn" class="btn btn-primary">
-                            Alkalmazás (Hétköznap &amp; Hétvége)
-                        </button>
+                        <button type="button" id="apply-window-btn" class="btn btn-primary">Alkalmazás (Hétköznap &amp; Hétvége)</button>
                     </div>
                     <div id="window-feedback" class="alert alert-success hidden" role="status"></div>
                 </div>
@@ -646,9 +304,7 @@
                         <input type="date" id="zone-date-input">
                         <button type="button" id="next-day-btn" class="btn btn-sm" aria-label="Következő nap">Következő nap →</button>
                     </div>
-                    <button type="button" id="quick-manual-btn" class="btn btn-primary btn-sm">
-                        + Manuális foglalás rögzítése
-                    </button>
+                    <button type="button" id="quick-manual-btn" class="btn btn-primary btn-sm">+ Manuális foglalás rögzítése</button>
                 </div>
 
                 <div class="legend" aria-label="Időpont állapot jelmagyarázat">
@@ -657,7 +313,6 @@
                     <span class="legend-item legend-yellow"><span class="legend-dot" aria-hidden="true">✓</span> Arany: Egyedi idővel nyitva</span>
                 </div>
 
-                <!-- Mindig nyitott, 2 hetes Gyors naptár -->
                 <div class="cal-panel" role="region" aria-labelledby="cal-panel-title">
                     <div class="cal-header">
                         <h3 id="cal-panel-title" class="cal-title">Gyors naptár (mindig nyitva) — válassz napot</h3>
@@ -669,23 +324,14 @@
                 <div id="day-editor-box" class="day-editor-box">
                     <div class="day-editor-header">
                         <h3 id="day-editor-title" class="day-editor-title">Kiválasztott nap</h3>
-                        <button type="button" id="day-editor-status" class="legend-item legend-green" style="padding:6px 14px; font-size:0.86rem; cursor:pointer; border-width:2px;" title="Kattints a nap lezárásához vagy újranyitásához">✓ Nyitva</button>
+                        <button type="button" id="day-editor-status" class="legend-item legend-green" style="padding:6px 14px; font-size:0.86rem; cursor:pointer; border-width:2px;">✓ Nyitva</button>
                     </div>
                     <p id="day-editor-summary" style="font-size:0.9rem; color:var(--text-muted); margin-bottom:14px;"></p>
-
                     <div style="background:var(--bg-input); border:1px solid var(--border); border-radius:var(--radius-sm); padding:14px;">
-                        <div style="font-size:0.84rem; font-weight:700; color:var(--accent-bright); margin-bottom:10px;">
-                            Egyedi nyitvatartás csak erre a napra (a többin a Quick menüs marad)
-                        </div>
+                        <div style="font-size:0.84rem; font-weight:700; color:var(--accent-bright); margin-bottom:10px;">Egyedi nyitvatartás csak erre a napra (a többin a Quick menüs marad)</div>
                         <div class="window-controls">
-                            <div class="window-field" style="min-width:110px;">
-                                <label for="day-custom-start">Kezdete</label>
-                                <select id="day-custom-start"></select>
-                            </div>
-                            <div class="window-field" style="min-width:110px;">
-                                <label for="day-custom-end">Vége</label>
-                                <select id="day-custom-end"></select>
-                            </div>
+                            <div class="window-field" style="min-width:110px;"><label for="day-custom-start">Kezdete</label><select id="day-custom-start"></select></div>
+                            <div class="window-field" style="min-width:110px;"><label for="day-custom-end">Vége</label><select id="day-custom-end"></select></div>
                             <button type="button" id="day-custom-save-btn" class="btn btn-primary btn-sm">Mentés erre a napra</button>
                             <button type="button" id="day-custom-reset-btn" class="btn btn-sm hidden">Vissza Quick menüre</button>
                         </div>
@@ -694,183 +340,71 @@
                 </div>
             </section>
 
-            <!-- TAB 2: FOGLALÁSOK -->
             <section id="panel-bookings" role="tabpanel" aria-labelledby="tab-btn-bookings" class="hidden">
                 <h2 class="section-heading">Foglalások listája</h2>
                 <p class="section-desc">Az összes rögzített online és manuális foglalás áttekintése, Google Naptár / .ics exportálása és lemondása.</p>
-                <div class="toolbar">
-                    <div class="date-controls">
-                        <button type="button" id="export-all-ics-btn" class="btn btn-sm">Összes exportálása (.ics)</button>
-                    </div>
-                </div>
+                <div class="toolbar"><div class="date-controls"><button type="button" id="export-all-ics-btn" class="btn btn-sm">Összes exportálása (.ics)</button></div></div>
                 <div class="table-wrap">
                     <table>
-                        <thead>
-                            <tr>
-                                <th>Dátum &amp; Idő</th>
-                                <th>Vendég</th>
-                                <th>Kezelés</th>
-                                <th>Elérhetőség</th>
-                                <th>Műveletek</th>
-                            </tr>
-                        </thead>
+                        <thead><tr><th>Dátum &amp; Idő</th><th>Vendég</th><th>Kezelés</th><th>Elérhetőség</th><th>Műveletek</th></tr></thead>
                         <tbody id="bookings-tbody"></tbody>
                     </table>
                     <div id="bookings-empty" class="empty-state hidden">Még nincs rögzített foglalás.</div>
                 </div>
             </section>
 
-            <!-- TAB 3: BÉRLETEK -->
             <section id="panel-passes" role="tabpanel" aria-labelledby="tab-btn-passes" class="hidden">
                 <h2 class="section-heading">Bérletek kezelése</h2>
                 <p class="section-desc">Rögzíts bérleteket, vond le a felhasznált alkalmakat és küldj egyenleg-értesítő e-mailt egy kattintással.</p>
                 <div class="card" style="margin-bottom:20px;">
                     <form id="pass-form">
                         <div class="form-row-2">
-                            <div class="form-group">
-                                <label for="pass-name">Vendég neve</label>
-                                <input type="text" id="pass-name" placeholder="Pl. Kovács Anna" required>
-                            </div>
-                            <div class="form-group">
-                                <label for="pass-email">E-mail cím</label>
-                                <input type="email" id="pass-email" placeholder="anna@pelda.hu" required>
-                            </div>
+                            <div class="form-group"><label for="pass-name">Vendég neve</label><input type="text" id="pass-name" placeholder="Pl. Kovács Anna" required></div>
+                            <div class="form-group"><label for="pass-email">E-mail cím</label><input type="email" id="pass-email" placeholder="anna@pelda.hu" required></div>
                         </div>
                         <div class="form-row-2">
-                            <div class="form-group">
-                                <label for="pass-treatment">Kezelés típusa</label>
-                                <input type="text" id="pass-treatment" value="Shiatsu" required>
-                            </div>
-                            <div class="form-group">
-                                <label for="pass-total">Összes alkalom</label>
-                                <input type="number" id="pass-total" value="5" min="1" max="50" required>
-                            </div>
+                            <div class="form-group"><label for="pass-treatment">Kezelés típusa</label><input type="text" id="pass-treatment" value="Shiatsu" required></div>
+                            <div class="form-group"><label for="pass-total">Összes alkalom</label><input type="number" id="pass-total" value="5" min="1" max="50" required></div>
                         </div>
                         <button type="submit" class="btn btn-primary btn-sm">+ Új bérlet rögzítése</button>
                     </form>
                 </div>
                 <div class="table-wrap">
                     <table>
-                        <thead>
-                            <tr>
-                                <th>Vendég</th>
-                                <th>E-mail</th>
-                                <th>Kezelés</th>
-                                <th>Hátralévő alkalmak</th>
-                                <th>Műveletek</th>
-                            </tr>
-                        </thead>
+                        <thead><tr><th>Vendég</th><th>E-mail</th><th>Kezelés</th><th>Hátralévő alkalmak</th><th>Műveletek</th></tr></thead>
                         <tbody id="passes-tbody"></tbody>
                     </table>
                     <div id="passes-empty" class="empty-state hidden">Még nincs rögzített bérlet.</div>
                 </div>
             </section>
 
-            <!-- TAB 4: STATISZTIKA -->
             <section id="panel-stats" role="tabpanel" aria-labelledby="tab-btn-stats" class="hidden">
                 <h2 class="section-heading">Statisztika és teljesítmény</h2>
-                <p class="section-desc">Élő összesítő a rögzített foglalásaidból és bérleteidből, valamint egy minta nézet a weboldal-látogatottsághoz.</p>
-
+                <p class="section-desc">Élő összesítő a rögzített foglalásaidból és bérleteidből.</p>
                 <div class="stats-grid">
-                    <div class="stat-card stat-green">
-                        <div class="stat-label">Összes foglalás</div>
-                        <div class="stat-value" id="stat-total-bookings">0</div>
-                    </div>
-                    <div class="stat-card stat-yellow">
-                        <div class="stat-label">Becsült bevétel</div>
-                        <div class="stat-value" id="stat-est-revenue">0 Ft</div>
-                    </div>
-                    <div class="stat-card">
-                        <div class="stat-label">Bérletes foglalás arány</div>
-                        <div class="stat-value" id="stat-pass-ratio" style="color:#f3d9ff;">0%</div>
-                    </div>
-                    <div class="stat-card">
-                        <div class="stat-label">Aktív bérlet alkalmak</div>
-                        <div class="stat-value" id="stat-pass-remaining" style="color:var(--accent-bright);">0</div>
-                    </div>
-                </div>
-
-                <div class="settings-grid">
-                    <div class="card">
-                        <h3 style="font-family: var(--font-serif); font-size: 1.2rem; margin-bottom: 14px;">Legnépszerűbb kezelések (élő adat)</h3>
-                        <div id="stats-treatments-chart" style="display:flex;flex-direction:column;gap:12px;"></div>
-                    </div>
-
-                    <div class="card">
-                        <h3 style="font-family: var(--font-serif); font-size: 1.2rem; margin-bottom: 10px;">Weboldal-látogatottság</h3>
-                        <p style="font-size: 0.86rem; color: var(--text-muted); margin-bottom: 14px;">
-                            Élesítés után <strong>Google Analytics 4</strong> vagy <strong>Plausible</strong> bekötésével itt valós számok jelennek meg.
-                        </p>
-                        <div style="display:flex;flex-direction:column;gap:10px;font-size:0.92rem;">
-                            <div style="display:flex;justify-content:space-between;padding:10px 12px;background:var(--bg-input);border:1px solid var(--border);border-radius:8px;">
-                                <span>Látogatók (elmúlt 30 nap)</span>
-                                <strong style="color:var(--text-muted);">—</strong>
-                            </div>
-                            <div style="display:flex;justify-content:space-between;padding:10px 12px;background:var(--bg-input);border:1px solid var(--border);border-radius:8px;">
-                                <span>Shoji ajtó kinyitások</span>
-                                <strong style="color:var(--text-muted);">—</strong>
-                            </div>
-                            <div style="display:flex;justify-content:space-between;padding:10px 12px;background:var(--bg-input);border:1px solid var(--border);border-radius:8px;">
-                                <span>Legnézettebb fül</span>
-                                <strong style="color:var(--text-muted);">—</strong>
-                            </div>
-                            <div style="display:flex;justify-content:space-between;padding:10px 12px;background:var(--bg-input);border:1px solid var(--border);border-radius:8px;">
-                                <span>Foglalási konverzió</span>
-                                <strong style="color:var(--text-muted);">—</strong>
-                            </div>
-                        </div>
-                    </div>
+                    <div class="stat-card stat-green"><div class="stat-label">Összes foglalás</div><div class="stat-value" id="stat-total-bookings">0</div></div>
+                    <div class="stat-card stat-yellow"><div class="stat-label">Becsült bevétel</div><div class="stat-value" id="stat-est-revenue">0 Ft</div></div>
+                    <div class="stat-card"><div class="stat-label">Bérletes foglalás arány</div><div class="stat-value" id="stat-pass-ratio" style="color:#f3d9ff;">0%</div></div>
+                    <div class="stat-card"><div class="stat-label">Aktív bérlet alkalmak</div><div class="stat-value" id="stat-pass-remaining" style="color:var(--accent-bright);">0</div></div>
                 </div>
             </section>
 
-            <!-- TAB 5: BEÁLLÍTÁSOK -->
             <section id="panel-settings" role="tabpanel" aria-labelledby="tab-btn-settings" class="hidden">
                 <h2 class="section-heading">Beállítások, Lemondási e-mail &amp; Naptár</h2>
-                <p class="section-desc">Itt adhatod meg az értesítési e-mail címet, a lemondási határidőt, valamint a vendégnek küldendő lemondási e-mail sablont.</p>
-
                 <div class="settings-grid">
                     <div class="card">
-                        <h3 style="font-family: var(--font-serif); font-size: 1.2rem; margin-bottom: 16px;">Értesítések, nyitvatartás és lemondási sablon</h3>
                         <form id="settings-form">
-                            <div class="form-group">
-                                <label for="set-email">Értesítési e-mail cím</label>
-                                <input type="email" id="set-email" required>
-                            </div>
-                            <div class="form-group">
-                                <label for="set-phone">Stúdió telefonszáma</label>
-                                <input type="text" id="set-phone" required>
+                            <div class="form-group"><label for="set-email">Értesítési e-mail cím</label><input type="email" id="set-email" required></div>
+                            <div class="form-group"><label for="set-phone">Stúdió telefonszáma</label><input type="text" id="set-phone" required></div>
+                            <div class="form-row-2">
+                                <div class="form-group"><label for="set-open">Hétköznap kezdete</label><select id="set-open" required></select></div>
+                                <div class="form-group"><label for="set-close">Hétköznap vége</label><select id="set-close" required></select></div>
                             </div>
                             <div class="form-row-2">
-                                <div class="form-group">
-                                    <label for="set-open">Hétköznap kezdete</label>
-                                    <select id="set-open" required></select>
-                                </div>
-                                <div class="form-group">
-                                    <label for="set-close">Hétköznap vége</label>
-                                    <select id="set-close" required></select>
-                                </div>
+                                <div class="form-group"><label for="set-duration">Alapértelmezett kezelési időtartam</label><select id="set-duration"><option value="60">60 perc</option><option value="90">90 perc</option></select></div>
+                                <div class="form-group"><label for="set-cancel-hours">Lemondási határidő (óra)</label><select id="set-cancel-hours"><option value="2">2 órával előtte</option><option value="3">3 órával előtte</option><option value="24">24 órával előtte</option></select></div>
                             </div>
-                            <div class="form-row-2">
-                                <div class="form-group">
-                                    <label for="set-duration">Alapértelmezett kezelési időtartam</label>
-                                    <select id="set-duration">
-                                        <option value="60">60 perc</option>
-                                        <option value="90">90 perc</option>
-                                    </select>
-                                </div>
-                                <div class="form-group">
-                                    <label for="set-cancel-hours">Lemondási határidő (óra)</label>
-                                    <select id="set-cancel-hours">
-                                        <option value="2">2 órával előtte</option>
-                                        <option value="3">3 órával előtte</option>
-                                        <option value="24">24 órával előtte</option>
-                                    </select>
-                                </div>
-                            </div>
-                            <div class="form-group">
-                                <label for="set-cancel-template">Automatikus lemondási e-mail sablon</label>
-                                <textarea id="set-cancel-template" placeholder="Sajnálatos módon..."></textarea>
-                            </div>
+                            <div class="form-group"><label for="set-cancel-template">Automatikus lemondási e-mail sablon</label><textarea id="set-cancel-template"></textarea></div>
                             <button type="submit" class="btn btn-primary">Beállítások mentése</button>
                             <div id="settings-saved-msg" class="alert alert-success hidden" role="status"></div>
                         </form>
@@ -880,27 +414,21 @@
         </main>
 
         <footer class="admin-footer">
-            <p>&copy; 2026 Moshoku Therapy — Admin &amp; Időpontkezelő • GDPR adatkezelés és 2–3 órás lemondási szabályzat</p>
+            <p>&copy; 2026 Moshoku Therapy — Admin &amp; Időpontkezelő</p>
         </footer>
     </div>
 
-    <!-- =====================================================================
-         3. MODÁLIS ABLAK: FOGLALÁS RÉSZLETEI & LEMONDÁS
-         ===================================================================== -->
-    <div id="detail-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="detail-modal-title">
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
         <div class="modal-card">
-            <div class="modal-header">
-                <h2 id="detail-modal-title" class="modal-title">Foglalás részletei</h2>
-                <button type="button" class="btn btn-sm" data-close-modal="detail-modal" aria-label="Ablak bezárása">Bezárás ✕</button>
-            </div>
+            <div class="modal-header"><h2 id="detail-modal-title" class="modal-title">Foglalás részletei</h2><button type="button" class="btn btn-sm" data-close-modal="detail-modal">Bezárás ✕</button></div>
             <div id="detail-body" class="detail-list"></div>
             <div class="modal-actions">
                 <a id="detail-gcal-link" class="btn btn-primary" target="_blank" rel="noopener noreferrer">Google Naptárba</a>
                 <button type="button" id="detail-ics-btn" class="btn">Telefon naptár (.ics)</button>
                 <button type="button" id="detail-delete-btn" class="btn btn-danger">Foglalás lemondása / törlése</button>
             </div>
-            <div id="detail-confirm-box" class="inline-confirm hidden" role="alertdialog" aria-labelledby="detail-confirm-text">
-                <span id="detail-confirm-text">Biztosan lemondod ezt a foglalást? Ha bejelölöd, előkészítjük a lemondási e-mailt is a vendégnek:</span>
+            <div id="detail-confirm-box" class="inline-confirm hidden" role="alertdialog">
+                <span>Biztosan lemondod ezt a foglalást?</span>
                 <label style="display:flex;align-items:center;gap:8px;text-transform:none;letter-spacing:normal;color:#fff;margin-bottom:0;cursor:pointer;">
                     <input type="checkbox" id="detail-send-email-check" checked style="width:18px;height:18px;min-height:18px;flex-shrink:0;">
                     Lemondási e-mail előkészítése a vendégnek
@@ -913,1267 +441,263 @@
         </div>
     </div>
 
-    <!-- =====================================================================
-         4. MODÁLIS ABLAK: LEMONDÁSI E-MAIL ELŐNÉZET ÉS KÜLDÉS
-         ===================================================================== -->
     <div id="cancel-email-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="cancel-email-title">
         <div class="modal-card">
-            <div class="modal-header">
-                <h2 id="cancel-email-title" class="modal-title">Lemondási e-mail küldése</h2>
-                <button type="button" class="btn btn-sm" data-close-modal="cancel-email-modal" aria-label="Ablak bezárása">Bezárás ✕</button>
-            </div>
-            <div class="form-group">
-                <label for="cancel-email-to">Címzett</label>
-                <input type="text" id="cancel-email-to" readonly>
-            </div>
-            <div class="form-group">
-                <label for="cancel-email-subject">Tárgy</label>
-                <input type="text" id="cancel-email-subject" readonly>
-            </div>
-            <div class="form-group">
-                <label for="cancel-email-body">Üzenet szövege</label>
-                <textarea id="cancel-email-body" style="min-height: 150px;"></textarea>
-            </div>
+            <div class="modal-header"><h2 id="cancel-email-title" class="modal-title">Lemondási e-mail küldése</h2><button type="button" class="btn btn-sm" data-close-modal="cancel-email-modal">Bezárás ✕</button></div>
+            <div class="form-group"><label for="cancel-email-to">Címzett</label><input type="text" id="cancel-email-to" readonly></div>
+            <div class="form-group"><label for="cancel-email-subject">Tárgy</label><input type="text" id="cancel-email-subject" readonly></div>
+            <div class="form-group"><label for="cancel-email-body">Üzenet szövege</label><textarea id="cancel-email-body" style="min-height:150px;"></textarea></div>
             <div class="modal-actions">
                 <a id="cancel-email-mailto" class="btn btn-primary" href="#">Megnyitás e-mail kliensben</a>
                 <button type="button" id="cancel-email-copy" class="btn">Szöveg másolása</button>
             </div>
-            <div id="cancel-email-copied" class="alert alert-success hidden" role="status">
-                A lemondási e-mail szövegét a vágólapra másoltuk!
-            </div>
+            <div id="cancel-email-copied" class="alert alert-success hidden" role="status">Másolva!</div>
         </div>
     </div>
 
-    <!-- =====================================================================
-         5. MODÁLIS ABLAK: MANUÁLIS FOGLALÁS RÖGZÍTÉSE
-         ===================================================================== -->
     <div id="manual-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="manual-modal-title">
         <div class="modal-card">
-            <div class="modal-header">
-                <h2 id="manual-modal-title" class="modal-title">Manuális foglalás rögzítése</h2>
-                <button type="button" class="btn btn-sm" data-close-modal="manual-modal" aria-label="Ablak bezárása">Bezárás ✕</button>
-            </div>
+            <div class="modal-header"><h2 id="manual-modal-title" class="modal-title">Manuális foglalás rögzítése</h2><button type="button" class="btn btn-sm" data-close-modal="manual-modal">Bezárás ✕</button></div>
             <form id="manual-form">
                 <div class="form-row-2">
-                    <div class="form-group">
-                        <label for="man-date">Dátum</label>
-                        <input type="date" id="man-date" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="man-time">Idősáv</label>
-                        <select id="man-time" required></select>
-                    </div>
+                    <div class="form-group"><label for="man-date">Dátum</label><input type="date" id="man-date" required></div>
+                    <div class="form-group"><label for="man-time">Idősáv</label><select id="man-time" required></select></div>
                 </div>
-                <div class="form-group">
-                    <label for="man-name">Vendég neve</label>
-                    <input type="text" id="man-name" placeholder="Pl. Nagy Péter" required>
-                </div>
-                <div class="form-group">
-                    <label for="man-treatment">Kezelés</label>
-                    <input type="text" id="man-treatment" placeholder="Pl. Shiatsu masszázs" required>
-                </div>
+                <div class="form-group"><label for="man-name">Vendég neve</label><input type="text" id="man-name" required></div>
+                <div class="form-group"><label for="man-treatment">Kezelés</label><input type="text" id="man-treatment" required></div>
                 <div class="form-row-2">
-                    <div class="form-group">
-                        <label for="man-phone">Telefonszám</label>
-                        <input type="text" id="man-phone" placeholder="+36 30 123 4567" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="man-email">E-mail (opcionális)</label>
-                        <input type="email" id="man-email" placeholder="vendeg@pelda.hu">
-                    </div>
+                    <div class="form-group"><label for="man-phone">Telefonszám</label><input type="text" id="man-phone" required></div>
+                    <div class="form-group"><label for="man-email">E-mail</label><input type="email" id="man-email"></div>
                 </div>
-                <div class="form-group">
-                    <label for="man-notes">Megjegyzés</label>
-                    <textarea id="man-notes" placeholder="Pl. vállfájdalom, erős nyomást kér"></textarea>
-                </div>
-                <div class="modal-actions">
-                    <button type="submit" class="btn btn-primary">Foglalás mentése (Zöld)</button>
-                    <button type="button" class="btn" data-close-modal="manual-modal">Mégse</button>
-                </div>
+                <div class="form-group"><label for="man-notes">Megjegyzés</label><textarea id="man-notes"></textarea></div>
+                <div class="modal-actions"><button type="submit" class="btn btn-primary">Foglalás mentése</button><button type="button" class="btn" data-close-modal="manual-modal">Mégse</button></div>
             </form>
         </div>
     </div>
 
-    <!-- =====================================================================
-         6. MODÁLIS ABLAK: DIGITÁLIS BÉRLETKÁRTYA (LYUKASZTHATÓ) & E-MAIL ÉRTESÍTŐ
-         ===================================================================== -->
     <div id="pass-card-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="pass-card-modal-title">
-        <div class="modal-card" style="max-width: 580px;">
-            <div class="modal-header">
-                <h2 id="pass-card-modal-title" class="modal-title">Digitális bérletkártya &amp; értesítő</h2>
-                <button type="button" class="btn btn-sm" data-close-modal="pass-card-modal" aria-label="Ablak bezárása">Bezárás ✕</button>
-            </div>
-
-            <div style="margin-bottom: 16px; border-radius: 12px; overflow: hidden; border: 1px solid var(--accent);">
-                <canvas id="pass-card-canvas" width="900" height="500" style="width: 100%; height: auto; display: block;"></canvas>
-            </div>
-
-            <div class="modal-actions" style="margin-bottom: 16px;">
+        <div class="modal-card" style="max-width:580px;">
+            <div class="modal-header"><h2 id="pass-card-modal-title" class="modal-title">Digitális bérletkártya &amp; értesítő</h2><button type="button" class="btn btn-sm" data-close-modal="pass-card-modal">Bezárás ✕</button></div>
+            <div style="margin-bottom:16px;border-radius:12px;overflow:hidden;border:1px solid var(--accent);"><canvas id="pass-card-canvas" width="900" height="500" style="width:100%;height:auto;display:block;"></canvas></div>
+            <div class="modal-actions" style="margin-bottom:16px;">
                 <button type="button" id="pass-download-png-btn" class="btn btn-primary">Bérletkártya letöltése (PNG kép)</button>
                 <a id="pass-email-mailto" class="btn" href="#">E-mail megnyitása (mailto)</a>
                 <button type="button" id="pass-email-copy" class="btn">Szöveg másolása</button>
             </div>
-
-            <div class="form-group" style="margin-bottom: 8px;">
-                <label for="pass-email-to">Címzett e-mail</label>
-                <input type="text" id="pass-email-to" readonly>
-            </div>
-            <div class="form-group" style="margin-bottom: 8px;">
-                <label for="pass-email-subject">Tárgy</label>
-                <input type="text" id="pass-email-subject" readonly>
-            </div>
-            <div class="form-group" style="margin-bottom: 0;">
-                <label for="pass-email-body">E-mail szövege (a letöltött PNG képet csatolhatod mellé)</label>
-                <textarea id="pass-email-body" style="min-height: 120px;"></textarea>
-            </div>
-            <div id="pass-email-copied" class="alert alert-success hidden" role="status">
-                Az értesítő szövegét a vágólapra másoltuk!
-            </div>
+            <div class="form-group" style="margin-bottom:8px;"><label for="pass-email-to">Címzett e-mail</label><input type="text" id="pass-email-to" readonly></div>
+            <div class="form-group" style="margin-bottom:8px;"><label for="pass-email-subject">Tárgy</label><input type="text" id="pass-email-subject" readonly></div>
+            <div class="form-group" style="margin-bottom:0;"><label for="pass-email-body">E-mail szövege</label><textarea id="pass-email-body" style="min-height:120px;"></textarea></div>
+            <div id="pass-email-copied" class="alert alert-success hidden" role="status">Másolva!</div>
         </div>
     </div>
 
     <script>
         (function () {
-            const ALL_HOURS = Array.from({ length: 24 }, function (_, i) {
-                return String(i).padStart(2, '0') + ':00';
-            });
-            const START_OPTIONS = ALL_HOURS.slice(10, 23); // 10:00-tól indul
-            const END_OPTIONS = ALL_HOURS.slice(11, 24);   // 11:00-tól indul
+            const ALL_HOURS = Array.from({ length: 24 }, function (_, i) { return String(i).padStart(2, '0') + ':00'; });
+            const EMAILJS_SERVICE_ID = 'service_b585yuj';
+            const EMAILJS_TEMPLATE_ID = 'template_pvaa41g';
+            const EMAILJS_PUBLIC_KEY = 'LMlH4DqKr7Nm06YsG';
+            if (window.emailjs && typeof window.emailjs.init === 'function') {
+                window.emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
+            }
+            function sendAutoEmail(toEmail, subject, message) {
+                if (!window.emailjs || !toEmail) return;
+                window.emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
+                    to_email: toEmail,
+                    subject: subject,
+                    message: message
+                }).catch(function (err) {
+                    console.warn('EmailJS küldési hiba:', err);
+                });
+            }
+            const START_OPTIONS = ALL_HOURS.slice(10, 23);
+            const END_OPTIONS = ALL_HOURS.slice(11, 24);
             const STORAGE_KEY = 'moshoku_admin_state_v1';
             const SYNC_KEY = 'moshoku_sync_v1';
             const AUTH_KEY = 'moshoku_admin_auth_v1';
+            const DEFAULT_CANCEL_TEMPLATE = 'Kedves {NEV}!\n\nA(z) {DATUM} {IDO} időpontra foglalt {KEZELES} kezelésedet le kellett mondanunk.\n\nÜdvözlettel,\nMoshoku Therapy';
 
-            const DEFAULT_CANCEL_TEMPLATE =
-                'Kedves {NEV}!\n\n' +
-                'Sajnálatos módon a(z) {DATUM} {IDO} időpontra foglalt {KEZELES} kezelésedet le kellett mondanunk.\n' +
-                'Elnézést kérünk a kellemetlenségért! Kérjük, válaszolj erre az e-mailre vagy foglalj új időpontot a weboldalunkon.\n\n' +
-                'Üdvözlettel,\nMoshoku Therapy';
-
-            function getTodayStr() {
-                const d = new Date();
-                return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-            }
-
-            function shiftDate(dateStr, deltaDays) {
-                const parts = dateStr.split('-').map(Number);
-                const d = new Date(parts[0], parts[1] - 1, parts[2] + deltaDays);
-                return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-            }
-
-            function isInsideWindow(hour, startStr, endStr) {
-                return hour >= startStr && hour < endStr;
-            }
-
-            function populateSelect(selectEl, options, selectedVal) {
-                if (!selectEl) return;
-                selectEl.innerHTML = '';
-                options.forEach(function (val) {
-                    const opt = document.createElement('option');
-                    opt.value = val;
-                    opt.textContent = val;
-                    if (val === selectedVal) opt.selected = true;
-                    selectEl.appendChild(opt);
-                });
-            }
-
-            function isWeekendDate(dateStr) {
-                const parts = String(dateStr).split('-').map(Number);
-                const d = new Date(parts[0], parts[1] - 1, parts[2]);
-                const day = d.getDay();
-                return day === 0 || day === 6;
-            }
-
+            function getTodayStr() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+            function shiftDate(dateStr, deltaDays) { const p = dateStr.split('-').map(Number); const d = new Date(p[0], p[1] - 1, p[2] + deltaDays); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+            function isInsideWindow(hour, s, e) { return hour >= s && hour < e; }
+            function populateSelect(el, opts, sel) { if (!el) return; el.innerHTML = ''; opts.forEach(function (v) { const o = document.createElement('option'); o.value = v; o.textContent = v; if (v === sel) o.selected = true; el.appendChild(o); }); }
+            function isWeekendDate(dateStr) { const p = String(dateStr).split('-').map(Number); const day = new Date(p[0], p[1] - 1, p[2]).getDay(); return day === 0 || day === 6; }
             function getWindowForDate(dateStr) {
-                if (state.customWindows && state.customWindows[dateStr]) {
-                    return {
-                        start: state.customWindows[dateStr].start,
-                        end: state.customWindows[dateStr].end,
-                        isCustom: true
-                    };
-                }
-                if (isWeekendDate(dateStr)) {
-                    return {
-                        start: state.settings.weekendOpen || '10:00',
-                        end: state.settings.weekendClose || '16:00',
-                        isCustom: false
-                    };
-                }
-                return {
-                    start: state.settings.openTime || '10:00',
-                    end: state.settings.closeTime || '19:00',
-                    isCustom: false
-                };
+                if (state.customWindows && state.customWindows[dateStr]) return { start: state.customWindows[dateStr].start, end: state.customWindows[dateStr].end, isCustom: true };
+                if (isWeekendDate(dateStr)) return { start: state.settings.weekendOpen || '10:00', end: state.settings.weekendClose || '16:00', isCustom: false };
+                return { start: state.settings.openTime || '10:00', end: state.settings.closeTime || '19:00', isCustom: false };
             }
-
             function createDefaultState() {
-                const today = getTodayStr();
-                const defaultStart = '10:00';
-                const defaultEnd = '19:00';
-                const defaultWeekendStart = '10:00';
-                const defaultWeekendEnd = '16:00';
-                const daySlots = {};
-                const win = isWeekendDate(today)
-                    ? { start: defaultWeekendStart, end: defaultWeekendEnd }
-                    : { start: defaultStart, end: defaultEnd };
-                ALL_HOURS.forEach(function (h) {
-                    daySlots[h] = isInsideWindow(h, win.start, win.end) ? 'yellow' : 'red';
-                });
-
-                const slotsByDate = {};
-                slotsByDate[today] = daySlots;
-
-                return {
-                    slotsByDate: slotsByDate,
-                    bookings: {},
-                    passes: [],
-                    closedDates: {},
-                    openDates: {},
-                    customWindows: {},
-                    settings: {
-                        email: 'info@moshokutherapy.hu',
-                        phone: '+36 70 433 5545',
-                        openTime: defaultStart,
-                        closeTime: defaultEnd,
-                        weekendOpen: defaultWeekendStart,
-                        weekendClose: defaultWeekendEnd,
-                        maxDaysAhead: '7',
-                        duration: '60',
-                        cancelHours: '3',
-                        cancelTemplate: DEFAULT_CANCEL_TEMPLATE
-                    }
-                };
+                const today = getTodayStr(); const daySlots = {}; const win = isWeekendDate(today) ? { start: '10:00', end: '16:00' } : { start: '10:00', end: '19:00' };
+                ALL_HOURS.forEach(function (h) { daySlots[h] = isInsideWindow(h, win.start, win.end) ? 'yellow' : 'red'; });
+                const slotsByDate = {}; slotsByDate[today] = daySlots;
+                return { slotsByDate: slotsByDate, bookings: {}, passes: [], closedDates: {}, openDates: {}, customWindows: {}, settings: { email: 'info@moshokutherapy.hu', phone: '+36 70 433 5545', openTime: '10:00', closeTime: '19:00', weekendOpen: '10:00', weekendClose: '16:00', maxDaysAhead: '7', duration: '60', cancelHours: '3', cancelTemplate: DEFAULT_CANCEL_TEMPLATE } };
             }
-
             function loadState() {
                 try {
                     const raw = localStorage.getItem(STORAGE_KEY);
                     if (!raw) return createDefaultState();
-                    const parsed = JSON.parse(raw);
-                    if (!parsed || !parsed.slotsByDate || !parsed.bookings || !parsed.settings) return createDefaultState();
-                    if (!parsed.settings.weekendOpen) parsed.settings.weekendOpen = '10:00';
-                    if (!parsed.settings.weekendClose) parsed.settings.weekendClose = '16:00';
-                    if (!parsed.settings.maxDaysAhead) parsed.settings.maxDaysAhead = '7';
-                    if (!parsed.closedDates || typeof parsed.closedDates !== 'object') parsed.closedDates = {};
-                    if (!parsed.openDates || typeof parsed.openDates !== 'object') parsed.openDates = {};
-                    if (!parsed.customWindows || typeof parsed.customWindows !== 'object') parsed.customWindows = {};
-                    if (!Array.isArray(parsed.passes)) parsed.passes = [];
-                    return parsed;
-                } catch (err) {
-                    return createDefaultState();
+                    const p = JSON.parse(raw);
+                    if (!p || !p.slotsByDate || !p.bookings || !p.settings) return createDefaultState();
+                    p.closedDates = p.closedDates || {}; p.openDates = p.openDates || {}; p.customWindows = p.customWindows || {}; p.passes = Array.isArray(p.passes) ? p.passes : [];
+            document.getElementById('detail-confirm-yes').addEventListener('click', function () {
+                if (!activeDetailKey) return;
+                const booking = state.bookings[activeDetailKey];
+                const sendCancelEmail = document.getElementById('detail-send-email-check').checked;
+                if (booking && sendCancelEmail && booking.email) {
+                    const tpl = (state.settings && state.settings.cancelTemplate) || DEFAULT_CANCEL_TEMPLATE;
+                    const msg = tpl
+                        .replace(/\{NEV\}/g, booking.name || 'Vendég')
+                        .replace(/\{DATUM\}/g, booking.date || '')
+                        .replace(/\{IDO\}/g, booking.time || '')
+                        .replace(/\{KEZELES\}/g, booking.treatment || 'masszázs');
+                    sendAutoEmail(booking.email, 'Moshoku Therapy — Időpont lemondása (' + booking.date + ' ' + booking.time + ')', msg);
                 }
-            }
-
-            function findPassForBooking(b) {
-                if (!b || !state.passes) return null;
-                const bEmail = (b.email || '').trim().toLowerCase();
-                if (!bEmail) return null;
-                return state.passes.find(function (p) {
-                    return (p.email || '').trim().toLowerCase() === bEmail;
-                }) || null;
-            }
-
-            let state = loadState();
-            let currentDate = getTodayStr();
-            let activeDetailKey = null;
-
-            function announce(msg) {
-                const el = document.getElementById('live-announcer');
-                if (!el) return;
-                el.textContent = '';
-                setTimeout(function () { el.textContent = msg; }, 30);
-            }
-
-            function escapeHtml(str) {
-                return String(str == null ? '' : str)
-                    .replace(/&/g, '&amp;')
-                    .replace(/</g, '&lt;')
-                    .replace(/>/g, '&gt;')
-                    .replace(/"/g, '&quot;')
-                    .replace(/'/g, '&#39;');
-            }
-
-            // Belépés / Kijelentkezés
-            const loginScreen = document.getElementById('login-screen');
-            const adminApp = document.getElementById('admin-app');
-            const loginForm = document.getElementById('login-form');
-            const loginEmail = document.getElementById('login-email');
-            const loginPassword = document.getElementById('login-password');
-            const loginError = document.getElementById('login-error');
-            const loginRemember = document.getElementById('login-remember');
-
-            const ADMIN_EMAIL = 'admin@moshokutherapy.hu';
-            const ADMIN_PASS = 'moshoku2026';
-
-            function setAuthenticated(isAuth, remember) {
-                if (isAuth) {
-                    loginScreen.classList.add('hidden');
-                    adminApp.classList.remove('hidden');
-                    try {
-                        sessionStorage.setItem(AUTH_KEY, '1');
-                        if (remember) localStorage.setItem(AUTH_KEY, '1');
-                    } catch (err) {}
-                    renderAll();
-                } else {
-                    adminApp.classList.add('hidden');
-                    loginScreen.classList.remove('hidden');
-                    try {
-                        sessionStorage.removeItem(AUTH_KEY);
-                        localStorage.removeItem(AUTH_KEY);
-                    } catch (err) {}
-                }
-            }
-
-            if (loginForm) {
-                loginForm.addEventListener('submit', function (e) {
-                    e.preventDefault();
-                    const email = (loginEmail && loginEmail.value || '').trim().toLowerCase();
-                    const pass = (loginPassword && loginPassword.value || '').trim();
-                    if (email === ADMIN_EMAIL && pass === ADMIN_PASS) {
-                        if (loginError) loginError.classList.add('hidden');
-                        setAuthenticated(true, Boolean(loginRemember && loginRemember.checked));
-                    } else {
-                        if (loginError) loginError.classList.remove('hidden');
-                    }
-                });
-            }
-
-            const logoutBtn = document.getElementById('logout-btn');
-            if (logoutBtn) {
-                logoutBtn.addEventListener('click', function () { setAuthenticated(false); });
-            }
-
-            // Fülváltás
-            const tabButtons = document.querySelectorAll('.tab-btn');
-            const tabPanels = document.querySelectorAll('[role="tabpanel"]');
-            tabButtons.forEach(function (btn) {
-                btn.addEventListener('click', function () {
-                    const targetId = btn.getAttribute('aria-controls');
-                    tabButtons.forEach(function (b) { b.setAttribute('aria-selected', String(b === btn)); });
-                    tabPanels.forEach(function (p) { p.classList.toggle('hidden', p.id !== targetId); });
-                });
-            });
-
-            // Modális bezáró gombok
-            document.querySelectorAll('[data-close-modal]').forEach(function (btn) {
-                btn.addEventListener('click', function () {
-                    const m = document.getElementById(btn.getAttribute('data-close-modal'));
-                    if (m) m.classList.add('hidden');
-                });
-            });
-
-            function mapStatusToSync(st) {
-                if (st === 'green') return 'booked';
-                if (st === 'red') return 'closed';
-                return 'free';
-            }
-
-            function saveState() {
-                try {
-                    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-
-                    const syncSlots = {};
-                    Object.keys(state.slotsByDate).forEach(function (dateKey) {
-                        syncSlots[dateKey] = {};
-                        const dayObj = state.slotsByDate[dateKey];
-                        ALL_HOURS.forEach(function (h) {
-                            const bKey = dateKey + '_' + h;
-                            const st = state.bookings[bKey] ? 'green' : (dayObj[h] || 'red');
-                            syncSlots[dateKey][h] = mapStatusToSync(st);
-                        });
-                    });
-
-                    const syncBookings = Object.keys(state.bookings).map(function (k) {
-                        const b = state.bookings[k];
-                        return { id: k, date: b.date, time: b.time, name: b.name, treatment: b.treatment, contact: b.phone || b.email || '' };
-                    });
-
-                    localStorage.setItem(SYNC_KEY, JSON.stringify({
-                        window: {
-                            startHour: state.settings.openTime || '10:00',
-                            endHour: state.settings.closeTime || '19:00',
-                            weekendStartHour: state.settings.weekendOpen || '10:00',
-                            weekendEndHour: state.settings.weekendClose || '16:00'
-                        },
-                        maxDaysAhead: Number(state.settings.maxDaysAhead) || 7,
-                        closedDates: state.closedDates || {},
-                        openDates: state.openDates || {},
-                        customWindows: state.customWindows || {},
-                        cancelHours: state.settings.cancelHours || '3',
-                        slots: syncSlots,
-                        bookings: syncBookings,
-                        passes: state.passes || []
-                    }));
-
-                    const badge = document.getElementById('sync-status-badge');
-                    if (badge) {
-                        const now = new Date();
-                        badge.textContent = 'Szinkronizálva a foglalási oldallal (moshoku_sync_v1) — ' +
-                            String(now.getHours()).padStart(2, '0') + ':' +
-                            String(now.getMinutes()).padStart(2, '0') + ':' +
-                            String(now.getSeconds()).padStart(2, '0');
-                    }
-                } catch (err) {}
-            }
-
-            function ensureDaySlots(dateStr) {
-                if (!state.slotsByDate[dateStr]) {
-                    const dayObj = {};
-                    const win = getWindowForDate(dateStr);
-                    ALL_HOURS.forEach(function (h) {
-                        dayObj[h] = isInsideWindow(h, win.start, win.end) ? 'yellow' : 'red';
-                    });
-                    state.slotsByDate[dateStr] = dayObj;
-                }
-                return state.slotsByDate[dateStr];
-            }
-
-            function applyDailyWindow(wkStart, wkEnd, weStart, weEnd, feedbackEl) {
-                if (wkStart >= wkEnd || weStart >= weEnd) {
-                    if (feedbackEl) {
-                        feedbackEl.className = 'alert alert-error';
-                        feedbackEl.textContent = 'A foglalás kezdete korábban kell legyen, mint a vége (hétköznap és hétvégén is)!';
-                        feedbackEl.classList.remove('hidden');
-                    }
-                    return;
-                }
-                state.settings.openTime = wkStart;
-                state.settings.closeTime = wkEnd;
-                state.settings.weekendOpen = weStart;
-                state.settings.weekendClose = weEnd;
-
-                Object.keys(state.slotsByDate).forEach(function (dateKey) {
-                    const dayObj = state.slotsByDate[dateKey];
-                    const win = getWindowForDate(dateKey);
-                    ALL_HOURS.forEach(function (h) {
-                        const bookingKey = dateKey + '_' + h;
-                        if (state.bookings[bookingKey]) dayObj[h] = 'green';
-                        else dayObj[h] = isInsideWindow(h, win.start, win.end) ? 'yellow' : 'red';
-                    });
-                });
-
-                ensureDaySlots(currentDate);
+                delete state.bookings[activeDetailKey];
+                activeDetailKey = null;
+                document.getElementById('detail-confirm-box').classList.add('hidden');
+                detailModal.classList.add('hidden');
                 saveState();
                 renderAll();
-
-                if (feedbackEl) {
-                    feedbackEl.className = 'alert alert-success';
-                    feedbackEl.textContent = 'Mentve! H–P: ' + wkStart + '–' + wkEnd + ' | Szo–V: ' + weStart + '–' + weEnd + '.';
-                    feedbackEl.classList.remove('hidden');
-                    setTimeout(function () { feedbackEl.classList.add('hidden'); }, 4500);
-                }
-            }
-
-            // Naptár (.ics & Google Calendar)
-            function toGcalDateStr(dateStr, timeStr, addMinutes) {
-                const dp = String(dateStr).split('-').map(Number);
-                const tp = String(timeStr).split(':').map(Number);
-                const d = new Date(dp[0], dp[1] - 1, dp[2], tp[0], tp[1] + (addMinutes || 0), 0);
-                return d.getFullYear() +
-                    String(d.getMonth() + 1).padStart(2, '0') +
-                    String(d.getDate()).padStart(2, '0') + 'T' +
-                    String(d.getHours()).padStart(2, '0') +
-                    String(d.getMinutes()).padStart(2, '0') + '00';
-            }
-
-            function buildGoogleCalendarUrl(b) {
-                const dur = Number(state.settings.duration) || 60;
-                const start = toGcalDateStr(b.date, b.time, 0);
-                const end = toGcalDateStr(b.date, b.time, dur);
-                const title = 'Moshoku Therapy: ' + (b.treatment || 'Kezelés') + ' — ' + (b.name || 'Vendég');
-                const details = 'Vendég: ' + (b.name || '-') + '\nTelefon: ' + (b.phone || '-') +
-                    '\nE-mail: ' + (b.email || '-') + '\nMegjegyzés: ' + (b.notes || '-');
-                return 'https://calendar.google.com/calendar/render?action=TEMPLATE' +
-                    '&text=' + encodeURIComponent(title) +
-                    '&dates=' + start + '/' + end +
-                    '&details=' + encodeURIComponent(details) +
-                    '&location=' + encodeURIComponent('1143 Budapest, Hungária körút 35.');
-            }
-
-            function downloadIcs(bookingsList, filename) {
-                const dur = Number(state.settings.duration) || 60;
-                const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Moshoku Therapy//Admin//HU', 'CALSCALE:GREGORIAN'];
-                bookingsList.forEach(function (b, idx) {
-                    lines.push('BEGIN:VEVENT');
-                    lines.push('UID:moshoku-' + b.date + '-' + b.time.replace(':', '') + '-' + idx + '@moshokutherapy.hu');
-                    lines.push('DTSTART:' + toGcalDateStr(b.date, b.time, 0));
-                    lines.push('DTEND:' + toGcalDateStr(b.date, b.time, dur));
-                    lines.push('SUMMARY:Moshoku Therapy: ' + (b.treatment || 'Kezelés') + ' - ' + (b.name || 'Vendég'));
-                    lines.push('LOCATION:1143 Budapest, Hungária körút 35.');
-                    lines.push('END:VEVENT');
-                });
-                lines.push('END:VCALENDAR');
-                const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = filename || 'moshoku-foglalas.ics';
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
-                setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-            }
-
-            // Lemondási e-mail modális
-            const cancelEmailModal = document.getElementById('cancel-email-modal');
-            const cancelEmailTo = document.getElementById('cancel-email-to');
-            const cancelEmailSubject = document.getElementById('cancel-email-subject');
-            const cancelEmailBody = document.getElementById('cancel-email-body');
-            const cancelEmailMailto = document.getElementById('cancel-email-mailto');
-            const cancelEmailCopy = document.getElementById('cancel-email-copy');
-            const cancelEmailCopied = document.getElementById('cancel-email-copied');
-
-            function updateMailtoHref() {
-                cancelEmailMailto.href = 'mailto:' + encodeURIComponent(cancelEmailTo.value.trim()) +
-                    '?subject=' + encodeURIComponent(cancelEmailSubject.value.trim()) +
-                    '&body=' + encodeURIComponent(cancelEmailBody.value);
-            }
-
-            function openCancelEmailModal(b) {
-                const tpl = state.settings.cancelTemplate || DEFAULT_CANCEL_TEMPLATE;
-                cancelEmailTo.value = b.email || '';
-                cancelEmailSubject.value = 'Moshoku Therapy — Időpont lemondása (' + b.date + ' ' + b.time + ')';
-                cancelEmailBody.value = tpl
-                    .replace(/\{NEV\}/g, b.name || 'Vendégünk')
-                    .replace(/\{DATUM\}/g, b.date || '')
-                    .replace(/\{IDO\}/g, b.time || '')
-                    .replace(/\{KEZELES\}/g, b.treatment || 'masszázs');
-                cancelEmailCopied.classList.add('hidden');
-                updateMailtoHref();
-                cancelEmailModal.classList.remove('hidden');
-            }
-
-            if (cancelEmailBody) cancelEmailBody.addEventListener('input', updateMailtoHref);
-            if (cancelEmailCopy) {
-                cancelEmailCopy.addEventListener('click', function () {
-                    cancelEmailBody.select();
-                    try { document.execCommand('copy'); } catch (err) {}
-                    cancelEmailCopied.classList.remove('hidden');
+            });
+            passForm.addEventListener('submit', function (e) {
+                e.preventDefault();
+                const total = Number(document.getElementById('pass-total').value) || 5;
+                const pName = document.getElementById('pass-name').value.trim();
+                const pEmail = document.getElementById('pass-email').value.trim().toLowerCase();
+                const pTreatment = document.getElementById('pass-treatment').value.trim();
+                state.passes.push({ id: 'pass_' + Date.now(), name: pName, email: pEmail, treatment: pTreatment, total: total, remaining: total });
+                sendAutoEmail(
+                    pEmail,
+                    'Mo Shoku Therapy — Bérleted aktiválva (' + total + ' alkalom)',
+                    'Kedves ' + pName + '!\n\n' +
+                    'Bérletedet sikeresen aktiváltuk a Mo Shoku Therapy stúdióban.\n\n' +
+                    '• Kezelés: ' + pTreatment + '\n' +
+                    '• Jelenlegi egyenleg: ' + total + ' / ' + total + ' alkalom\n\n' +
+                    'Várunk szeretettel,\nMo Shoku Therapy'
+                );
+                saveState();
+                passForm.reset();
+                renderAll();
+            });
+            function renderPassesTab() {
+                const tbody = document.getElementById('passes-tbody'), empty = document.getElementById('passes-empty'); tbody.innerHTML = '';
+                if (!state.passes.length) { empty.classList.remove('hidden'); return; } empty.classList.add('hidden');
+                state.passes.forEach(function (p) {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = '<td>' + escapeHtml(p.name) + '</td><td>' + escapeHtml(p.email) + '</td><td>' + escapeHtml(p.treatment) + '</td><td>' + p.remaining + ' / ' + p.total + '</td>';
+                    const td = document.createElement('td'); td.className = 'table-actions';
+                    const m = document.createElement('button'); m.className = 'btn btn-sm btn-primary'; m.textContent = '−1 alkalom';
+                    m.addEventListener('click', function () {
+                        if (p.remaining > 0) {
+                            p.remaining--;
+                            sendAutoEmail(
+                                p.email,
+                                'Mo Shoku Therapy — Bérlet egyenleg frissítve (' + p.remaining + '/' + p.total + ')',
+                                'Kedves ' + p.name + '!\n\n' +
+                                'Levontunk 1 alkalmat a(z) ' + p.treatment + ' bérletedből.\n' +
+                                'Hátralévő alkalmak száma: ' + p.remaining + ' / ' + p.total + '.\n\n' +
+                                'Köszönjük, hogy minket választottál!\nMo Shoku Therapy'
+                            );
+                            saveState();
+                            renderAll();
+                        }
+                    });
+                    const c = document.createElement('button'); c.className = 'btn btn-sm'; c.textContent = 'Kártya'; c.addEventListener('click', function () { openPassCardModal(p); });
+                    td.appendChild(m); td.appendChild(c); tr.appendChild(td); tbody.appendChild(tr);
                 });
             }
+            function ensureDaySlots(dateStr) {
+                if (!state.slotsByDate[dateStr]) { const d = {}; const w = getWindowForDate(dateStr); ALL_HOURS.forEach(function (h) { d[h] = isInsideWindow(h, w.start, w.end) ? 'yellow' : 'red'; }); state.slotsByDate[dateStr] = d; }
+                return state.slotsByDate[dateStr];
+            }
+            function applyDailyWindow(wkS, wkE, weS, weE, fb) {
+                if (wkS >= wkE || weS >= weE) return;
+                state.settings.openTime = wkS; state.settings.closeTime = wkE; state.settings.weekendOpen = weS; state.settings.weekendClose = weE;
+                Object.keys(state.slotsByDate).forEach(function (dk) { const w = getWindowForDate(dk); ALL_HOURS.forEach(function (h) { state.slotsByDate[dk][h] = state.bookings[dk + '_' + h] ? 'green' : (isInsideWindow(h, w.start, w.end) ? 'yellow' : 'red'); }); });
+                saveState(); renderAll();
+                if (fb) { fb.className = 'alert alert-success'; fb.textContent = 'Mentve!'; fb.classList.remove('hidden'); }
+            }
 
-            // TAB 1: Időpontzóna & Gyors naptár
-            const dateInput = document.getElementById('zone-date-input');
-            const winWkStart = document.getElementById('win-weekday-start');
-            const winWkEnd = document.getElementById('win-weekday-end');
-            const winWeStart = document.getElementById('win-weekend-start');
-            const winWeEnd = document.getElementById('win-weekend-end');
-            const windowBadge = document.getElementById('window-current-badge');
-            const windowFeedback = document.getElementById('window-feedback');
-            const quickCalGrid = document.getElementById('quick-calendar-grid');
-            const toggleDayClosedBtn = document.getElementById('day-editor-status');
-
+            const dateInput = document.getElementById('zone-date-input'), quickCalGrid = document.getElementById('quick-calendar-grid'), toggleDayClosedBtn = document.getElementById('day-editor-status');
             function syncWindowControls() {
-                const wkS = state.settings.openTime || '10:00';
-                const wkE = state.settings.closeTime || '19:00';
-                const weS = state.settings.weekendOpen || '10:00';
-                const weE = state.settings.weekendClose || '16:00';
-                populateSelect(winWkStart, START_OPTIONS, wkS);
-                populateSelect(winWkEnd, END_OPTIONS, wkE);
-                populateSelect(winWeStart, START_OPTIONS, weS);
-                populateSelect(winWeEnd, END_OPTIONS, weE);
-                windowBadge.textContent = 'H–P: ' + wkS + '–' + wkE + ' | Szo–V: ' + weS + '–' + weE + ' | Max: 1 hét (7 nap)';
+                populateSelect(document.getElementById('win-weekday-start'), START_OPTIONS, state.settings.openTime || '10:00');
+                populateSelect(document.getElementById('win-weekday-end'), END_OPTIONS, state.settings.closeTime || '19:00');
+                populateSelect(document.getElementById('win-weekend-start'), START_OPTIONS, state.settings.weekendOpen || '10:00');
+                populateSelect(document.getElementById('win-weekend-end'), END_OPTIONS, state.settings.weekendClose || '16:00');
             }
-
-            document.getElementById('apply-window-btn').addEventListener('click', function () {
-                applyDailyWindow(winWkStart.value, winWkEnd.value, winWeStart.value, winWeEnd.value, windowFeedback);
+            document.getElementById('apply-window-btn').addEventListener('click', function () { applyDailyWindow(document.getElementById('win-weekday-start').value, document.getElementById('win-weekday-end').value, document.getElementById('win-weekend-start').value, document.getElementById('win-weekend-end').value, document.getElementById('window-feedback')); });
+            document.getElementById('prev-day-btn').addEventListener('click', function () { currentDate = shiftDate(currentDate, -1); renderAll(); });
+            document.getElementById('next-day-btn').addEventListener('click', function () { currentDate = shiftDate(currentDate, 1); renderAll(); });
+            dateInput.addEventListener('change', function () { if (dateInput.value) { currentDate = dateInput.value; renderAll(); } });
+            toggleDayClosedBtn.addEventListener('click', function () {
+                const todayStr = getTodayStr(), diff = Math.round((new Date(currentDate) - new Date(todayStr)) / 86400000);
+                const bookable = Boolean(state.openDates[currentDate]) || (!state.closedDates[currentDate] && diff < 7);
+                if (!bookable) { delete state.closedDates[currentDate]; state.openDates[currentDate] = true; } else { state.closedDates[currentDate] = true; delete state.openDates[currentDate]; }
+                saveState(); renderAll();
             });
-
-            document.getElementById('prev-day-btn').addEventListener('click', function () {
-                currentDate = shiftDate(currentDate, -1);
-                renderAll();
-            });
-            document.getElementById('next-day-btn').addEventListener('click', function () {
-                currentDate = shiftDate(currentDate, 1);
-                renderAll();
-            });
-            dateInput.addEventListener('change', function () {
-                if (dateInput.value) { currentDate = dateInput.value; renderAll(); }
-            });
-
-            if (toggleDayClosedBtn) {
-                toggleDayClosedBtn.addEventListener('click', function () {
-                    const todayStr = getTodayStr();
-                    const dayDiff = Math.round((new Date(currentDate) - new Date(todayStr)) / 86400000);
-                    const isOutside = dayDiff >= 7;
-                    const isClosed = Boolean(state.closedDates[currentDate]);
-                    const isForceOpen = Boolean(state.openDates[currentDate]);
-                    const isCurrentlyBookable = isForceOpen || (!isClosed && !isOutside);
-                    const daySlots = ensureDaySlots(currentDate);
-                    const win = getWindowForDate(currentDate);
-
-                    if (!isCurrentlyBookable) {
-                        delete state.closedDates[currentDate];
-                        state.openDates[currentDate] = true;
-                        ALL_HOURS.forEach(function (h) {
-                            if (!state.bookings[currentDate + '_' + h]) {
-                                daySlots[h] = isInsideWindow(h, win.start, win.end) ? 'yellow' : 'red';
-                            }
-                        });
-                        announce(currentDate + ' nap újranyitva (foglalható).');
-                    } else {
-                        state.closedDates[currentDate] = true;
-                        delete state.openDates[currentDate];
-                        ALL_HOURS.forEach(function (h) {
-                            if (!state.bookings[currentDate + '_' + h]) daySlots[h] = 'red';
-                        });
-                        announce(currentDate + ' teljes nap lezárva.');
-                    }
-                    saveState();
-                    renderAll();
-                });
-            }
-
             function renderQuickCalendar() {
-                if (!quickCalGrid) return;
                 quickCalGrid.innerHTML = '';
-                ['H', 'K', 'Sze', 'Cs', 'P', 'Szo', 'V'].forEach(function (dn) {
-                    const hdr = document.createElement('div');
-                    hdr.className = 'cal-weekday';
-                    hdr.textContent = dn;
-                    quickCalGrid.appendChild(hdr);
-                });
-
-                const openIconSvg = '<svg class="cal-day-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#16a34a" stroke="#fff" stroke-width="2"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-                const customOpenIconSvg = '<svg class="cal-day-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#d97706" stroke="#fff" stroke-width="2"/><path d="M6.5 12.5l3 3 6.5-6.5" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="18" cy="6" r="3.5" fill="#facc15" stroke="#000" stroke-width="1"/></svg>';
-                const closedIconSvg = '<svg class="cal-day-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#dc2626" stroke="#fff" stroke-width="2"/><path d="M8.5 8.5l7 7M15.5 8.5l-7 7" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>';
-
+                ['H', 'K', 'Sze', 'Cs', 'P', 'Szo', 'V'].forEach(function (dn) { const h = document.createElement('div'); h.className = 'cal-weekday'; h.textContent = dn; quickCalGrid.appendChild(h); });
                 const todayStr = getTodayStr();
                 for (let i = 0; i < 14; i++) {
-                    const dStr = shiftDate(todayStr, i);
-                    const isClosed = Boolean(state.closedDates[dStr]);
-                    const isForceOpen = Boolean(state.openDates[dStr]);
-                    const hasCustomWindow = Boolean(state.customWindows[dStr]);
-                    const isOutside = i >= 7;
-                    const isBookable = isForceOpen || (!isClosed && !isOutside);
-                    const btn = document.createElement('button');
-                    btn.type = 'button';
-                    const stateClass = !isBookable ? 'is-closed' : (hasCustomWindow ? 'is-custom-open' : 'is-open');
-                    btn.className = 'cal-day ' + stateClass + (dStr === currentDate ? ' is-selected' : '');
-                    const labelParts = dStr.split('-');
-                    btn.innerHTML =
-                        (!isBookable ? closedIconSvg : (hasCustomWindow ? customOpenIconSvg : openIconSvg)) +
-                        '<span>' + labelParts[1] + '.' + labelParts[2] + '.</span>' +
-                        '<span class="cal-day-sub">' + (!isBookable ? (isClosed ? 'Zárva' : 'Még nem') : (hasCustomWindow ? 'Egyedi' : 'Nyitva')) + '</span>';
+                    const dStr = shiftDate(todayStr, i), isClosed = Boolean(state.closedDates[dStr]), isForceOpen = Boolean(state.openDates[dStr]), hasCustom = Boolean(state.customWindows[dStr]), isBookable = isForceOpen || (!isClosed && i < 7);
+                    const btn = document.createElement('button'); btn.type = 'button';
+                    btn.className = 'cal-day ' + (!isBookable ? 'is-closed' : (hasCustom ? 'is-custom-open' : 'is-open')) + (dStr === currentDate ? ' is-selected' : '');
+                    const lp = dStr.split('-');
+                    btn.innerHTML = '<span>' + lp[1] + '.' + lp[2] + '.</span><span class="cal-day-sub">' + (!isBookable ? 'Zárva' : (hasCustom ? 'Egyedi' : 'Nyitva')) + '</span>';
                     btn.addEventListener('click', function () { currentDate = dStr; renderAll(); });
                     quickCalGrid.appendChild(btn);
                 }
-
-                const selDiff = Math.round((new Date(currentDate) - new Date(todayStr)) / 86400000);
-                const selBookable = Boolean(state.openDates[currentDate]) || (!state.closedDates[currentDate] && selDiff < 7);
                 const win = getWindowForDate(currentDate);
-                document.getElementById('day-editor-title').textContent = 'Kiválasztott nap: ' + currentDate + (win.isCustom ? ' (Egyedi idő)' : '');
-                toggleDayClosedBtn.textContent = selBookable ? '✓ Nyitva (kattints a lezáráshoz)' : '✕ Zárva (kattints a nyitáshoz)';
-                toggleDayClosedBtn.className = 'legend-item ' + (selBookable ? 'legend-green' : 'legend-red');
-                const dayBookings = Object.values(state.bookings || {}).filter(function (b) { return b.date === currentDate; });
-                document.getElementById('day-editor-summary').textContent = selBookable
-                    ? 'Nyitvatartási ablak: ' + win.start + ' – ' + win.end + (win.isCustom ? ' (egyedi)' : ' (Quick menü)') + ' • Foglalások ezen a napon: ' + dayBookings.length + ' db.'
-                    : 'Ez a nap le van zárva a foglalások elől. Kattints a piros „✕ Zárva” gombra a nyitáshoz.';
+                document.getElementById('day-editor-title').textContent = 'Kiválasztott nap: ' + currentDate;
                 populateSelect(document.getElementById('day-custom-start'), START_OPTIONS, win.start);
                 populateSelect(document.getElementById('day-custom-end'), END_OPTIONS, win.end);
                 document.getElementById('day-custom-reset-btn').classList.toggle('hidden', !win.isCustom);
             }
+            document.getElementById('day-custom-save-btn').addEventListener('click', function () { state.customWindows[currentDate] = { start: document.getElementById('day-custom-start').value, end: document.getElementById('day-custom-end').value }; state.openDates[currentDate] = true; delete state.closedDates[currentDate]; saveState(); renderAll(); });
+            document.getElementById('day-custom-reset-btn').addEventListener('click', function () { delete state.customWindows[currentDate]; saveState(); renderAll(); });
 
-            document.getElementById('day-custom-save-btn').addEventListener('click', function () {
-                const sVal = document.getElementById('day-custom-start').value;
-                const eVal = document.getElementById('day-custom-end').value;
-                const fb = document.getElementById('day-custom-feedback');
-                if (sVal >= eVal) {
-                    fb.className = 'alert alert-error';
-                    fb.textContent = 'A kezdetnek korábban kell lennie, mint a végének!';
-                    fb.classList.remove('hidden');
-                    return;
-                }
-                state.customWindows[currentDate] = { start: sVal, end: eVal };
-                state.openDates[currentDate] = true;
-                delete state.closedDates[currentDate];
-                const daySlots = ensureDaySlots(currentDate);
-                ALL_HOURS.forEach(function (h) {
-                    if (!state.bookings[currentDate + '_' + h]) daySlots[h] = isInsideWindow(h, sVal, eVal) ? 'yellow' : 'red';
-                });
-                saveState();
-                renderAll();
-                fb.className = 'alert alert-success';
-                fb.textContent = 'Egyedi nyitvatartás mentve csak erre a napra (' + currentDate + '): ' + sVal + ' – ' + eVal + '.';
-                fb.classList.remove('hidden');
-                setTimeout(function () { fb.classList.add('hidden'); }, 4000);
-            });
-
-            document.getElementById('day-custom-reset-btn').addEventListener('click', function () {
-                delete state.customWindows[currentDate];
-                const win = getWindowForDate(currentDate);
-                const daySlots = ensureDaySlots(currentDate);
-                ALL_HOURS.forEach(function (h) {
-                    if (!state.bookings[currentDate + '_' + h]) daySlots[h] = isInsideWindow(h, win.start, win.end) ? 'yellow' : 'red';
-                });
-                saveState();
-                renderAll();
-            });
-
-            // Manuális foglalás
             const manualModal = document.getElementById('manual-modal');
-            document.getElementById('quick-manual-btn').addEventListener('click', function () {
-                document.getElementById('man-date').value = currentDate;
-                populateSelect(document.getElementById('man-time'), START_OPTIONS, '10:00');
-                manualModal.classList.remove('hidden');
-            });
+            document.getElementById('quick-manual-btn').addEventListener('click', function () { document.getElementById('man-date').value = currentDate; populateSelect(document.getElementById('man-time'), START_OPTIONS, '10:00'); manualModal.classList.remove('hidden'); });
+            document.getElementById('manual-form').addEventListener('submit', function (e) { e.preventDefault(); const d = document.getElementById('man-date').value, t = document.getElementById('man-time').value; ensureDaySlots(d)[t] = 'green'; state.bookings[d + '_' + t] = { date: d, time: t, name: document.getElementById('man-name').value.trim(), treatment: document.getElementById('man-treatment').value.trim(), phone: document.getElementById('man-phone').value.trim(), email: document.getElementById('man-email').value.trim(), notes: document.getElementById('man-notes').value.trim() }; saveState(); manualModal.classList.add('hidden'); e.target.reset(); renderAll(); });
 
-            document.getElementById('manual-form').addEventListener('submit', function (e) {
-                e.preventDefault();
-                const d = document.getElementById('man-date').value;
-                const t = document.getElementById('man-time').value;
-                const key = d + '_' + t;
-                ensureDaySlots(d)[t] = 'green';
-                state.bookings[key] = {
-                    date: d,
-                    time: t,
-                    name: document.getElementById('man-name').value.trim(),
-                    treatment: document.getElementById('man-treatment').value.trim(),
-                    phone: document.getElementById('man-phone').value.trim(),
-                    email: document.getElementById('man-email').value.trim(),
-                    notes: document.getElementById('man-notes').value.trim()
-                };
-                saveState();
-                manualModal.classList.add('hidden');
-                e.target.reset();
-                renderAll();
-            });
-
-            // Foglalások tab
             function renderBookingsTab() {
-                const tbody = document.getElementById('bookings-tbody');
-                const empty = document.getElementById('bookings-empty');
-                if (!tbody) return;
-                tbody.innerHTML = '';
-                const keys = Object.keys(state.bookings || {}).sort();
-                if (keys.length === 0) { empty.classList.remove('hidden'); return; }
-                empty.classList.add('hidden');
-                keys.forEach(function (k) {
-                    const b = state.bookings[k];
-                    const tr = document.createElement('tr');
-                    tr.innerHTML =
-                        '<td><strong>' + escapeHtml(b.date) + '</strong><br>' + escapeHtml(b.time) + '</td>' +
-                        '<td>' + escapeHtml(b.name) + '</td>' +
-                        '<td>' + escapeHtml(b.treatment) + '</td>' +
-                        '<td>' + escapeHtml(b.phone || '-') + '<br>' + escapeHtml(b.email || '') + '</td>';
-                    const td = document.createElement('td');
-                    const detBtn = document.createElement('button');
-                    detBtn.className = 'btn btn-sm';
-                    detBtn.textContent = 'Részletek / Lemondás';
-                    detBtn.addEventListener('click', function () { openDetailModal(k); });
-                    td.appendChild(detBtn);
-                    tr.appendChild(td);
-                    tbody.appendChild(tr);
-                });
+                const tbody = document.getElementById('bookings-tbody'), empty = document.getElementById('bookings-empty'); tbody.innerHTML = '';
+                const keys = Object.keys(state.bookings || {}).sort(); if (!keys.length) { empty.classList.remove('hidden'); return; } empty.classList.add('hidden');
+                keys.forEach(function (k) { const b = state.bookings[k]; const tr = document.createElement('tr'); tr.innerHTML = '<td><strong>' + escapeHtml(b.date) + '</strong><br>' + escapeHtml(b.time) + '</td><td>' + escapeHtml(b.name) + '</td><td>' + escapeHtml(b.treatment) + '</td><td>' + escapeHtml(b.phone || '-') + '</td>'; const td = document.createElement('td'); const btn = document.createElement('button'); btn.className = 'btn btn-sm'; btn.textContent = 'Részletek'; btn.addEventListener('click', function () { openDetailModal(k); }); td.appendChild(btn); tr.appendChild(td); tbody.appendChild(tr); });
             }
-
-            document.getElementById('export-all-ics-btn').addEventListener('click', function () {
-                const all = Object.values(state.bookings || {});
-                if (all.length > 0) downloadIcs(all, 'moshoku-osszes-foglalas.ics');
-            });
-
-            // Részletek modális
             const detailModal = document.getElementById('detail-modal');
-            function openDetailModal(key) {
-                const b = state.bookings[key];
-                if (!b) return;
-                activeDetailKey = key;
-                document.getElementById('detail-confirm-box').classList.add('hidden');
-                document.getElementById('detail-body').innerHTML =
-                    '<div class="detail-row"><div class="detail-label">Időpont</div><div class="detail-val">' + escapeHtml(b.date + ' — ' + b.time) + '</div></div>' +
-                    '<div class="detail-row"><div class="detail-label">Vendég</div><div class="detail-val">' + escapeHtml(b.name) + '</div></div>' +
-                    '<div class="detail-row"><div class="detail-label">Kezelés</div><div class="detail-val">' + escapeHtml(b.treatment) + '</div></div>' +
-                    '<div class="detail-row"><div class="detail-label">Elérhetőség</div><div class="detail-val">' + escapeHtml((b.phone || '-') + ' / ' + (b.email || '-')) + '</div></div>' +
-                    '<div class="detail-row"><div class="detail-label">Megjegyzés</div><div class="detail-val">' + escapeHtml(b.notes || 'Nincs.') + '</div></div>';
-                document.getElementById('detail-gcal-link').href = buildGoogleCalendarUrl(b);
-                detailModal.classList.remove('hidden');
-            }
+            function openDetailModal(k) { const b = state.bookings[k]; if (!b) return; activeDetailKey = k; document.getElementById('detail-body').innerHTML = '<div class="detail-row"><div class="detail-label">Időpont</div><div class="detail-val">' + escapeHtml(b.date + ' ' + b.time) + '</div></div><div class="detail-row"><div class="detail-label">Vendég</div><div class="detail-val">' + escapeHtml(b.name) + '</div></div>'; detailModal.classList.remove('hidden'); }
+            document.getElementById('detail-delete-btn').addEventListener('click', function () { document.getElementById('detail-confirm-box').classList.remove('hidden'); });
+            document.getElementById('detail-confirm-no').addEventListener('click', function () { document.getElementById('detail-confirm-box').classList.add('hidden'); });
+            document.getElementById('detail-confirm-yes').addEventListener('click', function () { if (!activeDetailKey) return; delete state.bookings[activeDetailKey]; activeDetailKey = null; detailModal.classList.add('hidden'); saveState(); renderAll(); });
 
-            document.getElementById('detail-ics-btn').addEventListener('click', function () {
-                if (activeDetailKey && state.bookings[activeDetailKey]) downloadIcs([state.bookings[activeDetailKey]]);
-            });
-            document.getElementById('detail-delete-btn').addEventListener('click', function () {
-                document.getElementById('detail-confirm-box').classList.remove('hidden');
-            });
-            document.getElementById('detail-confirm-no').addEventListener('click', function () {
-                document.getElementById('detail-confirm-box').classList.add('hidden');
-            });
-            document.getElementById('detail-confirm-yes').addEventListener('click', function () {
-                if (!activeDetailKey) return;
-                const b = state.bookings[activeDetailKey];
-                const sendEmail = document.getElementById('detail-send-email-check').checked;
-                delete state.bookings[activeDetailKey];
-                activeDetailKey = null;
-                detailModal.classList.add('hidden');
-                saveState();
-                renderAll();
-                if (sendEmail && b) openCancelEmailModal(b);
-            });
-
-            // Bérletek tab
-            const passForm = document.getElementById('pass-form');
-            const passCardModal = document.getElementById('pass-card-modal');
-            const passCardCanvas = document.getElementById('pass-card-canvas');
-            const passEmailTo = document.getElementById('pass-email-to');
-            const passEmailSubject = document.getElementById('pass-email-subject');
-            const passEmailBody = document.getElementById('pass-email-body');
-            const passEmailMailto = document.getElementById('pass-email-mailto');
-            const passEmailCopy = document.getElementById('pass-email-copy');
-            const passEmailCopied = document.getElementById('pass-email-copied');
-            const passDownloadPngBtn = document.getElementById('pass-download-png-btn');
+            const passForm = document.getElementById('pass-form'), passCardModal = document.getElementById('pass-card-modal'), passCardCanvas = document.getElementById('pass-card-canvas');
             let activePassObj = null;
-
-            function updatePassMailtoHref() {
-                if (!passEmailMailto || !passEmailTo) return;
-                passEmailMailto.href = 'mailto:' + encodeURIComponent(passEmailTo.value.trim()) +
-                    '?subject=' + encodeURIComponent(passEmailSubject.value.trim()) +
-                    '&body=' + encodeURIComponent(passEmailBody.value);
-            }
-
+            const brandLogoImg = new Image(); brandLogoImg.src = 'logo.png';
             function drawPassCardCanvas(p) {
-                if (!passCardCanvas || !p) return;
-                const ctx = passCardCanvas.getContext('2d');
-                const W = passCardCanvas.width;
-                const H = passCardCanvas.height;
-
-                // 1. Mély sötét háttér + meleg arany középfény
-                const bg = ctx.createLinearGradient(0, 0, W, H);
-                bg.addColorStop(0, '#070709');
-                bg.addColorStop(0.5, '#13110e');
-                bg.addColorStop(1, '#070709');
-                ctx.fillStyle = bg;
-                ctx.fillRect(0, 0, W, H);
-
-                const glow = ctx.createRadialGradient(W * 0.5, 118, 20, W * 0.5, 118, 340);
-                glow.addColorStop(0, 'rgba(200, 169, 126, 0.25)');
-                glow.addColorStop(1, 'rgba(200, 169, 126, 0)');
-                ctx.fillStyle = glow;
-                ctx.fillRect(0, 0, W, H);
-
-                // Shoji-rács a két oldalon
-                ctx.strokeStyle = 'rgba(200, 169, 126, 0.12)';
-                ctx.lineWidth = 1.2;
-                for (let x = 24; x <= 144; x += 40) {
-                    ctx.beginPath(); ctx.moveTo(x, 24); ctx.lineTo(x, H - 24); ctx.stroke();
-                    ctx.beginPath(); ctx.moveTo(W - x, 24); ctx.lineTo(W - x, H - 24); ctx.stroke();
-                }
-                for (let y = 24; y <= H - 24; y += 56) {
-                    ctx.beginPath(); ctx.moveTo(24, y); ctx.lineTo(144, y); ctx.stroke();
-                    ctx.beginPath(); ctx.moveTo(W - 144, y); ctx.lineTo(W - 24, y); ctx.stroke();
-                }
-
-                // Dupla arany keret
-                ctx.strokeStyle = '#c8a97e';
-                ctx.lineWidth = 3;
-                ctx.strokeRect(16, 16, W - 32, H - 32);
-                ctx.strokeStyle = 'rgba(200, 169, 126, 0.35)';
-                ctx.lineWidth = 1;
-                ctx.strokeRect(24, 24, W - 48, H - 48);
-
-                // 2. Központi nagy arany logó (Mo Shoku Therapy Yin-Yang / örvény tartalék rajz)
-                const logoX = W * 0.5;
-                const logoY = 92;
-                const logoR = 46;
-
-                const aura = ctx.createRadialGradient(logoX, logoY, logoR * 0.5, logoX, logoY, logoR * 1.6);
-                aura.addColorStop(0, 'rgba(227, 200, 159, 0.35)');
-                aura.addColorStop(1, 'rgba(227, 200, 159, 0)');
-                ctx.fillStyle = aura;
-                ctx.beginPath();
-                ctx.arc(logoX, logoY, logoR * 1.6, 0, Math.PI * 2);
-                ctx.fill();
-
-                ctx.beginPath();
-                ctx.arc(logoX, logoY, logoR, 0, Math.PI * 2);
-                ctx.fillStyle = '#0e0c0a';
-                ctx.fill();
-                ctx.strokeStyle = '#e3c89f';
-                ctx.lineWidth = 3;
-                ctx.stroke();
-
-                // Örvény vonalak a logón belül
-                ctx.save();
-                ctx.beginPath();
-                ctx.arc(logoX, logoY, logoR - 5, 0, Math.PI * 2);
-                ctx.clip();
-                ctx.strokeStyle = '#e3c89f';
-                ctx.lineWidth = 2.6;
-                for (let t = 0; t < 4; t++) {
-                    ctx.beginPath();
-                    for (let a = 0; a < Math.PI * 3.2; a += 0.15) {
-                        const sr = 2 + a * 3.8;
-                        const sx = logoX + Math.cos(a + t * Math.PI * 0.5) * sr;
-                        const sy = logoY + Math.sin(a + t * Math.PI * 0.5) * sr;
-                        if (a === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
-                    }
-                    ctx.stroke();
-                }
-                ctx.restore();
-
-                // 3. Címek
-                ctx.textAlign = 'center';
-                ctx.fillStyle = '#e3c89f';
-                ctx.font = 'bold 14px system-ui, sans-serif';
-                ctx.fillText('BUDAPEST  •  ZUGLÓ', W * 0.5, 160);
-
-                ctx.fillStyle = '#c8a97e';
-                ctx.font = 'italic 15px Georgia, serif';
-                ctx.fillText('Csend, egyensúly és valódi figyelem', W * 0.5, 180);
-
-                const total = Math.max(1, Number(p.total) || 5);
-                const used = Math.max(0, total - (Number(p.remaining) || 0));
-
-                ctx.fillStyle = '#f4f1ea';
-                ctx.font = 'bold 34px Georgia, serif';
-                ctx.fillText(total + ' ALKALMAS BÉRLET', W * 0.5, 220);
-
-                // Kis vörös japán pecsét a cím mellett
-                ctx.strokeStyle = '#dc2626';
-                ctx.lineWidth = 2;
-                ctx.strokeRect(W * 0.5 + 195, 192, 32, 32);
-                ctx.fillStyle = '#dc2626';
-                ctx.font = 'bold 15px serif';
-                ctx.fillText('墨', W * 0.5 + 211, 214);
-
-                // Elválasztó vonal
-                ctx.strokeStyle = 'rgba(200, 169, 126, 0.35)';
-                ctx.lineWidth = 1;
-                ctx.beginPath(); ctx.moveTo(110, 240); ctx.lineTo(W - 110, 240); ctx.stroke();
-
-                // 4. Arany érmék (1–5) különböző szögű kardvágásokkal
-                const perRow = Math.min(total, 5);
-                const r = total <= 5 ? 46 : 34;
-                const gapX = Math.min(138, (W - 220) / perRow);
-                const startX = W * 0.5 - ((perRow - 1) * gapX) / 2;
-                const cy = 308;
-
-                // Minden alkalomnak saját kardvágás-szöge (radiánban)
-                const slashAngles = [-0.55, 0.48, -1.15, 0.25, -0.82];
-
-                for (let i = 0; i < total; i++) {
-                    const cx = startX + (i % perRow) * gapX;
-                    const isUsed = i < used;
-                    const angle = slashAngles[i % slashAngles.length];
-
-                    if (isUsed) {
-                        // Félbevágott, látványosan szétcsúszott és kissé elfordult érme két félben
-                        const sep = 11;
-                        const dx = Math.sin(angle) * sep;
-                        const dy = -Math.cos(angle) * sep;
-
-                        [-1, 1].forEach(function (side) {
-                            ctx.save();
-                            // Az alsó/jobb fél jobban elcsúszik és enyhén megdől, mintha lecsúszna
-                            const driftX = side === 1 ? Math.cos(angle) * 6 : -Math.cos(angle) * 3;
-                            const driftY = side === 1 ? 8 : -2;
-                            ctx.translate(cx + side * dx + driftX, cy + side * dy + driftY);
-                            ctx.rotate(angle + (side === 1 ? 0.14 : -0.04));
-                            ctx.beginPath();
-                            ctx.rect(-r - 8, side === -1 ? -r - 8 : 1, (r + 8) * 2, r + 8);
-                            ctx.clip();
-                            ctx.rotate(-angle);
-
-                            const coinGrad = ctx.createRadialGradient(-8, -8, 4, 0, 0, r);
-                            coinGrad.addColorStop(0, '#f7e5be');
-                            coinGrad.addColorStop(0.7, '#b89258');
-                            coinGrad.addColorStop(1, '#5e4522');
-                            ctx.beginPath();
-                            ctx.arc(0, 0, r, 0, Math.PI * 2);
-                            ctx.fillStyle = coinGrad;
-                            ctx.fill();
-                            ctx.strokeStyle = '#e3c89f';
-                            ctx.lineWidth = 3;
-                            ctx.stroke();
-
-                            ctx.fillStyle = '#1b140b';
-                            ctx.font = 'bold ' + Math.round(r * 0.72) + 'px Georgia, serif';
-                            ctx.textBaseline = 'middle';
-                            ctx.fillText(String(i + 1), 0, 2);
-                            ctx.restore();
-                        });
-
-                        // Látványos, széles kardvágás-villanás és szikrák a két fél között
-                        ctx.save();
-                        ctx.translate(cx, cy);
-                        ctx.rotate(angle);
-                        // Külső vörös aura
-                        ctx.strokeStyle = '#ef4444';
-                        ctx.lineWidth = 5;
-                        ctx.shadowColor = '#ef4444';
-                        ctx.shadowBlur = 16;
-                        ctx.beginPath();
-                        ctx.moveTo(-r - 20, 0);
-                        ctx.lineTo(r + 20, 0);
-                        ctx.stroke();
-                        // Belső tűéles fehér penge-csík
-                        ctx.shadowBlur = 8;
-                        ctx.strokeStyle = '#ffffff';
-                        ctx.lineWidth = 2.4;
-                        ctx.beginPath();
-                        ctx.moveTo(-r - 24, 0);
-                        ctx.lineTo(r + 24, 0);
-                        ctx.stroke();
-                        // Apró arany/fehér szikrák a vágás mentén
-                        ctx.fillStyle = '#fef08a';
-                        ctx.shadowColor = '#facc15';
-                        ctx.shadowBlur = 6;
-                        [[-r * 0.6, -12, 2.5], [r * 0.4, 14, 2.8], [r * 0.85, -9, 2], [-r * 0.2, 16, 2.2]].forEach(function (sp) {
-                            ctx.beginPath();
-                            ctx.arc(sp[0], sp[1], sp[2], 0, Math.PI * 2);
-                            ctx.fill();
-                        });
-                        ctx.restore();
-                    } else {
-                        // Ép arany érme
-                        const coinGrad = ctx.createRadialGradient(cx - 10, cy - 10, 4, cx, cy, r);
-                        coinGrad.addColorStop(0, '#f7e5be');
-                        coinGrad.addColorStop(0.68, '#c8a165');
-                        coinGrad.addColorStop(1, '#6b4f26');
-                        ctx.beginPath();
-                        ctx.arc(cx, cy, r, 0, Math.PI * 2);
-                        ctx.fillStyle = coinGrad;
-                        ctx.fill();
-                        ctx.strokeStyle = '#f4e1ba';
-                        ctx.lineWidth = 3;
-                        ctx.stroke();
-
-                        ctx.strokeStyle = 'rgba(20, 14, 8, 0.45)';
-                        ctx.lineWidth = 1.5;
-                        ctx.beginPath();
-                        ctx.arc(cx, cy, r - 8, 0, Math.PI * 2);
-                        ctx.stroke();
-
-                        ctx.fillStyle = '#1a120a';
-                        ctx.font = 'bold ' + Math.round(r * 0.72) + 'px Georgia, serif';
-                        ctx.textBaseline = 'middle';
-                        ctx.fillText(String(i + 1), cx, cy + 2);
-                    }
-                    ctx.textBaseline = 'alphabetic';
-                }
-
-                // 5. Kis szamuráj sziluett mindig az utoljára elhasznált szám mellett
-                if (used > 0) {
-                    const lastIdx = Math.min(used - 1, perRow - 1);
-                    const sx = startX + lastIdx * gapX + r * 0.72;
-                    const sy = cy + r * 0.78;
-                    ctx.save();
-                    ctx.translate(sx, sy);
-                    ctx.fillStyle = '#0c0c0e';
-                    ctx.strokeStyle = '#e3c89f';
-                    ctx.lineWidth = 1.5;
-                    // Test / köpeny
-                    ctx.beginPath();
-                    ctx.moveTo(-12, 16); ctx.lineTo(-6, -12); ctx.lineTo(8, -10); ctx.lineTo(14, 16); ctx.closePath();
-                    ctx.fill(); ctx.stroke();
-                    // Fej + szamuráj kalap (kasa)
-                    ctx.beginPath(); ctx.arc(1, -18, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-                    ctx.beginPath(); ctx.moveTo(-14, -22); ctx.lineTo(1, -30); ctx.lineTo(16, -22); ctx.closePath();
-                    ctx.fill(); ctx.stroke();
-                    // Katana kard
-                    ctx.strokeStyle = '#f8fafc';
-                    ctx.lineWidth = 2.2;
-                    ctx.beginPath(); ctx.moveTo(4, -6); ctx.lineTo(28, -28); ctx.stroke();
-                    ctx.restore();
-                }
-
-                // 6. Tulajdonos + automatikus +6 hónap lejárati dátum
-                const expDate = new Date();
-                expDate.setMonth(expDate.getMonth() + 6);
-                const expStr = expDate.getFullYear() + '. ' +
-                    String(expDate.getMonth() + 1).padStart(2, '0') + '. ' +
-                    String(expDate.getDate()).padStart(2, '0') + '.';
-
-                ctx.textAlign = 'left';
-                ctx.fillStyle = '#c8a97e';
-                ctx.font = 'bold 17px system-ui, sans-serif';
-                ctx.fillText('Tulajdonos:', 210, 404);
-                ctx.fillStyle = '#f4f1ea';
-                ctx.font = 'bold 20px Georgia, serif';
-                ctx.fillText(p.name || 'Vendég', 326, 404);
-
-                ctx.fillStyle = '#c8a97e';
-                ctx.font = 'bold 17px system-ui, sans-serif';
-                ctx.fillText('Érvényes:', 210, 434);
-                ctx.fillStyle = '#f4f1ea';
-                ctx.font = '18px system-ui, sans-serif';
-                ctx.fillText(expStr + '  (vásárlástól számított fél évig)', 326, 434);
-
-                // Lábléc
-                ctx.textAlign = 'center';
-                ctx.fillStyle = '#9ca3af';
-                ctx.font = '14px system-ui, sans-serif';
-                ctx.fillText('www.moshokutherapy.hu  •  Budapest, Zugló  •  +36 70 433 5545', W * 0.5, H - 32);
-                ctx.textAlign = 'left';
+                if (!passCardCanvas || !p) return; const ctx = passCardCanvas.getContext('2d'), W = passCardCanvas.width, H = passCardCanvas.height;
+                ctx.fillStyle = '#0d0b09'; ctx.fillRect(0, 0, W, H);
+                ctx.strokeStyle = '#c8a97e'; ctx.lineWidth = 3; ctx.strokeRect(16, 16, W - 32, H - 32);
+                ctx.textAlign = 'center'; ctx.fillStyle = '#f4f1ea'; ctx.font = 'bold 32px Georgia, serif'; ctx.fillText((p.total || 5) + ' ALKALMAS BÉRLET', W * 0.5, 140);
+                ctx.fillStyle = '#e3c89f'; ctx.font = '24px Georgia, serif'; ctx.fillText('Tulajdonos: ' + (p.name || 'Vendég'), W * 0.5, 290);
+                ctx.fillStyle = '#c8a97e'; ctx.font = '20px system-ui, sans-serif'; ctx.fillText('Hátralévő: ' + p.remaining + ' / ' + p.total, W * 0.5, 340);
             }
-
-            function openPassCardModal(p, mode) {
-                activePassObj = p;
-                drawPassCardCanvas(p);
-                passEmailTo.value = p.email || '';
-                if (mode === 'new') {
-                    passEmailSubject.value = 'Moshoku Therapy — Bérlet aktiválva (' + p.total + ' alkalom)';
-                    passEmailBody.value =
-                        'Kedves ' + p.name + '!\n\n' +
-                        'Köszönjük a bizalmadat! A(z) ' + p.treatment + ' bérletedet aktiváltuk.\n' +
-                        'Jelenlegi egyenleged: ' + p.remaining + ' / ' + p.total + ' alkalom.\n\n' +
-                        'A csatolt digitális bérletkártyán bármikor követheted a felhasznált alkalmaidat.\n\n' +
-                        'Várunk szeretettel,\nMoshoku Therapy';
-                } else {
-                    const leftText = p.remaining === 0
-                        ? 'A bérleted minden alkalma elfogyott (0 / ' + p.total + '). Köszönjük, hogy minket választottál!'
-                        : 'Már csak ' + p.remaining + ' alkalom maradt a bérletedből (' + p.remaining + ' / ' + p.total + ').';
-                    passEmailSubject.value = 'Moshoku Therapy — Bérlet egyenleg értesítő (' + p.remaining + '/' + p.total + ')';
-                    passEmailBody.value =
-                        'Kedves ' + p.name + '!\n\n' +
-                        'Levontunk 1 alkalmat a(z) ' + p.treatment + ' bérletedből.\n' +
-                        leftText + '\n\n' +
-                        'Üdvözlettel,\nMoshoku Therapy';
-                }
-                passEmailCopied.classList.add('hidden');
-                updatePassMailtoHref();
-                passCardModal.classList.remove('hidden');
-            }
-
-            if (passEmailBody) passEmailBody.addEventListener('input', updatePassMailtoHref);
-            if (passEmailCopy) {
-                passEmailCopy.addEventListener('click', function () {
-                    passEmailBody.select();
-                    try { document.execCommand('copy'); } catch (err) {}
-                    passEmailCopied.classList.remove('hidden');
-                });
-            }
-            if (passDownloadPngBtn) {
-                passDownloadPngBtn.addEventListener('click', function () {
-                    if (!passCardCanvas || !activePassObj) return;
-                    const a = document.createElement('a');
-                    a.href = passCardCanvas.toDataURL('image/png');
-                    a.download = 'moshoku-berlet-' + (activePassObj.remaining) + '-' + (activePassObj.total) + '.png';
-                    document.body.appendChild(a);
-                    a.click();
-                    document.body.removeChild(a);
-                });
-            }
-
-            if (passForm) {
-                passForm.addEventListener('submit', function (e) {
-                    e.preventDefault();
-                    const total = Number(document.getElementById('pass-total').value) || 5;
-                    const newPass = {
-                        id: 'pass_' + Date.now(),
-                        name: document.getElementById('pass-name').value.trim(),
-                        email: document.getElementById('pass-email').value.trim().toLowerCase(),
-                        treatment: document.getElementById('pass-treatment').value.trim(),
-                        total: total,
-                        remaining: total
-                    };
-                    state.passes.push(newPass);
-                    saveState();
-                    passForm.reset();
-                    renderAll();
-                    announce('Új bérlet rögzítve: ' + newPass.name + ' (' + newPass.total + ' alkalom).');
-                });
-            }
-
+            function openPassCardModal(p) { activePassObj = p; drawPassCardCanvas(p); document.getElementById('pass-email-to').value = p.email || ''; document.getElementById('pass-email-subject').value = 'Moshoku Therapy — Bérlet'; document.getElementById('pass-email-body').value = 'Kedves ' + p.name + '! Egyenleg: ' + p.remaining + '/' + p.total; passCardModal.classList.remove('hidden'); }
+            document.getElementById('pass-download-png-btn').addEventListener('click', function () { if (!passCardCanvas || !activePassObj) return; const a = document.createElement('a'); a.href = passCardCanvas.toDataURL('image/png'); a.download = 'moshoku-berlet.png'; a.click(); });
+            passForm.addEventListener('submit', function (e) { e.preventDefault(); const total = Number(document.getElementById('pass-total').value) || 5; state.passes.push({ id: 'pass_' + Date.now(), name: document.getElementById('pass-name').value.trim(), email: document.getElementById('pass-email').value.trim().toLowerCase(), treatment: document.getElementById('pass-treatment').value.trim(), total: total, remaining: total }); saveState(); passForm.reset(); renderAll(); });
             function renderPassesTab() {
-                const tbody = document.getElementById('passes-tbody');
-                const empty = document.getElementById('passes-empty');
-                if (!tbody) return;
-                tbody.innerHTML = '';
-                if (!state.passes.length) { empty.classList.remove('hidden'); return; }
-                empty.classList.add('hidden');
-                state.passes.forEach(function (p) {
-                    const tr = document.createElement('tr');
-                    tr.innerHTML = '<td><strong>' + escapeHtml(p.name) + '</strong></td><td>' + escapeHtml(p.email) + '</td><td>' + escapeHtml(p.treatment) + '</td><td><strong>' + p.remaining + ' / ' + p.total + '</strong> alkalom</td>';
-                    const td = document.createElement('td');
-                    td.className = 'table-actions';
-
-                    const mBtn = document.createElement('button');
-                    mBtn.className = 'btn btn-sm btn-primary';
-                    mBtn.textContent = '−1 alkalom';
-                    mBtn.addEventListener('click', function () {
-                        if (p.remaining > 0) {
-                            p.remaining--;
-                            saveState();
-                            renderAll();
-                            announce(p.name + ': levonva 1 alkalom, maradék ' + p.remaining + ' / ' + p.total + '.');
-                        }
-                    });
-
-                    const cBtn = document.createElement('button');
-                    cBtn.className = 'btn btn-sm';
-                    cBtn.textContent = 'Kártya / E-mail';
-                    cBtn.addEventListener('click', function () {
-                        openPassCardModal(p, 'deduct');
-                    });
-
-                    td.appendChild(mBtn);
-                    td.appendChild(cBtn);
-                    tr.appendChild(td);
-                    tbody.appendChild(tr);
-                });
+                const tbody = document.getElementById('passes-tbody'), empty = document.getElementById('passes-empty'); tbody.innerHTML = '';
+                if (!state.passes.length) { empty.classList.remove('hidden'); return; } empty.classList.add('hidden');
+                state.passes.forEach(function (p) { const tr = document.createElement('tr'); tr.innerHTML = '<td>' + escapeHtml(p.name) + '</td><td>' + escapeHtml(p.email) + '</td><td>' + escapeHtml(p.treatment) + '</td><td>' + p.remaining + ' / ' + p.total + '</td>'; const td = document.createElement('td'); td.className = 'table-actions'; const m = document.createElement('button'); m.className = 'btn btn-sm btn-primary'; m.textContent = '−1 alkalom'; m.addEventListener('click', function () { if (p.remaining > 0) { p.remaining--; saveState(); renderAll(); } }); const c = document.createElement('button'); c.className = 'btn btn-sm'; c.textContent = 'Kártya'; c.addEventListener('click', function () { openPassCardModal(p); }); td.appendChild(m); td.appendChild(c); tr.appendChild(td); tbody.appendChild(tr); });
             }
-
-            // Statisztika tab
-            function renderStatsTab() {
-                const list = Object.values(state.bookings || {});
-                document.getElementById('stat-total-bookings').textContent = String(list.length);
-                const rev = list.reduce(function (s, b) {
-                    const n = String(b.treatment || '').toLowerCase();
-                    if (n.includes('90')) return s + 16500;
-                    if (n.includes('30')) return s + 6500;
-                    return s + 11500;
-                }, 0);
-                document.getElementById('stat-est-revenue').textContent = rev.toLocaleString('hu-HU') + ' Ft';
-                const rem = (state.passes || []).reduce(function (s, p) { return s + (Number(p.remaining) || 0); }, 0);
-                document.getElementById('stat-pass-remaining').textContent = String(rem);
-                const passBooked = list.filter(findPassForBooking).length;
-                document.getElementById('stat-pass-ratio').textContent = (list.length ? Math.round((passBooked / list.length) * 100) : 0) + '%';
-            }
-
-            // Beállítások tab
-            function loadSettingsForm() {
-                document.getElementById('set-email').value = state.settings.email || '';
-                document.getElementById('set-phone').value = state.settings.phone || '';
-                populateSelect(document.getElementById('set-open'), START_OPTIONS, state.settings.openTime || '10:00');
-                populateSelect(document.getElementById('set-close'), END_OPTIONS, state.settings.closeTime || '19:00');
-                document.getElementById('set-duration').value = state.settings.duration || '60';
-                document.getElementById('set-cancel-hours').value = state.settings.cancelHours || '3';
-                document.getElementById('set-cancel-template').value = state.settings.cancelTemplate || DEFAULT_CANCEL_TEMPLATE;
-            }
-
-            document.getElementById('settings-form').addEventListener('submit', function (e) {
-                e.preventDefault();
-                state.settings.email = document.getElementById('set-email').value.trim();
-                state.settings.phone = document.getElementById('set-phone').value.trim();
-                state.settings.duration = document.getElementById('set-duration').value;
-                state.settings.cancelHours = document.getElementById('set-cancel-hours').value;
-                state.settings.cancelTemplate = document.getElementById('set-cancel-template').value.trim() || DEFAULT_CANCEL_TEMPLATE;
-                applyDailyWindow(
-                    document.getElementById('set-open').value,
-                    document.getElementById('set-close').value,
-                    state.settings.weekendOpen || '10:00',
-                    state.settings.weekendClose || '16:00',
-                    document.getElementById('settings-saved-msg')
-                );
-            });
-
-            function renderAll() {
-                syncWindowControls();
-                if (dateInput) dateInput.value = currentDate;
-                ensureDaySlots(currentDate);
-                renderQuickCalendar();
-                renderBookingsTab();
-                renderPassesTab();
-                renderStatsTab();
-                loadSettingsForm();
-            }
-
+            function renderStatsTab() { const list = Object.values(state.bookings || {}); document.getElementById('stat-total-bookings').textContent = String(list.length); document.getElementById('stat-est-revenue').textContent = (list.length * 11500).toLocaleString('hu-HU') + ' Ft'; document.getElementById('stat-pass-remaining').textContent = String(state.passes.reduce(function (s, p) { return s + (Number(p.remaining) || 0); }, 0)); document.getElementById('stat-pass-ratio').textContent = (list.length ? Math.round((list.filter(findPassForBooking).length / list.length) * 100) : 0) + '%'; }
+            function loadSettingsForm() { document.getElementById('set-email').value = state.settings.email || ''; document.getElementById('set-phone').value = state.settings.phone || ''; populateSelect(document.getElementById('set-open'), START_OPTIONS, state.settings.openTime || '10:00'); populateSelect(document.getElementById('set-close'), END_OPTIONS, state.settings.closeTime || '19:00'); document.getElementById('set-duration').value = state.settings.duration || '60'; document.getElementById('set-cancel-hours').value = state.settings.cancelHours || '3'; document.getElementById('set-cancel-template').value = state.settings.cancelTemplate || DEFAULT_CANCEL_TEMPLATE; }
+            document.getElementById('settings-form').addEventListener('submit', function (e) { e.preventDefault(); state.settings.email = document.getElementById('set-email').value.trim(); state.settings.phone = document.getElementById('set-phone').value.trim(); state.settings.duration = document.getElementById('set-duration').value; state.settings.cancelHours = document.getElementById('set-cancel-hours').value; state.settings.cancelTemplate = document.getElementById('set-cancel-template').value.trim(); applyDailyWindow(document.getElementById('set-open').value, document.getElementById('set-close').value, state.settings.weekendOpen || '10:00', state.settings.weekendClose || '16:00', document.getElementById('settings-saved-msg')); });
+            function renderAll() { syncWindowControls(); dateInput.value = currentDate; ensureDaySlots(currentDate); renderQuickCalendar(); renderBookingsTab(); renderPassesTab(); renderStatsTab(); loadSettingsForm(); }
             saveState();
-
-            try {
-                if (sessionStorage.getItem(AUTH_KEY) === '1' || localStorage.getItem(AUTH_KEY) === '1') {
-                    setAuthenticated(true, localStorage.getItem(AUTH_KEY) === '1');
-                }
-            } catch (err) {}
+            try { if (sessionStorage.getItem(AUTH_KEY) === '1' || localStorage.getItem(AUTH_KEY) === '1') setAuthenticated(true, localStorage.getItem(AUTH_KEY) === '1'); } catch (e) {}
         })();
     </script>
 </body>

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mo Shoku Therapy - 3D Japán Masszázsstúdió</title>
+    <title>Mo Shoku Therapy - Masszázsstúdió Budapest</title>
     <style>
         :root {
             --bg-body: #000000;
@@ -1127,8 +1127,8 @@
                 window.emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
             }
             function sendAutoEmail(toEmail, subject, message) {
-                if (!window.emailjs || !toEmail) return;
-                window.emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
+                if (!window.emailjs || !toEmail) return Promise.resolve();
+                return window.emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
                     to_email: toEmail,
                     subject: subject,
                     message: message
@@ -1332,6 +1332,31 @@
                         const adminState = raw ? JSON.parse(raw) : { slotsByDate: {}, bookings: {}, passes: [], settings: {} };
                         if (!adminState.bookings) adminState.bookings = {};
                         if (!adminState.slotsByDate) adminState.slotsByDate = {};
+
+                        // E-mail lockolás: max. 2 aktív (mai vagy jövőbeli) foglalás e-mail címenként
+                        const normalizedEmail = email.toLowerCase();
+                        const activeForEmail = Object.values(adminState.bookings).filter(function (b) {
+                            if (!b || !b.email) return false;
+                            if (String(b.email).trim().toLowerCase() !== normalizedEmail) return false;
+                            if (b.date && b.date < todayStr) return false;
+                            if (b.notes && b.notes.indexOf('Automatikusan blokkolva') === 0) return false;
+                            return true;
+                        });
+                        if (activeForEmail.length >= 2) {
+                            let lockErr = document.getElementById('booking-lock-error');
+                            if (!lockErr) {
+                                lockErr = document.createElement('div');
+                                lockErr.id = 'booking-lock-error';
+                                lockErr.setAttribute('role', 'alert');
+                                lockErr.style.cssText = 'margin-top:12px;padding:12px 14px;border-radius:10px;background:rgba(201,59,59,0.22);border:1px solid #c93b3b;color:#ffd5d5;font-size:0.9rem;font-weight:600;';
+                                bookingForm.appendChild(lockErr);
+                            }
+                            lockErr.textContent = 'Erről az e-mail címről jelenleg már van 2 aktív foglalásod. Kérjük, válassz másik e-mail címet, vagy vedd fel velünk a kapcsolatot telefonon (+36 70 433 5545)!';
+                            return;
+                        }
+                        const oldLockErr = document.getElementById('booking-lock-error');
+                        if (oldLockErr) oldLockErr.remove();
+
                         if (!adminState.slotsByDate[date]) adminState.slotsByDate[date] = {};
                         adminState.slotsByDate[date][time] = 'green';
                         adminState.bookings[date + '_' + time] = {
@@ -1362,7 +1387,7 @@
                         localStorage.setItem(ADMIN_KEY, JSON.stringify(adminState));
                     } catch (err) {}
 
-                    // Automatikus e-mail küldés a vendégnek
+                    // Automatikus e-mail küldés előbb a vendégnek, majd 1,2 mp múlva az adminnak
                     sendAutoEmail(
                         email,
                         'Mo Shoku Therapy — Foglalás visszaigazolása (' + date + ' ' + time + ')',
@@ -1373,20 +1398,21 @@
                         '• Helyszín: 1143 Budapest, Hungária körút 35.\n\n' +
                         'Lemondás vagy módosítás legkésőbb 2–3 órával a kezelés előtt lehetséges telefonon (+36 70 433 5545) vagy e-mailben.\n\n' +
                         'Várunk szeretettel,\nMo Shoku Therapy'
-                    );
-
-                    // Automatikus értesítő e-mail az adminnak
-                    sendAutoEmail(
-                        ADMIN_NOTIFY_EMAIL,
-                        'Új online foglalás: ' + name + ' (' + date + ' ' + time + ')',
-                        'Új online foglalás érkezett a weboldalról:\n\n' +
-                        '• Vendég: ' + name + '\n' +
-                        '• Telefon: ' + phone + '\n' +
-                        '• E-mail: ' + email + '\n' +
-                        '• Kezelés: ' + treatment + '\n' +
-                        '• Időpont: ' + date + ' ' + time + '\n' +
-                        (is90Min ? '\n(A következő óra automatikusan blokkolva lett a 90 perc + 30 perc pihenő miatt.)' : '')
-                    );
+                    ).finally(function () {
+                        setTimeout(function () {
+                            sendAutoEmail(
+                                ADMIN_NOTIFY_EMAIL,
+                                'Új online foglalás: ' + name + ' (' + date + ' ' + time + ')',
+                                'Új online foglalás érkezett a weboldalról:\n\n' +
+                                '• Vendég: ' + name + '\n' +
+                                '• Telefon: ' + phone + '\n' +
+                                '• E-mail: ' + email + '\n' +
+                                '• Kezelés: ' + treatment + '\n' +
+                                '• Időpont: ' + date + ' ' + time + '\n' +
+                                (is90Min ? '\n(A következő óra automatikusan blokkolva lett a 90 perc + 30 perc pihenő miatt.)' : '')
+                            );
+                        }, 1200);
+                    });
 
                     bookingSuccessText.textContent =
                         'Köszönjük, ' + name + '! A(z) ' + date + ' ' + time +

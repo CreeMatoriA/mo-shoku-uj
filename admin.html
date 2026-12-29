@@ -537,6 +537,56 @@
 
     <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyD623vDePsRHrAHmNoAzrTmJU7Mw68cG5g",
+            authDomain: "moshoku-therapy.firebaseapp.com",
+            projectId: "moshoku-therapy",
+            storageBucket: "moshoku-therapy.firebasestorage.app",
+            messagingSenderId: "152850925363",
+            appId: "1:152850925363:web:997a18317689c46f0a6046",
+            measurementId: "G-LT5DP7S0CR"
+        };
+
+        try {
+            const app = initializeApp(firebaseConfig);
+            const db = getFirestore(app);
+            const stateRef = doc(db, "moshoku", "admin_state");
+            const syncRef = doc(db, "moshoku", "sync_state");
+
+            window.__moshokuCloudSave = function (adminState, syncPayload) {
+                setDoc(stateRef, { json: JSON.stringify(adminState), updatedAt: Date.now() }, { merge: true }).catch(function (err) {
+                    console.warn("Firebase mentési hiba (admin_state):", err);
+                });
+                if (syncPayload) {
+                    setDoc(syncRef, { json: JSON.stringify(syncPayload), updatedAt: Date.now() }, { merge: true }).catch(function (err) {
+                        console.warn("Firebase mentési hiba (sync_state):", err);
+                    });
+                }
+            };
+
+            onSnapshot(stateRef, function (snap) {
+                if (!snap.exists()) return;
+                const data = snap.data();
+                if (!data || !data.json) return;
+                try {
+                    const remoteState = JSON.parse(data.json);
+                    if (typeof window.__moshokuOnCloudState === "function") {
+                        window.__moshokuOnCloudState(remoteState);
+                    }
+                } catch (err) {
+                    console.warn("Firebase feldolgozási hiba:", err);
+                }
+            }, function (err) {
+                console.warn("Firebase figyelési hiba:", err);
+            });
+        } catch (err) {
+            console.warn("Firebase inicializálási hiba:", err);
+        }
+    </script>
     <div id="detail-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="detail-modal-title">
         <div class="modal-card">
             <div class="modal-header"><h2 id="detail-modal-title" class="modal-title">Foglalás részletei</h2><button type="button" class="btn btn-sm" data-close-modal="detail-modal">Bezárás ✕</button></div>
@@ -688,6 +738,50 @@
             let currentDate = getTodayStr();
             let activeDetailKey = null;
 
+            const loginScreen = document.getElementById('login-screen');
+            const adminApp = document.getElementById('admin-app');
+            const loginForm = document.getElementById('login-form');
+            const loginError = document.getElementById('login-error');
+            const logoutBtn = document.getElementById('logout-btn');
+
+            function handleUrlQrParams() {
+                try {
+                    const params = new URLSearchParams(window.location.search);
+                    const voucherCode = params.get('voucher');
+                    const passId = params.get('pass');
+                    if (voucherCode) {
+                        switchAdminTab('panel-vouchers');
+                        if (typeof showVoucherCheckResult === 'function') {
+                            showVoucherCheckResult(voucherCode);
+                        }
+                    } else if (passId) {
+                        switchAdminTab('panel-passes');
+                        const foundPass = (state.passes || []).find(function (p) { return p.id === passId; });
+                        if (foundPass && typeof openPassCardModal === 'function') {
+                            openPassCardModal(foundPass);
+                        }
+                    }
+                } catch (e) {}
+            }
+
+            window.__moshokuOnCloudState = function (remoteState) {
+                if (!remoteState || typeof remoteState !== 'object') return;
+                remoteState.closedDates = remoteState.closedDates || {};
+                remoteState.openDates = remoteState.openDates || {};
+                remoteState.customWindows = remoteState.customWindows || {};
+                remoteState.passes = Array.isArray(remoteState.passes) ? remoteState.passes : [];
+                remoteState.vouchers = Array.isArray(remoteState.vouchers) ? remoteState.vouchers : [];
+                remoteState.bookings = remoteState.bookings || {};
+                remoteState.slotsByDate = remoteState.slotsByDate || {};
+                remoteState.settings = remoteState.settings || state.settings;
+                state = remoteState;
+                try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+                if (adminApp && !adminApp.classList.contains('hidden')) {
+                    renderAll();
+                    handleUrlQrParams();
+                }
+            };
+
             function escapeHtml(str) {
                 return String(str == null ? '' : str)
                     .replace(/&/g, '&amp;')
@@ -730,29 +824,8 @@
                         slots: slots
                     };
                     localStorage.setItem(SYNC_KEY, JSON.stringify(syncPayload));
-                } catch (e) {}
-            }
-
-            const loginScreen = document.getElementById('login-screen');
-            const adminApp = document.getElementById('admin-app');
-            const loginForm = document.getElementById('login-form');
-            const loginError = document.getElementById('login-error');
-            const logoutBtn = document.getElementById('logout-btn');
-
-            function handleUrlQrParams() {
-                try {
-                    const params = new URLSearchParams(window.location.search);
-                    const vParam = params.get('voucher');
-                    if (vParam) {
-                        switchAdminTab('panel-vouchers');
-                        showVoucherCheckResult(vParam);
-                        return;
-                    }
-                    const pParam = params.get('pass');
-                    if (pParam) {
-                        switchAdminTab('panel-passes');
-                        const foundPass = (state.passes || []).find(function (p) { return p.id === pParam; });
-                        if (foundPass) openPassCardModal(foundPass);
+                    if (typeof window.__moshokuCloudSave === 'function') {
+                        window.__moshokuCloudSave(state, syncPayload);
                     }
                 } catch (e) {}
             }

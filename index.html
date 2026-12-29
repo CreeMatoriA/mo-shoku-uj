@@ -1129,6 +1129,58 @@
     </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getFirestore, doc, setDoc, getDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyD623vDePsRHrAHmNoAzrTmJU7Mw68cG5g",
+            authDomain: "moshoku-therapy.firebaseapp.com",
+            projectId: "moshoku-therapy",
+            storageBucket: "moshoku-therapy.firebasestorage.app",
+            messagingSenderId: "152850925363",
+            appId: "1:152850925363:web:997a18317689c46f0a6046",
+            measurementId: "G-LT5DP7S0CR"
+        };
+
+        try {
+            const app = initializeApp(firebaseConfig);
+            const db = getFirestore(app);
+            const stateRef = doc(db, "moshoku", "admin_state");
+            const syncRef = doc(db, "moshoku", "sync_state");
+
+            onSnapshot(syncRef, function (snap) {
+                if (!snap.exists()) return;
+                const data = snap.data();
+                if (!data || !data.json) return;
+                try {
+                    localStorage.setItem('moshoku_sync_v1', data.json);
+                    if (typeof window.__moshokuRefreshTimes === 'function') {
+                        window.__moshokuRefreshTimes();
+                    }
+                } catch (err) {}
+            }, function (err) {
+                console.warn("Firebase sync_state hiba:", err);
+            });
+
+            window.__moshokuPushBooking = async function (updateFn) {
+                try {
+                    const snap = await getDoc(stateRef);
+                    let remoteState = null;
+                    if (snap.exists() && snap.data() && snap.data().json) {
+                        remoteState = JSON.parse(snap.data().json);
+                    }
+                    const nextState = updateFn(remoteState);
+                    if (!nextState) return;
+                    await setDoc(stateRef, { json: JSON.stringify(nextState), updatedAt: Date.now() }, { merge: true });
+                } catch (err) {
+                    console.warn("Firebase foglalás mentési hiba:", err);
+                }
+            };
+        } catch (err) {
+            console.warn("Firebase inicializálási hiba:", err);
+        }
+    </script>
     <script>
         (function () {
             const SYNC_KEY = 'moshoku_sync_v1';
@@ -1326,6 +1378,7 @@
 
             if (bookDate) bookDate.addEventListener('change', populateTimes);
             if (bookTreatment) bookTreatment.addEventListener('change', populateTimes);
+            window.__moshokuRefreshTimes = populateTimes;
             populateTimes();
 
             if (bookingForm) {
@@ -1398,6 +1451,23 @@
                         }
 
                         localStorage.setItem(ADMIN_KEY, JSON.stringify(adminState));
+                        if (typeof window.__moshokuPushBooking === 'function') {
+                            window.__moshokuPushBooking(function (remoteState) {
+                                const target = remoteState && typeof remoteState === 'object' ? remoteState : adminState;
+                                if (!target.bookings) target.bookings = {};
+                                if (!target.slotsByDate) target.slotsByDate = {};
+                                if (!target.slotsByDate[date]) target.slotsByDate[date] = {};
+                                target.slotsByDate[date][time] = 'green';
+                                target.bookings[date + '_' + time] = adminState.bookings[date + '_' + time];
+                                if (is90Min) {
+                                    const nh = parseInt(time.split(':')[0], 10) + 1;
+                                    const nt = String(nh).padStart(2, '0') + ':00';
+                                    target.slotsByDate[date][nt] = 'green';
+                                    target.bookings[date + '_' + nt] = adminState.bookings[date + '_' + nt];
+                                }
+                                return target;
+                            });
+                        }
                     } catch (err) {}
 
                     // Automatikus e-mail küldés előbb a vendégnek, majd 1,2 mp múlva az adminnak

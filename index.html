@@ -9,8 +9,9 @@
             try {
                 var p = new URLSearchParams(window.location.search);
                 if (p.has('voucher') || p.has('pass')) {
-                    if (sessionStorage.getItem('moshoku_admin_auth_v1') === '1' || localStorage.getItem('moshoku_admin_auth_v1') === '1') {
-                        window.location.replace('admin.html' + window.location.search);
+                    var isAdmin = sessionStorage.getItem('moshoku_admin_auth_v1') === '1' || localStorage.getItem('moshoku_admin_auth_v1') === '1';
+                    if (isAdmin) {
+                        window.location.replace('/admin.html' + window.location.search);
                     }
                 }
             } catch (e) {}

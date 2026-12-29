@@ -1141,21 +1141,51 @@
                 ctx.fillText(expStr + ' (vásárlástól +6 hónap)', 310, 444);
 
                 // Valódi, helyben generált QR-kód a jobb alsó sarokban (moshokutherapy.hu/?pass=...)
-                const pQrSize = 72;
-                const pQrX = W - 46 - pQrSize;
-                const pQrY = H - 46 - pQrSize;
+                const pQrSize = 96;
+                const pQrX = W - 40 - pQrSize;
+                const pQrY = H - 40 - pQrSize;
                 ctx.fillStyle = '#f8f5ee';
-                ctx.fillRect(pQrX - 4, pQrY - 4, pQrSize + 8, pQrSize + 8);
+                ctx.fillRect(pQrX - 5, pQrY - 5, pQrSize + 10, pQrSize + 10);
                 ctx.strokeStyle = '#c8a97e';
                 ctx.lineWidth = 2;
-                ctx.strokeRect(pQrX - 4, pQrY - 4, pQrSize + 8, pQrSize + 8);
+                ctx.strokeRect(pQrX - 5, pQrY - 5, pQrSize + 10, pQrSize + 10);
                 drawVoucherQRPattern(ctx, pQrX, pQrY, pQrSize, 'https://moshokutherapy.hu/?pass=' + encodeURIComponent(p.id || ''));
 
                 ctx.textAlign = 'center';
-                ctx.fillStyle = '#b5bac4';
-                ctx.font = '13px system-ui, sans-serif';
-                ctx.fillText('www.moshokutherapy.hu  •  Budapest', W * 0.5, 474);
-                ctx.restore();
+            function setAuthenticated(isAuth, remember) {
+                if (loginScreen) loginScreen.classList.toggle('hidden', isAuth);
+                if (adminApp) adminApp.classList.toggle('hidden', !isAuth);
+                if (isAuth) {
+                    try {
+                        sessionStorage.setItem(AUTH_KEY, '1');
+                        if (remember) localStorage.setItem(AUTH_KEY, '1');
+                    } catch (e) {}
+                    renderAll();
+                    handleUrlQrParams();
+                } else {
+                    try {
+                        sessionStorage.removeItem(AUTH_KEY);
+                        localStorage.removeItem(AUTH_KEY);
+                    } catch (e) {}
+                }
+            }
+
+            function handleUrlQrParams() {
+                try {
+                    const params = new URLSearchParams(window.location.search);
+                    const vParam = params.get('voucher');
+                    if (vParam) {
+                        switchAdminTab('panel-vouchers');
+                        showVoucherCheckResult(vParam);
+                        return;
+                    }
+                    const pParam = params.get('pass');
+                    if (pParam) {
+                        switchAdminTab('panel-passes');
+                        const foundPass = (state.passes || []).find(function (p) { return p.id === pParam; });
+                        if (foundPass) openPassCardModal(foundPass);
+                    }
+                } catch (e) {}
             }
             function openPassCardModal(p) {
                 activePassObj = p;
@@ -1714,18 +1744,6 @@
             try {
                 if (sessionStorage.getItem(AUTH_KEY) === '1' || localStorage.getItem(AUTH_KEY) === '1') {
                     setAuthenticated(true, localStorage.getItem(AUTH_KEY) === '1');
-                    const params = new URLSearchParams(window.location.search);
-                    const vParam = params.get('voucher');
-                    if (vParam) {
-                        switchAdminTab('panel-vouchers');
-                        showVoucherCheckResult(vParam);
-                    }
-                    const pParam = params.get('pass');
-                    if (pParam) {
-                        switchAdminTab('panel-passes');
-                        const foundPass = (state.passes || []).find(function (p) { return p.id === pParam; });
-                        if (foundPass) openPassCardModal(foundPass);
-                    }
                 }
             } catch (e) {}
         })();

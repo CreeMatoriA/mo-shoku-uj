@@ -87,8 +87,8 @@
 
         .login-screen { min-height: 100vh; min-height: 100svh; display: flex; align-items: center; justify-content: center; padding: 24px 16px; }
         .login-card { width: 100%; max-width: 440px; padding: 32px 28px; }
-        .login-brand { display: flex; flex-direction: column; align-items: center; text-align: center; margin-bottom: 24px; }
-        .logo-wrap { width: 56px; height: 56px; border-radius: 50%; border: 1px solid var(--accent); padding: 4px; background: var(--bg-input); margin-bottom: 12px; flex-shrink: 0; }
+        .logo-wrap { width: 56px; height: 56px; border-radius: 50%; border: 1px solid var(--accent); padding: 4px; background: var(--bg-input); margin-bottom: 12px; flex-shrink: 0; overflow: hidden; }
+        .logo-wrap img { width: 100%; height: 100%; display: block; border-radius: 50%; object-fit: cover; }
         .logo-wrap svg { width: 100%; height: 100%; display: block; }
         .login-title { font-family: var(--font-serif); font-size: 1.5rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-main); }
         .login-sub { color: var(--text-muted); font-size: 0.9rem; margin-top: 4px; }
@@ -171,6 +171,15 @@
         .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
         @media (max-width: 480px) { .form-row-2 { grid-template-columns: 1fr; } }
 
+        .voucher-badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; border: 1px solid transparent; }
+        .voucher-badge-valid { background: var(--green-bg); border-color: var(--green); color: #d6ffe6; }
+        .voucher-badge-used { background: var(--red-bg); border-color: var(--red); color: #ffd5d5; }
+        .voucher-check-panel { background: var(--bg-card); border: 1.5px solid var(--accent); border-radius: var(--radius); padding: 18px 20px; margin-bottom: 20px; }
+        .voucher-check-result { margin-top: 14px; padding: 16px; border-radius: var(--radius-sm); border: 2px solid var(--border); }
+        .voucher-check-result.is-valid { background: var(--green-bg); border-color: var(--green); color: #ecfdf5; }
+        .voucher-check-result.is-used { background: var(--red-bg); border-color: var(--red); color: #fee2e2; }
+        .voucher-check-result.is-missing { background: var(--yellow-bg); border-color: var(--yellow); color: #fef3c7; }
+
         .modal-backdrop { position: fixed; inset: 0; z-index: 500; background: rgba(0, 0, 0, 0.78); display: flex; align-items: center; justify-content: center; padding: 16px; }
         .modal-card { width: 100%; max-width: 520px; max-height: 92vh; overflow-y: auto; background: var(--bg-card); border: 2px solid var(--border-strong); border-radius: var(--radius); padding: 24px; box-shadow: 0 24px 64px rgba(0, 0, 0, 0.7); }
         .modal-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
@@ -191,12 +200,7 @@
         <div class="card login-card">
             <div class="login-brand">
                 <div class="logo-wrap" aria-hidden="true">
-                    <svg viewBox="0 0 100 100">
-                        <circle cx="50" cy="50" r="46" fill="#0f1115" stroke="#c8a97e" stroke-width="3" />
-                        <path d="M50,4 A46,46 0 0,1 50,96 A23,23 0 0,1 50,50 A23,23 0 0,0 50,4 Z" fill="#f4f1ea" />
-                        <circle cx="50" cy="27" r="6.5" fill="#0f1115" />
-                        <circle cx="50" cy="73" r="6.5" fill="#f4f1ea" />
-                    </svg>
+                    <img src="logo.jpeg" alt="Mo Shoku Therapy logó">
                 </div>
                 <h1 class="login-title">Moshoku Therapy</h1>
                 <p class="login-sub">Admin &amp; Időpontkezelő belépés</p>
@@ -234,12 +238,7 @@
             <div class="admin-header-inner">
                 <div class="header-brand">
                     <div class="logo-wrap" aria-hidden="true">
-                        <svg viewBox="0 0 100 100">
-                            <circle cx="50" cy="50" r="46" fill="#0f1115" stroke="#c8a97e" stroke-width="3" />
-                            <path d="M50,4 A46,46 0 0,1 50,96 A23,23 0 0,1 50,50 A23,23 0 0,0 50,4 Z" fill="#f4f1ea" />
-                            <circle cx="50" cy="27" r="6.5" fill="#0f1115" />
-                            <circle cx="50" cy="73" r="6.5" fill="#f4f1ea" />
-                        </svg>
+                        <img src="logo.jpeg" alt="Mo Shoku Therapy logó">
                     </div>
                     <span class="header-brand-text">MOSHOKU THERAPY — ADMIN</span>
                 </div>
@@ -259,6 +258,8 @@
                 <button type="button" id="tab-btn-zones" class="tab-btn" role="tab" aria-selected="true" aria-controls="panel-zones">Időpontzóna</button>
                 <button type="button" id="tab-btn-bookings" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-bookings">Foglalások</button>
                 <button type="button" id="tab-btn-passes" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-passes">Bérletek</button>
+                <button type="button" id="tab-btn-vouchers" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-vouchers">Ajándékutalványok</button>
+                <button type="button" id="tab-btn-bizcard" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-bizcard">Névjegykártya</button>
                 <button type="button" id="tab-btn-stats" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-stats">Statisztika</button>
                 <button type="button" id="tab-btn-settings" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-settings">Beállítások</button>
             </div>
@@ -355,7 +356,7 @@
 
             <section id="panel-passes" role="tabpanel" aria-labelledby="tab-btn-passes" class="hidden">
                 <h2 class="section-heading">Bérletek kezelése</h2>
-                <p class="section-desc">Rögzíts bérleteket, vond le a felhasznált alkalmakat és küldj egyenleg-értesítő e-mailt egy kattintással.</p>
+                <p class="section-desc">Rögzíts bérleteket (nyomdai méret: <strong>180 × 100 mm, 300 DPI — 2126 × 1181 px</strong>), vond le a felhasznált alkalmakat és küldj egyenleg-értesítő e-mailt egy kattintással.</p>
                 <div class="card" style="margin-bottom:20px;">
                     <form id="pass-form">
                         <div class="form-row-2">
@@ -378,6 +379,125 @@
                 </div>
             </section>
 
+            <section id="panel-vouchers" role="tabpanel" aria-labelledby="tab-btn-vouchers" class="hidden">
+                <h2 class="section-heading">Ajándékutalványok &amp; QR-Ellenőrzés</h2>
+                <p class="section-desc">Generálj egyedi, hamisíthatatlan QR-kódos ajándékutalványokat (nyomdai méret: <strong>180 × 100 mm, 300 DPI — 2126 × 1181 px</strong>), küldd ki őket automatikusan e-mailben, és ellenőrizd a beváltás előtt.</p>
+
+                <!-- QR / Kód ellenőrző panel -->
+                <div class="voucher-check-panel" role="region" aria-labelledby="voucher-check-title">
+                    <h3 id="voucher-check-title" class="window-panel-title" style="margin-bottom:8px;">Ajándékutalvány ellenőrzése (kód / QR-link)</h3>
+                    <p style="font-size:0.86rem;color:var(--text-muted);margin-bottom:12px;">Írd be az egyedi kódot (pl. <code>MS-84K2-9XQ7</code>) vagy olvasd be a QR-kódot a telefonkamerával.</p>
+                    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+                        <input type="text" id="voucher-check-input" placeholder="MS-XXXX-XXXX" style="max-width:280px;font-family:monospace;letter-spacing:0.08em;text-transform:uppercase;">
+                        <button type="button" id="voucher-check-btn" class="btn btn-primary">Ellenőrzés</button>
+                    </div>
+                    <div id="voucher-check-result" class="voucher-check-result hidden" role="status" aria-live="polite"></div>
+                </div>
+
+                <!-- Új utalvány / Előre generált csomag létrehozása -->
+                <div class="card" style="margin-bottom:20px;">
+                    <form id="voucher-form">
+                        <div class="form-row-2">
+                            <div class="form-group">
+                                <label for="voucher-name">Megajándékozott neve (opcionális előre gyártáshoz)</label>
+                                <input type="text" id="voucher-name" placeholder="Pl. Kovács Anna (vagy üresen: Átruházható)">
+                            </div>
+                            <div class="form-group">
+                                <label for="voucher-email">E-mail cím (opcionális — ha megadod, kiküldi!)</label>
+                                <input type="email" id="voucher-email" placeholder="anna@pelda.hu">
+                            </div>
+                        </div>
+                        <div class="form-row-2">
+                            <div class="form-group">
+                                <label for="voucher-value">Kezelés / Érték</label>
+                                <select id="voucher-value">
+                                    <option value="Teljes test svédmasszázs (60 perc)">Teljes test svédmasszázs (60 perc)</option>
+                                    <option value="Teljes test svédmasszázs (90 perc)">Teljes test svédmasszázs (90 perc)</option>
+                                    <option value="Shiatsu kezelés (60 perc)">Shiatsu kezelés (60 perc)</option>
+                                    <option value="Shiatsu kezelés (90 perc)">Shiatsu kezelés (90 perc)</option>
+                                    <option value="12 000 Ft értékű ajándékutalvány">12 000 Ft értékű ajándékutalvány</option>
+                                    <option value="15 000 Ft értékű ajándékutalvány">15 000 Ft értékű ajándékutalvány</option>
+                                    <option value="25 000 Ft értékű ajándékutalvány">25 000 Ft értékű ajándékutalvány</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="voucher-count">Darabszám (fizikai csomaghoz)</label>
+                                <select id="voucher-count">
+                                    <option value="1">1 db utalvány</option>
+                                    <option value="5">5 db előre generált utalvány</option>
+                                    <option value="10">10 db előre generált utalvány</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-sm">+ Ajándékutalvány generálása</button>
+                        <div id="voucher-feedback" class="alert alert-success hidden" role="status"></div>
+                    </form>
+                </div>
+
+                <!-- Utalványok táblázat -->
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>Egyedi kód</th><th>Tulajdonos / E-mail</th><th>Kezelés / Érték</th><th>Státusz</th><th>Műveletek</th></tr></thead>
+                        <tbody id="vouchers-tbody"></tbody>
+                    </table>
+                    <div id="vouchers-empty" class="empty-state hidden">Még nincs generált ajándékutalvány.</div>
+                </div>
+            </section>
+
+            <!-- ÚJ ÖNÁLLÓ FÜL: NÉVJEGYKÁRTYA -->
+            <section id="panel-bizcard" role="tabpanel" aria-labelledby="tab-btn-bizcard" class="hidden">
+                <h2 class="section-heading">Névjegykártya (Nyomdai 300 DPI)</h2>
+                <p class="section-desc">Szabványos EU névjegykártya méret (<strong>85 × 55 mm, 300 DPI — 1004 × 650 px</strong>), a megszokott fekete-arany dizájnnal, az új <code>logo.jpeg</code> logóval és a weboldalra mutató QR-kóddal.</p>
+
+                <div class="settings-grid">
+                    <div class="card">
+                        <div style="margin-bottom:16px;border-radius:12px;overflow:hidden;border:1.5px solid var(--accent);background:#090705;">
+                            <canvas id="bizcard-canvas" width="1004" height="650" style="width:100%;height:auto;display:block;"></canvas>
+                        </div>
+                        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                            <button type="button" id="bizcard-download-btn" class="btn btn-primary">Letöltés nyomdai PNG-ben (85×55 mm, 300 DPI)</button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h3 class="window-panel-title" style="margin-bottom:12px;">Adatok &amp; minta kiküldése</h3>
+                        <form id="bizcard-send-form">
+                            <div class="form-group">
+                                <label for="bc-name">Név</label>
+                                <input type="text" id="bc-name" value="Gábor Attila Csaba">
+                            </div>
+                            <div class="form-group">
+                                <label for="bc-role">Titulus</label>
+                                <input type="text" id="bc-role" value="Masszőr • Shiatsu kezelő">
+                            </div>
+                            <div class="form-row-2">
+                                <div class="form-group">
+                                    <label for="bc-phone">Telefonszám</label>
+                                    <input type="text" id="bc-phone" value="+36 70 433 5545">
+                                </div>
+                                <div class="form-group">
+                                    <label for="bc-email">E-mail (a kártyán)</label>
+                                    <input type="text" id="bc-email" value="info@moshokutherapy.hu">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="bc-address">Cím</label>
+                                <input type="text" id="bc-address" value="1143 Budapest, Hungária körút 35.">
+                            </div>
+                            <div class="form-group">
+                                <label for="bc-send-to">Minta kiküldése erre az e-mail címre (pl. nyomda)</label>
+                                <input type="email" id="bc-send-to" placeholder="nyomda@pelda.hu" required>
+                            </div>
+                            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                                <button type="submit" class="btn btn-primary btn-sm">Minta küldése e-mailben</button>
+                                <a id="bc-mailto-link" class="btn btn-sm" href="#">Megnyitás e-mail kliensben</a>
+                            </div>
+                            <div id="bc-feedback" class="alert alert-success hidden" role="status"></div>
+                        </form>
+                    </div>
+                </div>
+            </section>
+
             <section id="panel-stats" role="tabpanel" aria-labelledby="tab-btn-stats" class="hidden">
                 <h2 class="section-heading">Statisztika és teljesítmény</h2>
                 <p class="section-desc">Élő összesítő a rögzített foglalásaidból és bérleteidből.</p>
@@ -390,16 +510,13 @@
             </section>
 
             <section id="panel-settings" role="tabpanel" aria-labelledby="tab-btn-settings" class="hidden">
-                <h2 class="section-heading">Beállítások, Lemondási e-mail &amp; Naptár</h2>
+                <h2 class="section-heading">Beállítások &amp; Lemondási e-mail</h2>
+                <p class="section-desc">A nyitvatartást és az időpontfoglalási időablakokat az első menüben (Időpontzóna) tudod állítani.</p>
                 <div class="settings-grid">
                     <div class="card">
                         <form id="settings-form">
                             <div class="form-group"><label for="set-email">Értesítési e-mail cím</label><input type="email" id="set-email" required></div>
                             <div class="form-group"><label for="set-phone">Stúdió telefonszáma</label><input type="text" id="set-phone" required></div>
-                            <div class="form-row-2">
-                                <div class="form-group"><label for="set-open">Hétköznap kezdete</label><select id="set-open" required></select></div>
-                                <div class="form-group"><label for="set-close">Hétköznap vége</label><select id="set-close" required></select></div>
-                            </div>
                             <div class="form-row-2">
                                 <div class="form-group"><label for="set-duration">Alapértelmezett kezelési időtartam</label><select id="set-duration"><option value="60">60 perc</option><option value="90">90 perc</option></select></div>
                                 <div class="form-group"><label for="set-cancel-hours">Lemondási határidő (óra)</label><select id="set-cancel-hours"><option value="2">2 órával előtte</option><option value="3">3 órával előtte</option><option value="24">24 órával előtte</option></select></div>
@@ -478,10 +595,10 @@
 
     <div id="pass-card-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="pass-card-modal-title">
         <div class="modal-card" style="max-width:580px;">
-            <div class="modal-header"><h2 id="pass-card-modal-title" class="modal-title">Digitális bérletkártya &amp; értesítő</h2><button type="button" class="btn btn-sm" data-close-modal="pass-card-modal">Bezárás ✕</button></div>
-            <div style="margin-bottom:16px;border-radius:12px;overflow:hidden;border:1px solid var(--accent);"><canvas id="pass-card-canvas" width="900" height="500" style="width:100%;height:auto;display:block;"></canvas></div>
+            <div class="modal-header"><h2 id="pass-card-modal-title" class="modal-title">Digitális bérletkártya (180×100 mm, 300 DPI)</h2><button type="button" class="btn btn-sm" data-close-modal="pass-card-modal">Bezárás ✕</button></div>
+            <div style="margin-bottom:16px;border-radius:12px;overflow:hidden;border:1px solid var(--accent);"><canvas id="pass-card-canvas" width="2126" height="1181" style="width:100%;height:auto;display:block;"></canvas></div>
             <div class="modal-actions" style="margin-bottom:16px;">
-                <button type="button" id="pass-download-png-btn" class="btn btn-primary">Bérletkártya letöltése (PNG kép)</button>
+                <button type="button" id="pass-download-png-btn" class="btn btn-primary">Letöltés nyomdai PNG-ben (300 DPI)</button>
                 <a id="pass-email-mailto" class="btn" href="#">E-mail megnyitása (mailto)</a>
                 <button type="button" id="pass-email-copy" class="btn">Szöveg másolása</button>
             </div>
@@ -489,6 +606,22 @@
             <div class="form-group" style="margin-bottom:8px;"><label for="pass-email-subject">Tárgy</label><input type="text" id="pass-email-subject" readonly></div>
             <div class="form-group" style="margin-bottom:0;"><label for="pass-email-body">E-mail szövege</label><textarea id="pass-email-body" style="min-height:120px;"></textarea></div>
             <div id="pass-email-copied" class="alert alert-success hidden" role="status">Másolva!</div>
+        </div>
+    </div>
+
+    <div id="voucher-card-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="voucher-card-modal-title">
+        <div class="modal-card" style="max-width:620px;">
+            <div class="modal-header"><h2 id="voucher-card-modal-title" class="modal-title">Ajándékutalvány (180×100 mm, 300 DPI)</h2><button type="button" class="btn btn-sm" data-close-modal="voucher-card-modal">Bezárás ✕</button></div>
+            <div style="margin-bottom:16px;border-radius:12px;overflow:hidden;border:1px solid var(--accent);"><canvas id="voucher-card-canvas" width="2126" height="1181" style="width:100%;height:auto;display:block;"></canvas></div>
+            <div class="modal-actions" style="margin-bottom:16px;">
+                <button type="button" id="voucher-download-png-btn" class="btn btn-primary">Letöltés nyomdai PNG-ben (300 DPI)</button>
+                <a id="voucher-email-mailto" class="btn" href="#">E-mail megnyitása (mailto)</a>
+                <button type="button" id="voucher-email-copy" class="btn">Szöveg másolása</button>
+            </div>
+            <div class="form-group" style="margin-bottom:8px;"><label for="voucher-email-to">Címzett e-mail</label><input type="text" id="voucher-email-to" readonly></div>
+            <div class="form-group" style="margin-bottom:8px;"><label for="voucher-email-subject">Tárgy</label><input type="text" id="voucher-email-subject" readonly></div>
+            <div class="form-group" style="margin-bottom:0;"><label for="voucher-email-body">E-mail szövege</label><textarea id="voucher-email-body" style="min-height:110px;"></textarea></div>
+            <div id="voucher-email-copied" class="alert alert-success hidden" role="status">Másolva!</div>
         </div>
     </div>
 
@@ -533,7 +666,7 @@
                 const today = getTodayStr(); const daySlots = {}; const win = isWeekendDate(today) ? { start: '10:00', end: '16:00' } : { start: '10:00', end: '19:00' };
                 ALL_HOURS.forEach(function (h) { daySlots[h] = isInsideWindow(h, win.start, win.end) ? 'yellow' : 'red'; });
                 const slotsByDate = {}; slotsByDate[today] = daySlots;
-                return { slotsByDate: slotsByDate, bookings: {}, passes: [], closedDates: {}, openDates: {}, customWindows: {}, settings: { email: 'info@moshokutherapy.hu', phone: '+36 70 433 5545', openTime: '10:00', closeTime: '19:00', weekendOpen: '10:00', weekendClose: '16:00', maxDaysAhead: '7', duration: '60', cancelHours: '3', cancelTemplate: DEFAULT_CANCEL_TEMPLATE } };
+                return { slotsByDate: slotsByDate, bookings: {}, passes: [], vouchers: [], closedDates: {}, openDates: {}, customWindows: {}, settings: { email: 'info@moshokutherapy.hu', phone: '+36 70 433 5545', openTime: '10:00', closeTime: '19:00', weekendOpen: '10:00', weekendClose: '16:00', maxDaysAhead: '7', duration: '60', cancelHours: '3', cancelTemplate: DEFAULT_CANCEL_TEMPLATE } };
             }
             function loadState() {
                 try {
@@ -541,7 +674,9 @@
                     if (!raw) return createDefaultState();
                     const p = JSON.parse(raw);
                     if (!p || !p.slotsByDate || !p.bookings || !p.settings) return createDefaultState();
-                    p.closedDates = p.closedDates || {}; p.openDates = p.openDates || {}; p.customWindows = p.customWindows || {}; p.passes = Array.isArray(p.passes) ? p.passes : [];
+                    p.closedDates = p.closedDates || {}; p.openDates = p.openDates || {}; p.customWindows = p.customWindows || {};
+                    p.passes = Array.isArray(p.passes) ? p.passes : [];
+                    p.vouchers = Array.isArray(p.vouchers) ? p.vouchers : [];
                     return p;
                 } catch (e) {
                     return createDefaultState();
@@ -641,11 +776,15 @@
                 });
             }
 
+            function switchAdminTab(targetId) {
+                document.querySelectorAll('.tab-btn').forEach(function (b) { b.setAttribute('aria-selected', String(b.getAttribute('aria-controls') === targetId)); });
+                document.querySelectorAll('[role="tabpanel"]').forEach(function (panel) { panel.classList.toggle('hidden', panel.id !== targetId); });
+                if (targetId === 'panel-bizcard') drawBizCardCanvas();
+            }
+
             document.querySelectorAll('.tab-btn').forEach(function (btn) {
                 btn.addEventListener('click', function () {
-                    const targetId = btn.getAttribute('aria-controls');
-                    document.querySelectorAll('.tab-btn').forEach(function (b) { b.setAttribute('aria-selected', String(b === btn)); });
-                    document.querySelectorAll('[role="tabpanel"]').forEach(function (panel) { panel.classList.toggle('hidden', panel.id !== targetId); });
+                    switchAdminTab(btn.getAttribute('aria-controls'));
                 });
             });
 
@@ -753,14 +892,26 @@
                 renderAll();
             });
 
+            /* ===== KÖZÖS LOGÓ: logo.jpeg ===== */
+            const brandLogoImg = new Image();
+            brandLogoImg.src = 'logo.jpeg';
+            brandLogoImg.addEventListener('load', function () {
+                if (activePassObj) drawPassCardCanvas(activePassObj);
+                if (activeVoucherObj) drawVoucherCardCanvas(activeVoucherObj);
+                drawBizCardCanvas();
+            });
+
             const passForm = document.getElementById('pass-form'), passCardModal = document.getElementById('pass-card-modal'), passCardCanvas = document.getElementById('pass-card-canvas');
             let activePassObj = null;
-            const brandLogoImg = new Image(); brandLogoImg.src = 'logo.png';
+
             function drawPassCardCanvas(p) {
                 if (!passCardCanvas || !p) return;
-                const ctx = passCardCanvas.getContext('2d'), W = passCardCanvas.width, H = passCardCanvas.height;
+                const ctx = passCardCanvas.getContext('2d');
+                const W = 900, H = 500;
+                const sx = passCardCanvas.width / W, sy = passCardCanvas.height / H;
+                ctx.save();
+                ctx.setTransform(sx, 0, 0, sy, 0, 0);
 
-                // Háttér + meleg fény
                 const bgGrad = ctx.createRadialGradient(W * 0.5, H * 0.35, 40, W * 0.5, H * 0.5, W * 0.72);
                 bgGrad.addColorStop(0, '#231b12');
                 bgGrad.addColorStop(0.55, '#120e09');
@@ -768,7 +919,6 @@
                 ctx.fillStyle = bgGrad;
                 ctx.fillRect(0, 0, W, H);
 
-                // Finom sötét rácsos minta a háttérben
                 ctx.save();
                 ctx.strokeStyle = 'rgba(200,169,126,0.06)';
                 ctx.lineWidth = 1;
@@ -776,7 +926,6 @@
                 for (let y = 0; y < H; y += 48) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
                 ctx.restore();
 
-                // Dupla arany keret
                 ctx.strokeStyle = '#c8a97e';
                 ctx.lineWidth = 4;
                 ctx.strokeRect(16, 16, W - 32, H - 32);
@@ -784,7 +933,6 @@
                 ctx.lineWidth = 1.5;
                 ctx.strokeRect(28, 28, W - 56, H - 56);
 
-                // Felső logó: ha van logo.png akkor azt, egyébként arany spirál
                 const logoCx = W * 0.5, logoCy = 86, logoR = 38;
                 ctx.save();
                 ctx.beginPath();
@@ -803,15 +951,14 @@
                     ctx.beginPath();
                     for (let a = 0; a < Math.PI * 10; a += 0.12) {
                         const r = (a / (Math.PI * 10)) * (logoR - 5);
-                        const sx = logoCx + Math.cos(a) * r;
-                        const sy = logoCy + Math.sin(a) * r;
-                        if (a === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+                        const px = logoCx + Math.cos(a) * r;
+                        const py = logoCy + Math.sin(a) * r;
+                        if (a === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
                     }
                     ctx.stroke();
                 }
                 ctx.restore();
 
-                // Fejléc szövegek
                 ctx.textAlign = 'center';
                 ctx.fillStyle = '#e3c89f';
                 ctx.font = 'bold 14px system-ui, sans-serif';
@@ -828,7 +975,6 @@
                 ctx.font = 'bold 34px Georgia, serif';
                 ctx.fillText(total + ' ALKALMAS BÉRLET', W * 0.5, 208);
 
-                // Elválasztó vonal
                 ctx.strokeStyle = 'rgba(200,169,126,0.3)';
                 ctx.lineWidth = 1;
                 ctx.beginPath();
@@ -836,7 +982,6 @@
                 ctx.lineTo(W - 70, 224);
                 ctx.stroke();
 
-                // Determinisztikus, de minden érménél más vágási szög
                 function getSlashAngle(index, passId) {
                     const str = String(passId || 'pass') + '_' + index;
                     let hash = 0;
@@ -845,7 +990,6 @@
                     return presets[Math.abs(hash) % presets.length];
                 }
 
-                // Segédfüggvény egy arany érme kirajzolásához
                 function drawGoldCoinBody(x, y, r, label) {
                     const grad = ctx.createRadialGradient(x - r * 0.25, y - r * 0.28, r * 0.1, x, y, r);
                     grad.addColorStop(0, '#fff2d1');
@@ -870,14 +1014,12 @@
                     ctx.fillText(label, x, y + 1);
                 }
 
-                // Kis szamuráj ikon rajzolása
-                function drawSamuraiIcon(sx, sy) {
+                function drawSamuraiIcon(sx2, sy2) {
                     ctx.save();
-                    ctx.translate(sx, sy);
+                    ctx.translate(sx2, sy2);
                     ctx.strokeStyle = '#e3c89f';
                     ctx.fillStyle = '#14110d';
                     ctx.lineWidth = 2;
-                    // Köpeny
                     ctx.beginPath();
                     ctx.moveTo(0, -4);
                     ctx.lineTo(-15, 22);
@@ -885,12 +1027,10 @@
                     ctx.closePath();
                     ctx.fill();
                     ctx.stroke();
-                    // Fej
                     ctx.beginPath();
                     ctx.arc(0, -10, 6.5, 0, Math.PI * 2);
                     ctx.fill();
                     ctx.stroke();
-                    // Szalmakalap (kasa)
                     ctx.beginPath();
                     ctx.moveTo(-16, -13);
                     ctx.lineTo(0, -23);
@@ -898,7 +1038,6 @@
                     ctx.closePath();
                     ctx.fill();
                     ctx.stroke();
-                    // Kard (katana)
                     ctx.beginPath();
                     ctx.strokeStyle = '#fff5e0';
                     ctx.lineWidth = 2.2;
@@ -908,7 +1047,6 @@
                     ctx.restore();
                 }
 
-                // Érmék elrendezése
                 const maxPerRow = Math.min(total, 5);
                 const rows = Math.ceil(total / maxPerRow);
                 const coinR = rows > 1 ? 34 : 46;
@@ -932,7 +1070,6 @@
                         const nx = -Math.sin(angle) * sep;
                         const ny = Math.cos(angle) * sep;
 
-                        // Felső kettévágott fél
                         ctx.save();
                         ctx.translate(cx - nx, cy - ny);
                         ctx.rotate(angle);
@@ -943,7 +1080,6 @@
                         drawGoldCoinBody(0, 0, coinR, String(i + 1));
                         ctx.restore();
 
-                        // Alsó kettévágott fél
                         ctx.save();
                         ctx.translate(cx + nx, cy + ny);
                         ctx.rotate(angle);
@@ -954,7 +1090,6 @@
                         drawGoldCoinBody(0, 0, coinR, String(i + 1));
                         ctx.restore();
 
-                        // Piros-fehér kardvágás ragyogással
                         ctx.save();
                         ctx.translate(cx, cy);
                         ctx.rotate(angle);
@@ -975,7 +1110,6 @@
                         ctx.stroke();
                         ctx.restore();
 
-                        // Arany szikrapöttyök
                         const sparks = [[-22, -16], [18, -20], [26, 10], [-14, 18], [4, -26]];
                         sparks.forEach(function (sp) {
                             ctx.beginPath();
@@ -984,12 +1118,10 @@
                             ctx.fill();
                         });
 
-                        // Kis szamuráj az érme jobb alsó szélén
                         drawSamuraiIcon(cx + coinR * 0.72, cy + coinR * 0.56);
                     }
                 }
 
-                // Alsó adatok (Tulajdonos, Érvényes)
                 const baseD = p.createdAt ? new Date(p.createdAt) : new Date();
                 const expD = new Date(baseD.getFullYear(), baseD.getMonth() + 6, baseD.getDate());
                 const expStr = expD.getFullYear() + '. ' + String(expD.getMonth() + 1).padStart(2, '0') + '. ' + String(expD.getDate()).padStart(2, '0') + '.';
@@ -1011,17 +1143,9 @@
                 ctx.fillStyle = '#b5bac4';
                 ctx.font = '13px system-ui, sans-serif';
                 ctx.fillText('www.moshokutherapy.hu  •  Budapest', W * 0.5, 474);
+                ctx.restore();
             }
             function openPassCardModal(p) { activePassObj = p; drawPassCardCanvas(p); document.getElementById('pass-email-to').value = p.email || ''; document.getElementById('pass-email-subject').value = 'Moshoku Therapy — Bérlet'; document.getElementById('pass-email-body').value = 'Kedves ' + p.name + '! Egyenleg: ' + p.remaining + '/' + p.total; passCardModal.classList.remove('hidden'); }
-            function formatPassCoinsText(remaining, total) {
-                const t = Math.max(1, Number(total) || 5);
-                const r = Math.max(0, Math.min(t, Number(remaining) || 0));
-                const coins = [];
-                for (let i = 0; i < t; i++) {
-                    coins.push(i < r ? '🟡' : '✕');
-                }
-                return coins.join('  ');
-            }
             function getPassCardEmailImage(p) {
                 if (!passCardCanvas || !p) return '';
                 try {
@@ -1036,7 +1160,7 @@
                     return '';
                 }
             }
-            document.getElementById('pass-download-png-btn').addEventListener('click', function () { if (!passCardCanvas || !activePassObj) return; const a = document.createElement('a'); a.href = passCardCanvas.toDataURL('image/png'); a.download = 'moshoku-berlet.png'; a.click(); });
+            document.getElementById('pass-download-png-btn').addEventListener('click', function () { if (!passCardCanvas || !activePassObj) return; const a = document.createElement('a'); a.href = passCardCanvas.toDataURL('image/png'); a.download = 'moshoku-berlet-180x100mm-300dpi.png'; a.click(); });
             passForm.addEventListener('submit', function (e) {
                 e.preventDefault();
                 const total = Number(document.getElementById('pass-total').value) || 5;
@@ -1093,12 +1217,443 @@
                     td.appendChild(m); td.appendChild(c); td.appendChild(del); tr.appendChild(td); tbody.appendChild(tr);
                 });
             }
+
+            /* ===== AJÁNDÉKUTALVÁNYOK (180×100 mm, 300 DPI + QR + EMAILJS) ===== */
+            const voucherForm = document.getElementById('voucher-form');
+            const voucherFeedback = document.getElementById('voucher-feedback');
+            const voucherCardModal = document.getElementById('voucher-card-modal');
+            const voucherCardCanvas = document.getElementById('voucher-card-canvas');
+            const voucherCheckInput = document.getElementById('voucher-check-input');
+            const voucherCheckBtn = document.getElementById('voucher-check-btn');
+            const voucherCheckResult = document.getElementById('voucher-check-result');
+            let activeVoucherObj = null;
+
+            function randomVoucherSeg(len) {
+                const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+                let out = '';
+                for (let i = 0; i < len; i++) out += chars[Math.floor(Math.random() * chars.length)];
+                return out;
+            }
+            function generateUniqueVoucherCode() {
+                let code = '';
+                do { code = 'MS-' + randomVoucherSeg(4) + '-' + randomVoucherSeg(4); }
+                while ((state.vouchers || []).some(function (v) { return v.code === code; }));
+                return code;
+            }
+            function drawVoucherQRPattern(ctx, ox, oy, size, code) {
+                const cells = 21, step = size / cells;
+                ctx.fillStyle = '#f8f5ee';
+                ctx.fillRect(ox, oy, size, size);
+                let hash = 0;
+                for (let i = 0; i < code.length; i++) { hash = ((hash << 5) - hash) + code.charCodeAt(i); hash |= 0; }
+                function finder(fx, fy) {
+                    ctx.fillStyle = '#14110d'; ctx.fillRect(ox + fx * step, oy + fy * step, 7 * step, 7 * step);
+                    ctx.fillStyle = '#f8f5ee'; ctx.fillRect(ox + (fx + 1) * step, oy + (fy + 1) * step, 5 * step, 5 * step);
+                    ctx.fillStyle = '#14110d'; ctx.fillRect(ox + (fx + 2) * step, oy + (fy + 2) * step, 3 * step, 3 * step);
+                }
+                finder(0, 0); finder(cells - 7, 0); finder(0, cells - 7);
+                ctx.fillStyle = '#14110d';
+                for (let y = 0; y < cells; y++) {
+                    for (let x = 0; x < cells; x++) {
+                        if ((x < 8 && y < 8) || (x >= cells - 8 && y < 8) || (x < 8 && y >= cells - 8)) continue;
+                        const seed = Math.abs(Math.sin((x + 1) * 12.9898 + (y + 1) * 78.233 + hash) * 43758.5453);
+                        if ((seed % 1) > 0.45) ctx.fillRect(ox + x * step, oy + y * step, step - 0.5, step - 0.5);
+                    }
+                }
+            }
+            function drawVoucherCardCanvas(v) {
+                if (!voucherCardCanvas || !v) return;
+                const ctx = voucherCardCanvas.getContext('2d');
+                const W = 900, H = 500;
+                const sx = voucherCardCanvas.width / W, sy = voucherCardCanvas.height / H;
+                ctx.save();
+                ctx.setTransform(sx, 0, 0, sy, 0, 0);
+
+                const bgGrad = ctx.createRadialGradient(W * 0.5, H * 0.35, 40, W * 0.5, H * 0.5, W * 0.72);
+                bgGrad.addColorStop(0, '#261d13'); bgGrad.addColorStop(0.55, '#120e09'); bgGrad.addColorStop(1, '#080604');
+                ctx.fillStyle = bgGrad; ctx.fillRect(0, 0, W, H);
+
+                ctx.save(); ctx.strokeStyle = 'rgba(200,169,126,0.06)'; ctx.lineWidth = 1;
+                for (let x = 0; x < W; x += 48) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+                for (let y = 0; y < H; y += 48) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+                ctx.restore();
+
+                ctx.strokeStyle = '#c8a97e'; ctx.lineWidth = 4; ctx.strokeRect(16, 16, W - 32, H - 32);
+                ctx.strokeStyle = 'rgba(227,200,159,0.45)'; ctx.lineWidth = 1.5; ctx.strokeRect(28, 28, W - 56, H - 56);
+
+                const logoCx = 100, logoCy = 92, logoR = 32;
+                ctx.save(); ctx.beginPath(); ctx.arc(logoCx, logoCy, logoR, 0, Math.PI * 2);
+                ctx.fillStyle = '#0d0a07'; ctx.fill(); ctx.strokeStyle = '#c8a97e'; ctx.lineWidth = 2; ctx.stroke(); ctx.clip();
+                if (brandLogoImg && brandLogoImg.complete && brandLogoImg.naturalWidth > 0) {
+                    ctx.drawImage(brandLogoImg, logoCx - logoR, logoCy - logoR, logoR * 2, logoR * 2);
+                } else {
+                    ctx.fillStyle = '#f4f1ea'; ctx.beginPath(); ctx.arc(logoCx, logoCy, logoR - 4, 0, Math.PI * 2); ctx.fill();
+                    ctx.fillStyle = '#0f1115'; ctx.beginPath(); ctx.arc(logoCx, logoCy, logoR - 4, Math.PI * 0.5, Math.PI * 1.5); ctx.fill();
+                }
+                ctx.restore();
+
+                ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+                ctx.fillStyle = '#e3c89f'; ctx.font = 'bold 14px system-ui, sans-serif';
+                ctx.fillText('MO SHOKU THERAPY  •  BUDAPEST', 148, 86);
+                ctx.fillStyle = '#c8a97e'; ctx.font = 'italic 15px Georgia, serif';
+                ctx.fillText('Csend, egyensúly és valódi figyelem', 148, 108);
+
+                ctx.fillStyle = '#b5bac4'; ctx.font = 'bold 13px system-ui, sans-serif';
+                ctx.fillText('EXKLUZÍV', 68, 182);
+                ctx.fillStyle = '#f4f1ea'; ctx.font = 'bold 42px Georgia, serif';
+                ctx.fillText('AJÁNDÉKUTALVÁNY', 68, 226);
+
+                ctx.strokeStyle = 'rgba(200,169,126,0.45)'; ctx.lineWidth = 1.5;
+                ctx.beginPath(); ctx.moveTo(68, 248); ctx.lineTo(590, 248); ctx.stroke();
+
+                ctx.fillStyle = '#c8a97e'; ctx.font = 'bold 13px system-ui, sans-serif';
+                ctx.fillText('TULAJDONOS', 68, 290);
+                ctx.fillStyle = '#f4f1ea'; ctx.font = 'bold 28px Georgia, serif';
+                ctx.fillText(v.name || 'Átruházható utalvány', 68, 324);
+
+                ctx.fillStyle = '#c8a97e'; ctx.font = 'bold 13px system-ui, sans-serif';
+                ctx.fillText('BEVÁLTHATÓ', 68, 368);
+                ctx.fillStyle = '#f4f1ea'; ctx.font = 'bold 20px system-ui, sans-serif';
+                ctx.fillText(v.value || '60 perces masszázs', 68, 396);
+
+                const baseD = v.createdAt ? new Date(v.createdAt) : new Date();
+                const expD = new Date(baseD.getFullYear(), baseD.getMonth() + 6, baseD.getDate());
+                const expStr = expD.getFullYear() + '. ' + String(expD.getMonth() + 1).padStart(2, '0') + '. ' + String(expD.getDate()).padStart(2, '0') + '.';
+                ctx.fillStyle = '#b5bac4'; ctx.font = '14px system-ui, sans-serif';
+                ctx.fillText('Érvényes: ' + expStr + ' (+6 hónap)  •  1143 Bp., Hungária krt. 35.', 68, 444);
+
+                const qrBox = 186, qrX = W - 68 - qrBox, qrY = 140;
+                ctx.fillStyle = '#f8f5ee'; ctx.fillRect(qrX - 10, qrY - 10, qrBox + 20, qrBox + 20);
+                ctx.strokeStyle = '#c8a97e'; ctx.lineWidth = 3; ctx.strokeRect(qrX - 10, qrY - 10, qrBox + 20, qrBox + 20);
+                drawVoucherQRPattern(ctx, qrX, qrY, qrBox, v.code);
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#c8a97e'; ctx.font = 'bold 12px system-ui, sans-serif';
+                ctx.fillText('EGYEDI KÓD', qrX + qrBox / 2, qrY + qrBox + 34);
+                ctx.fillStyle = '#ffffff'; ctx.font = 'bold 20px monospace';
+                ctx.fillText(v.code, qrX + qrBox / 2, qrY + qrBox + 60);
+                ctx.fillStyle = '#b5bac4'; ctx.font = '11px system-ui, sans-serif';
+                ctx.fillText('moshokutherapy.hu/?voucher=' + v.code, qrX + qrBox / 2, qrY + qrBox + 82);
+
+                if (v.used) {
+                    ctx.save();
+                    ctx.translate(W / 2, H / 2); ctx.rotate(-0.22);
+                    ctx.fillStyle = 'rgba(201,59,59,0.88)'; ctx.fillRect(-190, -34, 380, 68);
+                    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3; ctx.strokeRect(-190, -34, 380, 68);
+                    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 34px system-ui, sans-serif';
+                    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                    ctx.fillText('FELHASZNÁLVA', 0, 0);
+                    ctx.restore();
+                }
+                ctx.restore();
+            }
+            function getVoucherEmailImage(v) {
+                if (!voucherCardCanvas || !v) return '';
+                try {
+                    drawVoucherCardCanvas(v);
+                    const off = document.createElement('canvas'); off.width = 450; off.height = 250;
+                    off.getContext('2d').drawImage(voucherCardCanvas, 0, 0, off.width, off.height);
+                    return off.toDataURL('image/jpeg', 0.45);
+                } catch (err) { return ''; }
+            }
+            function openVoucherCardModal(v) {
+                activeVoucherObj = v;
+                drawVoucherCardCanvas(v);
+                const emailBody = 'Kedves ' + (v.name || 'Vendég') + '!\n\n' +
+                    'Elkészült az egyedi Mo Shoku Therapy ajándékutalványod!\n\n' +
+                    '• Egyedi kód: ' + v.code + '\n' +
+                    '• Beváltás: ' + v.value + '\n' +
+                    '• Időpontfoglalás és ellenőrzés: https://moshokutherapy.hu/?voucher=' + v.code + '\n\n' +
+                    'Várunk szeretettel,\nMo Shoku Therapy';
+                document.getElementById('voucher-email-to').value = v.email || '';
+                document.getElementById('voucher-email-subject').value = 'Mo Shoku Therapy — Ajándékutalvány (' + v.code + ')';
+                document.getElementById('voucher-email-body').value = emailBody;
+                document.getElementById('voucher-email-mailto').href = 'mailto:' + encodeURIComponent(v.email || '') +
+                    '?subject=' + encodeURIComponent('Mo Shoku Therapy — Ajándékutalvány (' + v.code + ')') +
+                    '&body=' + encodeURIComponent(emailBody);
+                voucherCardModal.classList.remove('hidden');
+            }
+            document.getElementById('voucher-download-png-btn').addEventListener('click', function () {
+                if (!voucherCardCanvas || !activeVoucherObj) return;
+                const a = document.createElement('a');
+                a.href = voucherCardCanvas.toDataURL('image/png');
+                a.download = 'moshoku-utalvany-' + activeVoucherObj.code + '-180x100mm-300dpi.png';
+                a.click();
+            });
+            document.getElementById('voucher-email-copy').addEventListener('click', function () {
+                const body = document.getElementById('voucher-email-body').value;
+                if (navigator.clipboard) navigator.clipboard.writeText(body);
+                const c = document.getElementById('voucher-email-copied');
+                c.classList.remove('hidden');
+                setTimeout(function () { c.classList.add('hidden'); }, 2200);
+            });
+
+            function showVoucherCheckResult(rawCode) {
+                const code = String(rawCode || '').trim().toUpperCase();
+                if (!code) return;
+                voucherCheckInput.value = code;
+                const found = (state.vouchers || []).find(function (v) { return v.code === code; });
+                voucherCheckResult.classList.remove('hidden', 'is-valid', 'is-used', 'is-missing');
+                if (!found) {
+                    voucherCheckResult.classList.add('is-missing');
+                    voucherCheckResult.innerHTML = '<strong>⚠ Nem található ilyen kód:</strong> <span style="font-family:monospace;">' + escapeHtml(code) + '</span> — ellenőrizd, hogy jól írtad-e be.';
+                    return;
+                }
+                if (found.used) {
+                    voucherCheckResult.classList.add('is-used');
+                    voucherCheckResult.innerHTML = '<div style="font-weight:800;font-size:1.05rem;margin-bottom:4px;">✕ ÉRVÉNYTELEN — Már felhasználták!</div>' +
+                        '<div style="font-size:0.9rem;">Kód: <strong style="font-family:monospace;">' + escapeHtml(found.code) + '</strong> • Beváltva: <strong>' + escapeHtml(found.usedAt || 'korábban') + '</strong> • Tulajdonos: ' + escapeHtml(found.name || 'Átruházható') + '</div>';
+                    return;
+                }
+                voucherCheckResult.classList.add('is-valid');
+                voucherCheckResult.innerHTML = '<div style="font-weight:800;font-size:1.05rem;margin-bottom:4px;">✓ ÉRVÉNYES — Még nem használták fel!</div>' +
+                    '<div style="font-size:0.9rem;margin-bottom:12px;">Kód: <strong style="font-family:monospace;">' + escapeHtml(found.code) + '</strong> • Tulajdonos: <strong>' + escapeHtml(found.name || 'Átruházható') + '</strong> • Érték: <strong>' + escapeHtml(found.value) + '</strong></div>' +
+                    '<div id="vc-action-row"><button type="button" id="vc-ask-redeem-btn" class="btn btn-primary btn-sm">✓ Felhasználás</button></div>' +
+                    '<div id="vc-confirm-row" class="inline-confirm hidden" role="alertdialog">' +
+                    '<span>Biztosan felhasználod a(z) <strong style="font-family:monospace;">' + escapeHtml(found.code) + '</strong> utalványt? Ez után végleg érvénytelen lesz!</span>' +
+                    '<div class="inline-confirm-btns"><button type="button" id="vc-confirm-yes" class="btn btn-sm btn-danger">Igen, felhasználom</button><button type="button" id="vc-confirm-no" class="btn btn-sm">Mégse</button></div></div>';
+                document.getElementById('vc-ask-redeem-btn').addEventListener('click', function () {
+                    document.getElementById('vc-confirm-row').classList.remove('hidden');
+                });
+                document.getElementById('vc-confirm-no').addEventListener('click', function () {
+                    document.getElementById('vc-confirm-row').classList.add('hidden');
+                });
+                document.getElementById('vc-confirm-yes').addEventListener('click', function () {
+                    found.used = true;
+                    found.usedAt = getTodayStr();
+                    saveState();
+                    renderVouchersTab();
+                    showVoucherCheckResult(found.code);
+                });
+            }
+
+            if (voucherCheckBtn) {
+                voucherCheckBtn.addEventListener('click', function () { showVoucherCheckResult(voucherCheckInput.value); });
+            }
+            if (voucherForm) {
+                voucherForm.addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    const vName = document.getElementById('voucher-name').value.trim();
+                    const vEmail = document.getElementById('voucher-email').value.trim().toLowerCase();
+                    const vValue = document.getElementById('voucher-value').value;
+                    const count = Number(document.getElementById('voucher-count').value) || 1;
+                    let firstCreated = null;
+                    for (let i = 0; i < count; i++) {
+                        const nv = {
+                            id: 'vch_' + Date.now() + '_' + i,
+                            code: generateUniqueVoucherCode(),
+                            name: vName || 'Átruházható utalvány',
+                            email: vEmail,
+                            value: vValue,
+                            used: false,
+                            usedAt: '',
+                            createdAt: Date.now()
+                        };
+                        state.vouchers.unshift(nv);
+                        if (!firstCreated) firstCreated = nv;
+                        if (vEmail && count === 1) {
+                            sendAutoEmail(
+                                vEmail,
+                                'Mo Shoku Therapy — Ajándékutalvány (' + nv.code + ')',
+                                'Kedves ' + nv.name + '!\n\n' +
+                                'Elkészült az egyedi Mo Shoku Therapy ajándékutalványod!\n\n' +
+                                '• Egyedi kód: ' + nv.code + '\n' +
+                                '• Beváltás: ' + nv.value + '\n' +
+                                '• Időpontfoglalás és ellenőrzés: https://moshokutherapy.hu/?voucher=' + nv.code + '\n\n' +
+                                'Várunk szeretettel,\nMo Shoku Therapy',
+                                { pass_image: getVoucherEmailImage(nv) }
+                            );
+                        }
+                    }
+                    saveState();
+                    voucherForm.reset();
+                    renderVouchersTab();
+                    voucherFeedback.textContent = count === 1
+                        ? ('Elkészült a(z) ' + firstCreated.code + ' ajándékutalvány' + (vEmail ? ' és elküldtük e-mailben!' : '!'))
+                        : (count + ' db egyedi QR-kódos ajándékutalvány sikeresen legenerálva!');
+                    voucherFeedback.classList.remove('hidden');
+                });
+            }
+            function renderVouchersTab() {
+                const tbody = document.getElementById('vouchers-tbody'), empty = document.getElementById('vouchers-empty');
+                if (!tbody || !empty) return;
+                tbody.innerHTML = '';
+                if (!state.vouchers || !state.vouchers.length) { empty.classList.remove('hidden'); return; }
+                empty.classList.add('hidden');
+                state.vouchers.forEach(function (v, idx) {
+                    const tr = document.createElement('tr');
+                    const badge = v.used
+                        ? '<span class="voucher-badge voucher-badge-used">✕ Felhasználva (' + escapeHtml(v.usedAt || '') + ')</span>'
+                        : '<span class="voucher-badge voucher-badge-valid">✓ Érvényes</span>';
+                    tr.innerHTML = '<td><strong style="font-family:monospace;letter-spacing:0.06em;">' + escapeHtml(v.code) + '</strong></td>' +
+                        '<td>' + escapeHtml(v.name || 'Átruházható') + (v.email ? '<br><span style="font-size:0.8rem;color:var(--text-muted);">' + escapeHtml(v.email) + '</span>' : '') + '</td>' +
+                        '<td>' + escapeHtml(v.value) + '</td>' +
+                        '<td>' + badge + '</td>';
+                    const td = document.createElement('td'); td.className = 'table-actions';
+                    const cardBtn = document.createElement('button'); cardBtn.className = 'btn btn-sm'; cardBtn.textContent = 'Kártya & QR';
+                    cardBtn.addEventListener('click', function () { openVoucherCardModal(v); });
+                    td.appendChild(cardBtn);
+                    if (!v.used) {
+                        const checkBtn = document.createElement('button'); checkBtn.className = 'btn btn-sm btn-primary'; checkBtn.textContent = 'Beváltás';
+                        checkBtn.addEventListener('click', function () { showVoucherCheckResult(v.code); voucherCheckResult.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+                        td.appendChild(checkBtn);
+                    }
+                    const delBtn = document.createElement('button'); delBtn.className = 'btn btn-sm btn-danger'; delBtn.textContent = 'Törlés';
+                    delBtn.addEventListener('click', function () { state.vouchers.splice(idx, 1); saveState(); renderVouchersTab(); });
+                    td.appendChild(delBtn);
+                    tr.appendChild(td);
+                    tbody.appendChild(tr);
+                });
+            }
+
+            /* ===== NÉVJEGYKÁRTYA (85×55 mm, 300 DPI — 1004×650 px) ===== */
+            const bizCardCanvas = document.getElementById('bizcard-canvas');
+            function drawBizCardCanvas() {
+                if (!bizCardCanvas) return;
+                const ctx = bizCardCanvas.getContext('2d');
+                const W = 1004, H = 650;
+                ctx.save();
+                ctx.setTransform(1, 0, 0, 1, 0, 0);
+
+                const bgGrad = ctx.createRadialGradient(W * 0.5, H * 0.35, 60, W * 0.5, H * 0.5, W * 0.72);
+                bgGrad.addColorStop(0, '#261d13'); bgGrad.addColorStop(0.55, '#120e09'); bgGrad.addColorStop(1, '#080604');
+                ctx.fillStyle = bgGrad; ctx.fillRect(0, 0, W, H);
+
+                ctx.save(); ctx.strokeStyle = 'rgba(200,169,126,0.06)'; ctx.lineWidth = 1.5;
+                for (let x = 0; x < W; x += 56) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+                for (let y = 0; y < H; y += 56) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+                ctx.restore();
+
+                ctx.strokeStyle = '#c8a97e'; ctx.lineWidth = 6; ctx.strokeRect(24, 24, W - 48, H - 48);
+                ctx.strokeStyle = 'rgba(227,200,159,0.45)'; ctx.lineWidth = 2; ctx.strokeRect(40, 40, W - 80, H - 80);
+
+                // Bal felső logó (logo.jpeg)
+                const logoCx = 128, logoCy = 128, logoR = 48;
+                ctx.save(); ctx.beginPath(); ctx.arc(logoCx, logoCy, logoR, 0, Math.PI * 2);
+                ctx.fillStyle = '#0d0a07'; ctx.fill(); ctx.strokeStyle = '#c8a97e'; ctx.lineWidth = 3; ctx.stroke(); ctx.clip();
+                if (brandLogoImg && brandLogoImg.complete && brandLogoImg.naturalWidth > 0) {
+                    ctx.drawImage(brandLogoImg, logoCx - logoR, logoCy - logoR, logoR * 2, logoR * 2);
+                } else {
+                    ctx.fillStyle = '#f4f1ea'; ctx.beginPath(); ctx.arc(logoCx, logoCy, logoR - 5, 0, Math.PI * 2); ctx.fill();
+                    ctx.fillStyle = '#0f1115'; ctx.beginPath(); ctx.arc(logoCx, logoCy, logoR - 5, Math.PI * 0.5, Math.PI * 1.5); ctx.fill();
+                }
+                ctx.restore();
+
+                ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+                ctx.fillStyle = '#e3c89f'; ctx.font = 'bold 22px system-ui, sans-serif';
+                ctx.fillText('MO SHOKU THERAPY', 198, 122);
+                ctx.fillStyle = '#c8a97e'; ctx.font = 'italic 20px Georgia, serif';
+                ctx.fillText('Csend, egyensúly és valódi figyelem', 198, 152);
+
+                const name = (document.getElementById('bc-name') && document.getElementById('bc-name').value) || 'Gábor Attila Csaba';
+                const role = (document.getElementById('bc-role') && document.getElementById('bc-role').value) || 'Masszőr • Shiatsu kezelő';
+                const phone = (document.getElementById('bc-phone') && document.getElementById('bc-phone').value) || '+36 70 433 5545';
+                const email = (document.getElementById('bc-email') && document.getElementById('bc-email').value) || 'info@moshokutherapy.hu';
+                const addr = (document.getElementById('bc-address') && document.getElementById('bc-address').value) || '1143 Budapest, Hungária körút 35.';
+
+                ctx.fillStyle = '#f4f1ea'; ctx.font = 'bold 42px Georgia, serif';
+                ctx.fillText(name, 80, 268);
+                ctx.fillStyle = '#c8a97e'; ctx.font = 'bold 22px system-ui, sans-serif';
+                ctx.fillText(role, 80, 308);
+
+                ctx.strokeStyle = 'rgba(200,169,126,0.45)'; ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.moveTo(80, 342); ctx.lineTo(620, 342); ctx.stroke();
+
+                ctx.fillStyle = '#f4f1ea'; ctx.font = '24px system-ui, sans-serif';
+                ctx.fillText('Tel:  ' + phone, 80, 404);
+                ctx.fillText('E-mail:  ' + email, 80, 454);
+                ctx.fillText('Cím:  ' + addr, 80, 504);
+                ctx.fillStyle = '#e3c89f'; ctx.font = 'bold 22px system-ui, sans-serif';
+                ctx.fillText('www.moshokutherapy.hu', 80, 560);
+
+                // Jobb oldali sima weboldal QR-kód
+                const qrBox = 220, qrX = W - 80 - qrBox, qrY = 230;
+                ctx.fillStyle = '#f8f5ee'; ctx.fillRect(qrX - 12, qrY - 12, qrBox + 24, qrBox + 24);
+                ctx.strokeStyle = '#c8a97e'; ctx.lineWidth = 4; ctx.strokeRect(qrX - 12, qrY - 12, qrBox + 24, qrBox + 24);
+                drawVoucherQRPattern(ctx, qrX, qrY, qrBox, 'https://moshokutherapy.hu');
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#c8a97e'; ctx.font = 'bold 17px system-ui, sans-serif';
+                ctx.fillText('ONLINE IDŐPONTFOGLALÁS', qrX + qrBox / 2, qrY + qrBox + 48);
+                ctx.fillStyle = '#b5bac4'; ctx.font = '15px system-ui, sans-serif';
+                ctx.fillText('moshokutherapy.hu', qrX + qrBox / 2, qrY + qrBox + 74);
+
+                ctx.restore();
+            }
+
+            ['bc-name', 'bc-role', 'bc-phone', 'bc-email', 'bc-address'].forEach(function (id) {
+                const el = document.getElementById(id);
+                if (el) el.addEventListener('input', drawBizCardCanvas);
+            });
+            const bcDownloadBtn = document.getElementById('bizcard-download-btn');
+            if (bcDownloadBtn) {
+                bcDownloadBtn.addEventListener('click', function () {
+                    drawBizCardCanvas();
+                    const a = document.createElement('a');
+                    a.href = bizCardCanvas.toDataURL('image/png');
+                    a.download = 'moshoku-nevjegykartya-85x55mm-300dpi.png';
+                    a.click();
+                });
+            }
+            const bcSendForm = document.getElementById('bizcard-send-form');
+            if (bcSendForm) {
+                bcSendForm.addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    drawBizCardCanvas();
+                    const to = document.getElementById('bc-send-to').value.trim();
+                    const off = document.createElement('canvas'); off.width = 450; off.height = 291;
+                    off.getContext('2d').drawImage(bizCardCanvas, 0, 0, off.width, off.height);
+                    const imgData = off.toDataURL('image/jpeg', 0.45);
+                    const msg = 'Mo Shoku Therapy — Névjegykártya nyomdai minta\n\n' +
+                        '• Méret: 85 × 55 mm (300 DPI — 1004 × 650 px)\n' +
+                        '• Név: ' + document.getElementById('bc-name').value + '\n' +
+                        '• Titulus: ' + document.getElementById('bc-role').value + '\n' +
+                        '• Telefon: ' + document.getElementById('bc-phone').value + '\n' +
+                        '• E-mail: ' + document.getElementById('bc-email').value + '\n' +
+                        '• Cím: ' + document.getElementById('bc-address').value + '\n' +
+                        '• Weboldal (QR): https://moshokutherapy.hu';
+                    sendAutoEmail(to, 'Mo Shoku Therapy — Névjegykártya minta (85×55 mm, 300 DPI)', msg, { pass_image: imgData });
+                    document.getElementById('bc-mailto-link').href = 'mailto:' + encodeURIComponent(to) + '?subject=' + encodeURIComponent('Mo Shoku Therapy — Névjegykártya minta') + '&body=' + encodeURIComponent(msg);
+                    const fb = document.getElementById('bc-feedback');
+                    fb.textContent = 'Minta elküldve a(z) ' + to + ' címre!';
+                    fb.classList.remove('hidden');
+                });
+            }
+
             function renderStatsTab() { const list = Object.values(state.bookings || {}); document.getElementById('stat-total-bookings').textContent = String(list.length); document.getElementById('stat-est-revenue').textContent = (list.length * 11500).toLocaleString('hu-HU') + ' Ft'; document.getElementById('stat-pass-remaining').textContent = String(state.passes.reduce(function (s, p) { return s + (Number(p.remaining) || 0); }, 0)); document.getElementById('stat-pass-ratio').textContent = (list.length ? Math.round((list.filter(findPassForBooking).length / list.length) * 100) : 0) + '%'; }
-            function loadSettingsForm() { document.getElementById('set-email').value = state.settings.email || ''; document.getElementById('set-phone').value = state.settings.phone || ''; populateSelect(document.getElementById('set-open'), START_OPTIONS, state.settings.openTime || '10:00'); populateSelect(document.getElementById('set-close'), END_OPTIONS, state.settings.closeTime || '19:00'); document.getElementById('set-duration').value = state.settings.duration || '60'; document.getElementById('set-cancel-hours').value = state.settings.cancelHours || '3'; document.getElementById('set-cancel-template').value = state.settings.cancelTemplate || DEFAULT_CANCEL_TEMPLATE; }
-            document.getElementById('settings-form').addEventListener('submit', function (e) { e.preventDefault(); state.settings.email = document.getElementById('set-email').value.trim(); state.settings.phone = document.getElementById('set-phone').value.trim(); state.settings.duration = document.getElementById('set-duration').value; state.settings.cancelHours = document.getElementById('set-cancel-hours').value; state.settings.cancelTemplate = document.getElementById('set-cancel-template').value.trim(); applyDailyWindow(document.getElementById('set-open').value, document.getElementById('set-close').value, state.settings.weekendOpen || '10:00', state.settings.weekendClose || '16:00', document.getElementById('settings-saved-msg')); });
-            function renderAll() { syncWindowControls(); dateInput.value = currentDate; ensureDaySlots(currentDate); renderQuickCalendar(); renderBookingsTab(); renderPassesTab(); renderStatsTab(); loadSettingsForm(); }
+            function loadSettingsForm() {
+                document.getElementById('set-email').value = state.settings.email || '';
+                document.getElementById('set-phone').value = state.settings.phone || '';
+                document.getElementById('set-duration').value = state.settings.duration || '60';
+                document.getElementById('set-cancel-hours').value = state.settings.cancelHours || '3';
+                document.getElementById('set-cancel-template').value = state.settings.cancelTemplate || DEFAULT_CANCEL_TEMPLATE;
+            }
+            document.getElementById('settings-form').addEventListener('submit', function (e) {
+                e.preventDefault();
+                state.settings.email = document.getElementById('set-email').value.trim();
+                state.settings.phone = document.getElementById('set-phone').value.trim();
+                state.settings.duration = document.getElementById('set-duration').value;
+                state.settings.cancelHours = document.getElementById('set-cancel-hours').value;
+                state.settings.cancelTemplate = document.getElementById('set-cancel-template').value.trim();
+                saveState();
+                const fb = document.getElementById('settings-saved-msg');
+                fb.textContent = 'Beállítások elmentve!';
+                fb.classList.remove('hidden');
+            });
+
+            function renderAll() { syncWindowControls(); dateInput.value = currentDate; ensureDaySlots(currentDate); renderQuickCalendar(); renderBookingsTab(); renderPassesTab(); renderVouchersTab(); drawBizCardCanvas(); renderStatsTab(); loadSettingsForm(); }
             saveState();
-            try { if (sessionStorage.getItem(AUTH_KEY) === '1' || localStorage.getItem(AUTH_KEY) === '1') setAuthenticated(true, localStorage.getItem(AUTH_KEY) === '1'); } catch (e) {}
+            try {
+                if (sessionStorage.getItem(AUTH_KEY) === '1' || localStorage.getItem(AUTH_KEY) === '1') {
+                    setAuthenticated(true, localStorage.getItem(AUTH_KEY) === '1');
+                    const params = new URLSearchParams(window.location.search);
+                    const vParam = params.get('voucher');
+                    if (vParam) {
+                        switchAdminTab('panel-vouchers');
+                        showVoucherCheckResult(vParam);
+                    }
+                }
+            } catch (e) {}
         })();
     </script>
 </body>

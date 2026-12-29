@@ -739,6 +739,24 @@
             const loginError = document.getElementById('login-error');
             const logoutBtn = document.getElementById('logout-btn');
 
+            function handleUrlQrParams() {
+                try {
+                    const params = new URLSearchParams(window.location.search);
+                    const vParam = params.get('voucher');
+                    if (vParam) {
+                        switchAdminTab('panel-vouchers');
+                        showVoucherCheckResult(vParam);
+                        return;
+                    }
+                    const pParam = params.get('pass');
+                    if (pParam) {
+                        switchAdminTab('panel-passes');
+                        const foundPass = (state.passes || []).find(function (p) { return p.id === pParam; });
+                        if (foundPass) openPassCardModal(foundPass);
+                    }
+                } catch (e) {}
+            }
+
             function setAuthenticated(isAuth, remember) {
                 if (loginScreen) loginScreen.classList.toggle('hidden', isAuth);
                 if (adminApp) adminApp.classList.toggle('hidden', !isAuth);
@@ -748,6 +766,7 @@
                         if (remember) localStorage.setItem(AUTH_KEY, '1');
                     } catch (e) {}
                     renderAll();
+                    handleUrlQrParams();
                 } else {
                     try {
                         sessionStorage.removeItem(AUTH_KEY);
@@ -1151,42 +1170,9 @@
                 ctx.strokeRect(pQrX - 5, pQrY - 5, pQrSize + 10, pQrSize + 10);
                 drawVoucherQRPattern(ctx, pQrX, pQrY, pQrSize, 'https://moshokutherapy.hu/?pass=' + encodeURIComponent(p.id || ''));
 
-                ctx.textAlign = 'center';
-            function setAuthenticated(isAuth, remember) {
-                if (loginScreen) loginScreen.classList.toggle('hidden', isAuth);
-                if (adminApp) adminApp.classList.toggle('hidden', !isAuth);
-                if (isAuth) {
-                    try {
-                        sessionStorage.setItem(AUTH_KEY, '1');
-                        if (remember) localStorage.setItem(AUTH_KEY, '1');
-                    } catch (e) {}
-                    renderAll();
-                    handleUrlQrParams();
-                } else {
-                    try {
-                        sessionStorage.removeItem(AUTH_KEY);
-                        localStorage.removeItem(AUTH_KEY);
-                    } catch (e) {}
-                }
+                ctx.restore();
             }
 
-            function handleUrlQrParams() {
-                try {
-                    const params = new URLSearchParams(window.location.search);
-                    const vParam = params.get('voucher');
-                    if (vParam) {
-                        switchAdminTab('panel-vouchers');
-                        showVoucherCheckResult(vParam);
-                        return;
-                    }
-                    const pParam = params.get('pass');
-                    if (pParam) {
-                        switchAdminTab('panel-passes');
-                        const foundPass = (state.passes || []).find(function (p) { return p.id === pParam; });
-                        if (foundPass) openPassCardModal(foundPass);
-                    }
-                } catch (e) {}
-            }
             function openPassCardModal(p) {
                 activePassObj = p;
                 drawPassCardCanvas(p);

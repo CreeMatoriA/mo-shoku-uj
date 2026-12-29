@@ -535,6 +535,7 @@
         </footer>
     </div>
 
+    <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
     <div id="detail-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="detail-modal-title">
         <div class="modal-card">
@@ -1139,7 +1140,7 @@
                 ctx.font = '19px system-ui, sans-serif';
                 ctx.fillText(expStr + ' (vásárlástól +6 hónap)', 310, 444);
 
-                // Valódi, szkennelhető QR-kód a jobb alsó sarokban (moshokutherapy.hu/?pass=...)
+                // Valódi, helyben generált QR-kód a jobb alsó sarokban (moshokutherapy.hu/?pass=...)
                 const pQrSize = 72;
                 const pQrX = W - 46 - pQrSize;
                 const pQrY = H - 46 - pQrSize;
@@ -1148,9 +1149,7 @@
                 ctx.strokeStyle = '#c8a97e';
                 ctx.lineWidth = 2;
                 ctx.strokeRect(pQrX - 4, pQrY - 4, pQrSize + 8, pQrSize + 8);
-                drawVoucherQRPattern(ctx, pQrX, pQrY, pQrSize, 'https://moshokutherapy.hu/?pass=' + encodeURIComponent(p.id || ''), function () {
-                    if (activePassObj && activePassObj.id === p.id) drawPassCardCanvas(activePassObj);
-                });
+                drawVoucherQRPattern(ctx, pQrX, pQrY, pQrSize, 'https://moshokutherapy.hu/?pass=' + encodeURIComponent(p.id || ''));
 
                 ctx.textAlign = 'center';
                 ctx.fillStyle = '#b5bac4';
@@ -1202,7 +1201,6 @@
                 }
                 passCardModal.classList.remove('hidden');
             }
-            function openPassCardModal(p) { activePassObj = p; drawPassCardCanvas(p); document.getElementById('pass-email-to').value = p.email || ''; document.getElementById('pass-email-subject').value = 'Moshoku Therapy — Bérlet'; document.getElementById('pass-email-body').value = 'Kedves ' + p.name + '! Egyenleg: ' + p.remaining + '/' + p.total; passCardModal.classList.remove('hidden'); }
             function getPassCardEmailImage(p) {
                 if (!passCardCanvas || !p) return '';
                 try {
@@ -1297,31 +1295,38 @@
                 while ((state.vouchers || []).some(function (v) { return v.code === code; }));
                 return code;
             }
-            const realQRCache = {};
-            function getRealQRImage(dataUrl, onReady) {
-                if (realQRCache[dataUrl]) return realQRCache[dataUrl];
-                const img = new Image();
-                img.crossOrigin = 'anonymous';
-                img.onload = function () { if (typeof onReady === 'function') onReady(); };
-                img.src = 'https://api.qrserver.com/v1/create-qr-code/?size=400x400&margin=10&color=14110d&bgcolor=f8f5ee&data=' + encodeURIComponent(dataUrl);
-                realQRCache[dataUrl] = img;
-                return img;
-            }
-            function drawVoucherQRPattern(ctx, ox, oy, size, dataText, onReady) {
-                ctx.fillStyle = '#f8f5ee';
-                ctx.fillRect(ox, oy, size, size);
+            function drawVoucherQRPattern(ctx, ox, oy, size, dataText) {
                 const fullUrl = String(dataText || '').indexOf('http') === 0
                     ? dataText
-                    : ('https://moshokutherapy.hu/?voucher=' + dataText);
-                const qrImg = getRealQRImage(fullUrl, onReady);
-                if (qrImg && qrImg.complete && qrImg.naturalWidth > 0) {
-                    ctx.drawImage(qrImg, ox, oy, size, size);
-                } else {
+                    : ('https://moshokutherapy.hu/?voucher=' + encodeURIComponent(dataText || ''));
+                ctx.fillStyle = '#f8f5ee';
+                ctx.fillRect(ox, oy, size, size);
+                if (typeof window.qrcode !== 'function') {
                     ctx.fillStyle = '#14110d';
-                    ctx.font = 'bold 14px system-ui, sans-serif';
+                    ctx.font = 'bold 12px system-ui, sans-serif';
                     ctx.textAlign = 'center';
                     ctx.textBaseline = 'middle';
-                    ctx.fillText('QR betöltése...', ox + size / 2, oy + size / 2);
+                    ctx.fillText('QR hiba', ox + size / 2, oy + size / 2);
+                    return;
+                }
+                const qr = window.qrcode(0, 'M');
+                qr.addData(fullUrl);
+                qr.make();
+                const count = qr.getModuleCount();
+                const pad = 2;
+                const cell = size / (count + pad * 2);
+                ctx.fillStyle = '#14110d';
+                for (let r = 0; r < count; r++) {
+                    for (let c = 0; c < count; c++) {
+                        if (qr.isDark(r, c)) {
+                            ctx.fillRect(
+                                ox + (c + pad) * cell,
+                                oy + (r + pad) * cell,
+                                cell + 0.35,
+                                cell + 0.35
+                            );
+                        }
+                    }
                 }
             }
             function drawVoucherCardCanvas(v) {
@@ -1388,9 +1393,7 @@
                 const qrBox = 186, qrX = W - 68 - qrBox, qrY = 140;
                 ctx.fillStyle = '#f8f5ee'; ctx.fillRect(qrX - 10, qrY - 10, qrBox + 20, qrBox + 20);
                 ctx.strokeStyle = '#c8a97e'; ctx.lineWidth = 3; ctx.strokeRect(qrX - 10, qrY - 10, qrBox + 20, qrBox + 20);
-                drawVoucherQRPattern(ctx, qrX, qrY, qrBox, v.code, function () {
-                    if (activeVoucherObj && activeVoucherObj.code === v.code) drawVoucherCardCanvas(activeVoucherObj);
-                });
+                drawVoucherQRPattern(ctx, qrX, qrY, qrBox, v.code);
 
                 ctx.textAlign = 'center';
                 ctx.fillStyle = '#c8a97e'; ctx.font = 'bold 12px system-ui, sans-serif';
@@ -1635,9 +1638,7 @@
                 const qrBox = 220, qrX = W - 80 - qrBox, qrY = 230;
                 ctx.fillStyle = '#f8f5ee'; ctx.fillRect(qrX - 12, qrY - 12, qrBox + 24, qrBox + 24);
                 ctx.strokeStyle = '#c8a97e'; ctx.lineWidth = 4; ctx.strokeRect(qrX - 12, qrY - 12, qrBox + 24, qrBox + 24);
-                drawVoucherQRPattern(ctx, qrX, qrY, qrBox, 'https://moshokutherapy.hu', function () {
-                    drawBizCardCanvas();
-                });
+                drawVoucherQRPattern(ctx, qrX, qrY, qrBox, 'https://moshokutherapy.hu');
 
                 ctx.textAlign = 'center';
                 ctx.fillStyle = '#c8a97e'; ctx.font = 'bold 17px system-ui, sans-serif';

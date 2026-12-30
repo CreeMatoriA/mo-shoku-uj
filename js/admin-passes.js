@@ -30,11 +30,11 @@ function drawVoucherQRPattern(ctx, ox, oy, size, dataText) {
         ctx.fillText('QR hiba', ox + size / 2, oy + size / 2);
         return;
     }
-    const qr = window.qrcode(0, 'L');
+    const qr = window.qrcode(0, 'M');
     qr.addData(fullUrl);
     qr.make();
     const count = qr.getModuleCount();
-    const pad = 2;
+    const pad = 3;
     const cell = size / (count + pad * 2);
     ctx.fillStyle = '#14110d';
     for (let r = 0; r < count; r++) {
@@ -174,9 +174,9 @@ function drawPassCardCanvas(p) {
     ctx.fillStyle = '#e3c89f'; ctx.font = 'bold 14px system-ui, sans-serif';
     ctx.fillText('www.moshokutherapy.hu  •  +36 70 433 5545', 58, 796);
 
-    const pQrSize = 156, pQrX = W - 56 - pQrSize, pQrY = 602;
-    ctx.fillStyle = '#f8f5ee'; ctx.fillRect(pQrX - 8, pQrY - 8, pQrSize + 16, pQrSize + 16);
-    ctx.strokeStyle = '#c8a97e'; ctx.lineWidth = 2.5; ctx.strokeRect(pQrX - 8, pQrY - 8, pQrSize + 16, pQrSize + 16);
+    const pQrSize = 182, pQrX = W - 48 - pQrSize, pQrY = 586;
+    ctx.fillStyle = '#f8f5ee'; ctx.fillRect(pQrX - 10, pQrY - 10, pQrSize + 20, pQrSize + 20);
+    ctx.strokeStyle = '#c8a97e'; ctx.lineWidth = 2.5; ctx.strokeRect(pQrX - 10, pQrY - 10, pQrSize + 20, pQrSize + 20);
     drawVoucherQRPattern(ctx, pQrX, pQrY, pQrSize, 'https://moshokutherapy.hu/?pass=' + encodeURIComponent(p.id || ''));
 
     ctx.textAlign = 'center'; ctx.fillStyle = '#c8a97e'; ctx.font = 'bold 11px system-ui, sans-serif';
@@ -207,13 +207,18 @@ function renderPassesTab() {
     const empty = document.getElementById('passes-empty');
     if (!tbody || !empty) return;
     tbody.innerHTML = '';
-    const list = state.passes || [];
-    if (!list.length) {
+    const activeList = (state.passes || [])
+        .map(function (p, idx) { return { p: p, idx: idx }; })
+        .filter(function (item) { return (Number(item.p.remaining) || 0) > 0; })
+        .sort(function (a, b) { return (Number(b.p.createdAt) || 0) - (Number(a.p.createdAt) || 0); });
+    if (!activeList.length) {
         empty.classList.remove('hidden');
         return;
     }
     empty.classList.add('hidden');
-    list.forEach(function (p, idx) {
+    activeList.forEach(function (item) {
+        const p = item.p;
+        const idx = item.idx;
         const rem = Math.max(0, Number(p.remaining) || 0);
         const tot = Math.max(1, Number(p.total) || 5);
         const tr = document.createElement('tr');
@@ -232,27 +237,25 @@ function renderPassesTab() {
         cardBtn.addEventListener('click', function () { openPassCardModal(p); });
         td.appendChild(cardBtn);
 
-        if (rem > 0) {
-            const deductBtn = document.createElement('button');
-            deductBtn.className = 'btn btn-sm btn-primary';
-            deductBtn.textContent = '−1 alkalom';
-            deductBtn.addEventListener('click', function () {
-                if (p.remaining > 0) {
-                    p.remaining--;
-                    if (p.email && typeof sendAutoEmail === 'function') {
-                        sendAutoEmail(
-                            p.email,
-                            'Mo Shoku Therapy — Bérlet egyenleg frissítve (' + p.remaining + '/' + p.total + ')',
-                            'Kedves ' + p.name + '!\n\nLevontunk 1 alkalmat a(z) ' + p.treatment + ' bérletedből.\n\n• Hátralévő alkalmak száma: ' + p.remaining + ' / ' + p.total + '.\n\nKöszönjük, hogy minket választottál!\nMo Shoku Therapy',
-                            { pass_image: getPassCardEmailImage(p) }
-                        );
-                    }
-                    saveState();
-                    renderAll();
+        const deductBtn = document.createElement('button');
+        deductBtn.className = 'btn btn-sm btn-primary';
+        deductBtn.textContent = '−1 alkalom';
+        deductBtn.addEventListener('click', function () {
+            if (p.remaining > 0) {
+                p.remaining--;
+                if (p.email && typeof sendAutoEmail === 'function') {
+                    sendAutoEmail(
+                        p.email,
+                        'Mo Shoku Therapy — Bérlet egyenleg frissítve (' + p.remaining + '/' + p.total + ')',
+                        'Kedves ' + p.name + '!\n\nLevontunk 1 alkalmat a(z) ' + p.treatment + ' bérletedből.\n\n• Hátralévő alkalmak száma: ' + p.remaining + ' / ' + p.total + '.\n\nKöszönjük, hogy minket választottál!\nMo Shoku Therapy',
+                        { pass_image: getPassCardEmailImage(p) }
+                    );
                 }
-            });
-            td.appendChild(deductBtn);
-        }
+                saveState();
+                renderAll();
+            }
+        });
+        td.appendChild(deductBtn);
 
         const delBtn = document.createElement('button');
         delBtn.className = 'btn btn-sm btn-danger';
@@ -399,7 +402,7 @@ document.addEventListener('DOMContentLoaded', function () {
             const total = 5;
             const pName = document.getElementById('pass-name').value.trim(), pEmail = document.getElementById('pass-email').value.trim().toLowerCase(), pTreatment = document.getElementById('pass-treatment').value.trim();
             const newPass = { id: 'pass_' + Date.now(), name: pName, email: pEmail, treatment: pTreatment, total: total, remaining: total, createdAt: Date.now() };
-            state.passes.push(newPass);
+            state.passes.unshift(newPass);
             sendAutoEmail(pEmail, 'Mo Shoku Therapy — Bérleted aktiválva (' + total + ' alkalom)', 'Kedves ' + pName + '!\n\nBérletedet sikeresen aktiváltuk a Mo Shoku Therapy stúdióban.\n\n• Kezelés: ' + pTreatment + '\n• Hátralévő alkalmak: ' + total + ' / ' + total + ' alkalom\n\nVárunk szeretettel,\nMo Shoku Therapy', { pass_image: getPassCardEmailImage(newPass) });
             saveState(); passForm.reset(); renderAll();
         });

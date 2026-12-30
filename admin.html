@@ -4,6 +4,19 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Moshoku Therapy — Admin &amp; Időpontkezelő</title>
+    <script>
+        (function () {
+            try {
+                var p = new URLSearchParams(window.location.search);
+                if (p.has('voucher') || p.has('pass')) {
+                    var isAdmin = sessionStorage.getItem('moshoku_admin_auth_v1') === '1' || localStorage.getItem('moshoku_admin_auth_v1') === '1';
+                    if (!isAdmin) {
+                        window.location.replace('/index.html');
+                    }
+                }
+            } catch (e) {}
+        })();
+    </script>
     <style>
         :root {
             --bg-body: #0f1115;
@@ -534,6 +547,8 @@
             <p>&copy; 2026 Moshoku Therapy — Admin &amp; Időpontkezelő</p>
         </footer>
     </div>
+
+    <div style="position:fixed;left:10px;bottom:8px;z-index:180;font-size:0.72rem;font-weight:700;letter-spacing:0.06em;color:rgba(227,200,159,0.65);background:rgba(15,17,21,0.82);border:1px solid rgba(200,169,126,0.35);padding:2px 8px;border-radius:999px;pointer-events:none;" aria-label="Admin verziószáma">v1.1</div>
 
     <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
@@ -1232,7 +1247,7 @@
                 ctx.font = '19px system-ui, sans-serif';
                 ctx.fillText(expStr + ' (vásárlástól +6 hónap)', 310, 444);
 
-                // Valódi, helyben generált QR-kód a jobb alsó sarokban (moshokutherapy.hu/?pass=...)
+                // Valódi, helyben generált QR-kód a jobb alsó sarokban (moshokutherapy.hu/admin.html?pass=...)
                 const pQrSize = 96;
                 const pQrX = W - 40 - pQrSize;
                 const pQrY = H - 40 - pQrSize;
@@ -1241,7 +1256,7 @@
                 ctx.strokeStyle = '#c8a97e';
                 ctx.lineWidth = 2;
                 ctx.strokeRect(pQrX - 5, pQrY - 5, pQrSize + 10, pQrSize + 10);
-                drawVoucherQRPattern(ctx, pQrX, pQrY, pQrSize, 'https://moshokutherapy.hu/?pass=' + encodeURIComponent(p.id || ''));
+                drawVoucherQRPattern(ctx, pQrX, pQrY, pQrSize, 'https://moshokutherapy.hu/admin.html?pass=' + encodeURIComponent(p.id || ''));
 
                 ctx.restore();
             }
@@ -1387,7 +1402,7 @@
             function drawVoucherQRPattern(ctx, ox, oy, size, dataText) {
                 const fullUrl = String(dataText || '').indexOf('http') === 0
                     ? dataText
-                    : ('https://moshokutherapy.hu/?voucher=' + encodeURIComponent(dataText || ''));
+                    : ('https://moshokutherapy.hu/admin.html?voucher=' + encodeURIComponent(dataText || ''));
                 ctx.fillStyle = '#f8f5ee';
                 ctx.fillRect(ox, oy, size, size);
                 if (typeof window.qrcode !== 'function') {
@@ -1520,7 +1535,7 @@
                     'Elkészült az egyedi Mo Shoku Therapy ajándékutalványod!\n\n' +
                     '• Egyedi kód: ' + v.code + '\n' +
                     '• Beváltás: ' + v.value + '\n' +
-                    '• Időpontfoglalás és ellenőrzés: https://moshokutherapy.hu/?voucher=' + v.code + '\n\n' +
+                    '• Időpontfoglalás és ellenőrzés: https://moshokutherapy.hu/admin.html?voucher=' + v.code + '\n\n' +
                     'Várunk szeretettel,\nMo Shoku Therapy';
                 document.getElementById('voucher-email-to').value = v.email || '';
                 document.getElementById('voucher-email-subject').value = 'Mo Shoku Therapy — Ajándékutalvány (' + v.code + ')';
@@ -1616,7 +1631,7 @@
                                 'Elkészült az egyedi Mo Shoku Therapy ajándékutalványod!\n\n' +
                                 '• Egyedi kód: ' + nv.code + '\n' +
                                 '• Beváltás: ' + nv.value + '\n' +
-                                '• Időpontfoglalás és ellenőrzés: https://moshokutherapy.hu/?voucher=' + nv.code + '\n\n' +
+                                '• Időpontfoglalás és ellenőrzés: https://moshokutherapy.hu/admin.html?voucher=' + nv.code + '\n\n' +
                                 'Várunk szeretettel,\nMo Shoku Therapy',
                                 { pass_image: getVoucherEmailImage(nv) }
                             );

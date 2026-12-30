@@ -112,12 +112,14 @@ function drawBizCardCanvas() {
     ctx.restore();
 }
 
-function renderBacksideBase64(widthPx, heightPx, subtitle) {
-    const backCanvas = document.createElement('canvas');
-    backCanvas.width = widthPx;
-    backCanvas.height = heightPx;
-    const ctx = backCanvas.getContext('2d');
-    const bgGrad = ctx.createRadialGradient(widthPx * 0.5, heightPx * 0.5, widthPx * 0.05, widthPx * 0.5, heightPx * 0.5, widthPx * 0.72);
+function drawBacksideOnCanvas(canvas, widthPx, heightPx, subtitle) {
+    if (!canvas) return;
+    canvas.width = widthPx;
+    canvas.height = heightPx;
+    const ctx = canvas.getContext('2d');
+    const minSide = Math.min(widthPx, heightPx);
+
+    const bgGrad = ctx.createRadialGradient(widthPx * 0.5, heightPx * 0.5, minSide * 0.08, widthPx * 0.5, heightPx * 0.5, Math.max(widthPx, heightPx) * 0.72);
     bgGrad.addColorStop(0, '#231b12');
     bgGrad.addColorStop(0.55, '#120e09');
     bgGrad.addColorStop(1, '#080604');
@@ -126,31 +128,31 @@ function renderBacksideBase64(widthPx, heightPx, subtitle) {
 
     ctx.save();
     ctx.strokeStyle = 'rgba(200,169,126,0.06)';
-    ctx.lineWidth = Math.max(1, widthPx * 0.0015);
-    const step = Math.round(widthPx / 18);
+    ctx.lineWidth = Math.max(1, minSide * 0.002);
+    const step = Math.round(minSide / 12);
     for (let x = 0; x < widthPx; x += step) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, heightPx); ctx.stroke(); }
     for (let y = 0; y < heightPx; y += step) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(widthPx, y); ctx.stroke(); }
     ctx.restore();
 
-    const padOuter = Math.round(widthPx * 0.02);
-    const padInner = Math.round(widthPx * 0.036);
+    const padOuter = Math.round(minSide * 0.032);
+    const padInner = Math.round(minSide * 0.056);
     ctx.strokeStyle = '#c8a97e';
-    ctx.lineWidth = Math.max(3, widthPx * 0.0045);
+    ctx.lineWidth = Math.max(3, minSide * 0.007);
     ctx.strokeRect(padOuter, padOuter, widthPx - padOuter * 2, heightPx - padOuter * 2);
     ctx.strokeStyle = 'rgba(227,200,159,0.45)';
-    ctx.lineWidth = Math.max(1.5, widthPx * 0.0018);
+    ctx.lineWidth = Math.max(1.5, minSide * 0.0028);
     ctx.strokeRect(padInner, padInner, widthPx - padInner * 2, heightPx - padInner * 2);
 
-    const logoR = Math.round(Math.min(widthPx, heightPx) * 0.19);
+    const logoR = Math.round(minSide * 0.2);
     const logoCx = widthPx * 0.5;
-    const logoCy = heightPx * 0.41;
+    const logoCy = heightPx * 0.4;
     ctx.save();
     ctx.beginPath();
     ctx.arc(logoCx, logoCy, logoR, 0, Math.PI * 2);
     ctx.fillStyle = '#0d0a07';
     ctx.fill();
     ctx.strokeStyle = '#c8a97e';
-    ctx.lineWidth = Math.max(2, widthPx * 0.003);
+    ctx.lineWidth = Math.max(2, minSide * 0.005);
     ctx.stroke();
     ctx.clip();
     if (brandLogoImg && brandLogoImg.complete && brandLogoImg.naturalWidth > 0) {
@@ -170,17 +172,46 @@ function renderBacksideBase64(widthPx, heightPx, subtitle) {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = '#f4f1ea';
-    ctx.font = 'bold ' + Math.round(widthPx * 0.042) + 'px Georgia, serif';
-    ctx.fillText('MO SHOKU THERAPY', logoCx, logoCy + logoR + heightPx * 0.11);
+    ctx.font = 'bold ' + Math.round(minSide * 0.068) + 'px Georgia, serif';
+    ctx.fillText('MO SHOKU THERAPY', logoCx, logoCy + logoR + minSide * 0.14);
     ctx.fillStyle = '#c8a97e';
-    ctx.font = 'italic ' + Math.round(widthPx * 0.022) + 'px Georgia, serif';
-    ctx.fillText('Csend, egyensúly és valódi figyelem', logoCx, logoCy + logoR + heightPx * 0.19);
+    ctx.font = 'italic ' + Math.round(minSide * 0.036) + 'px Georgia, serif';
+    ctx.fillText('Csend, egyensúly és valódi figyelem', logoCx, logoCy + logoR + minSide * 0.23);
     if (subtitle) {
         ctx.fillStyle = '#e3c89f';
-        ctx.font = 'bold ' + Math.round(widthPx * 0.017) + 'px system-ui, sans-serif';
-        ctx.fillText(subtitle, logoCx, heightPx - padInner - heightPx * 0.065);
+        ctx.font = 'bold ' + Math.round(minSide * 0.028) + 'px system-ui, sans-serif';
+        ctx.fillText(subtitle, logoCx, heightPx - padInner - minSide * 0.075);
     }
+}
+
+function renderBacksideBase64(widthPx, heightPx, subtitle) {
+    const backCanvas = document.createElement('canvas');
+    drawBacksideOnCanvas(backCanvas, widthPx, heightPx, subtitle);
     return backCanvas.toDataURL('image/png').split(',')[1];
+}
+
+function getBacksideSpec(type) {
+    if (type === 'pass') return { w: 1240, h: 1748, sub: 'WWW.MOSHOKUTHERAPY.HU  •  +36 70 433 5545', file: 'moshoku-hatoldal-berlet-105x148mm-300dpi.png' };
+    if (type === 'voucher') return { w: 1748, h: 1240, sub: 'WWW.MOSHOKUTHERAPY.HU  •  +36 70 433 5545', file: 'moshoku-hatoldal-utalvany-148x105mm-300dpi.png' };
+    return { w: 1004, h: 650, sub: 'WWW.MOSHOKUTHERAPY.HU', file: 'moshoku-hatoldal-nevjegy-85x55mm-300dpi.png' };
+}
+
+function drawBacksidePreviewCanvas() {
+    const canvas = document.getElementById('backside-preview-canvas');
+    const typeSel = document.getElementById('backside-preview-type');
+    if (!canvas) return;
+    const spec = getBacksideSpec(typeSel ? typeSel.value : 'bizcard');
+    drawBacksideOnCanvas(canvas, spec.w, spec.h, spec.sub);
+}
+
+function getSelectedPrintQty(prefix) {
+    const sel = document.getElementById(prefix + '-select');
+    const cust = document.getElementById(prefix + '-custom');
+    if (!sel) return 0;
+    if (sel.value === 'custom') {
+        return Math.max(0, Math.min(200, Number(cust ? cust.value : 0) || 0));
+    }
+    return Math.max(0, Math.min(200, Number(sel.value) || 0));
 }
 
 document.addEventListener('DOMContentLoaded', function () {
@@ -188,6 +219,36 @@ document.addEventListener('DOMContentLoaded', function () {
         const el = document.getElementById(id);
         if (el) el.addEventListener('input', drawBizCardCanvas);
     });
+
+    ['print-qty-pass', 'print-qty-voucher', 'print-qty-bizcard'].forEach(function (prefix) {
+        const sel = document.getElementById(prefix + '-select');
+        const cust = document.getElementById(prefix + '-custom');
+        if (sel && cust) {
+            sel.addEventListener('change', function () {
+                cust.classList.toggle('hidden', sel.value !== 'custom');
+                if (sel.value === 'custom') cust.focus();
+            });
+        }
+    });
+
+    const backTypeSel = document.getElementById('backside-preview-type');
+    if (backTypeSel) {
+        backTypeSel.addEventListener('change', drawBacksidePreviewCanvas);
+    }
+
+    const backDownloadBtn = document.getElementById('backside-download-btn');
+    if (backDownloadBtn) {
+        backDownloadBtn.addEventListener('click', function () {
+            const canvas = document.getElementById('backside-preview-canvas');
+            if (!canvas) return;
+            drawBacksidePreviewCanvas();
+            const spec = getBacksideSpec(backTypeSel ? backTypeSel.value : 'bizcard');
+            const a = document.createElement('a');
+            a.href = canvas.toDataURL('image/png');
+            a.download = spec.file;
+            a.click();
+        });
+    }
 
     const bcDownloadBtn = document.getElementById('bizcard-download-btn');
     if (bcDownloadBtn) {
@@ -234,15 +295,15 @@ document.addEventListener('DOMContentLoaded', function () {
     const printGenerateAllBtn = document.getElementById('print-generate-all-btn');
     if (printGenerateAllBtn) {
         printGenerateAllBtn.addEventListener('click', async function () {
-            const qtyPass = Math.max(0, Math.min(200, Number(document.getElementById('print-qty-pass').value) || 0));
-            const qtyVoucher = Math.max(0, Math.min(200, Number(document.getElementById('print-qty-voucher').value) || 0));
-            const qtyBiz = Math.max(0, Math.min(200, Number(document.getElementById('print-qty-bizcard').value) || 0));
+            const qtyPass = getSelectedPrintQty('print-qty-pass');
+            const qtyVoucher = getSelectedPrintQty('print-qty-voucher');
+            const qtyBiz = getSelectedPrintQty('print-qty-bizcard');
             const vVal = '60 perces masszázs';
             const fb = document.getElementById('print-feedback');
 
             if (!qtyPass && !qtyVoucher && !qtyBiz) {
                 fb.className = 'alert alert-error';
-                fb.textContent = 'Adj meg legalább 1 darabot valamelyikből!';
+                fb.textContent = 'Válassz legalább 1 darabot valamelyikből!';
                 fb.classList.remove('hidden');
                 return;
             }
@@ -266,11 +327,11 @@ document.addEventListener('DOMContentLoaded', function () {
 
                 if (qtyPass > 0) {
                     const passCardCanvas = document.getElementById('pass-card-canvas');
-                    const passFolder = zip.folder('berletek');
+                    const passFolder = zip.folder('berletek-allo-105x148mm');
                     for (let i = 0; i < qtyPass; i++) {
                         const np = {
                             id: 'pass_' + Date.now() + '_p' + i,
-                            name: 'Átruházható bérlet #' + (i + 1),
+                            name: 'Érvényes egy 60 perces masszázsra',
                             email: '',
                             treatment: '60 perces masszázs',
                             total: 5,
@@ -288,12 +349,12 @@ document.addEventListener('DOMContentLoaded', function () {
 
                 if (qtyVoucher > 0) {
                     const voucherCardCanvas = document.getElementById('voucher-card-canvas');
-                    const voucherFolder = zip.folder('utalvanyok');
+                    const voucherFolder = zip.folder('utalvanyok-fekvo-148x105mm');
                     for (let j = 0; j < qtyVoucher; j++) {
                         const nv = {
                             id: 'vch_' + Date.now() + '_v' + j,
                             code: generateUniqueVoucherCode(),
-                            name: 'Átruházható utalvány',
+                            name: 'Érvényes egy 60 perces masszázsra',
                             email: '',
                             value: vVal,
                             used: false,
@@ -311,7 +372,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
                 if (qtyBiz > 0) {
                     const bizCardCanvas = document.getElementById('bizcard-canvas');
-                    const bizFolder = zip.folder('nevjegykartyak');
+                    const bizFolder = zip.folder('nevjegykartyak-85x55mm');
                     drawBizCardCanvas();
                     const bizBase64 = bizCardCanvas.toDataURL('image/png').split(',')[1];
                     for (let k = 0; k < qtyBiz; k++) {
@@ -321,8 +382,12 @@ document.addEventListener('DOMContentLoaded', function () {
                 }
 
                 const backFolder = zip.folder('hatoldalak');
-                if (qtyPass > 0 || qtyVoucher > 0) {
-                    backFolder.file('moshoku-hatoldal-180x100mm-300dpi.png', renderBacksideBase64(2126, 1181, 'WWW.MOSHOKUTHERAPY.HU  •  +36 70 433 5545'), { base64: true });
+                if (qtyPass > 0) {
+                    backFolder.file('moshoku-hatoldal-berlet-105x148mm-300dpi.png', renderBacksideBase64(1240, 1748, 'WWW.MOSHOKUTHERAPY.HU  •  +36 70 433 5545'), { base64: true });
+                    totalFiles++;
+                }
+                if (qtyVoucher > 0) {
+                    backFolder.file('moshoku-hatoldal-utalvany-148x105mm-300dpi.png', renderBacksideBase64(1748, 1240, 'WWW.MOSHOKUTHERAPY.HU  •  +36 70 433 5545'), { base64: true });
                     totalFiles++;
                 }
                 if (qtyBiz > 0) {
@@ -332,8 +397,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
                 if (changedState) {
                     saveState();
-                    renderPassesTab();
-                    renderVouchersTab();
+                    renderAll();
                 }
 
                 const zipBlob = await zip.generateAsync({ type: 'blob' });

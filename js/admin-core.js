@@ -121,6 +121,7 @@ brandLogoImg.addEventListener('load', function () {
     if (typeof activePassObj !== 'undefined' && activePassObj && typeof drawPassCardCanvas === 'function') drawPassCardCanvas(activePassObj);
     if (typeof activeVoucherObj !== 'undefined' && activeVoucherObj && typeof drawVoucherCardCanvas === 'function') drawVoucherCardCanvas(activeVoucherObj);
     if (typeof drawBizCardCanvas === 'function') drawBizCardCanvas();
+    if (typeof drawBacksidePreviewCanvas === 'function') drawBacksidePreviewCanvas();
 });
 
 function escapeHtml(str) {
@@ -172,30 +173,28 @@ function saveState() {
 }
 
 function switchAdminTab(targetId) {
+    if (targetId !== 'panel-qr' && typeof window.stopQrScanner === 'function') {
+        window.stopQrScanner();
+    }
     document.querySelectorAll('.tab-btn').forEach(function (b) { b.setAttribute('aria-selected', String(b.getAttribute('aria-controls') === targetId)); });
     document.querySelectorAll('[role="tabpanel"]').forEach(function (panel) { panel.classList.toggle('hidden', panel.id !== targetId); });
-    if (targetId === 'panel-bizcard' && typeof drawBizCardCanvas === 'function') drawBizCardCanvas();
+    if (targetId === 'panel-bizcard') {
+        if (typeof drawBizCardCanvas === 'function') drawBizCardCanvas();
+        if (typeof drawBacksidePreviewCanvas === 'function') drawBacksidePreviewCanvas();
+    }
 }
 
 function handleUrlQrParams() {
     try {
-        let search = window.location.search || '';
-        if (!search) {
-            search = sessionStorage.getItem('moshoku_pending_qr_search') || '';
-        }
-        const params = new URLSearchParams(search);
+        const params = new URLSearchParams(window.location.search || '');
         const voucherCode = params.get('voucher');
         const passId = params.get('pass');
-        if (voucherCode || passId) {
-            try { sessionStorage.removeItem('moshoku_pending_qr_search'); } catch (e) {}
-        }
         if (voucherCode) {
-            switchAdminTab('panel-vouchers');
-            if (typeof showVoucherCheckResult === 'function') showVoucherCheckResult(voucherCode);
+            switchAdminTab('panel-qr');
+            if (typeof window.showQrCheckResult === 'function') window.showQrCheckResult(voucherCode);
         } else if (passId) {
-            switchAdminTab('panel-passes');
-            const foundPass = (state.passes || []).find(function (p) { return p.id === passId; });
-            if (foundPass && typeof openPassCardModal === 'function') openPassCardModal(foundPass);
+            switchAdminTab('panel-qr');
+            if (typeof window.showQrCheckResult === 'function') window.showQrCheckResult('pass=' + passId);
         }
     } catch (e) {}
 }
@@ -210,6 +209,7 @@ function renderAll() {
     if (typeof renderPassesTab === 'function') renderPassesTab();
     if (typeof renderVouchersTab === 'function') renderVouchersTab();
     if (typeof drawBizCardCanvas === 'function') drawBizCardCanvas();
+    if (typeof drawBacksidePreviewCanvas === 'function') drawBacksidePreviewCanvas();
     renderStatsTab();
     loadSettingsForm();
 }
@@ -256,13 +256,16 @@ function renderQuickCalendar() {
     const quickCalGrid = document.getElementById('quick-calendar-grid');
     if (!quickCalGrid) return;
     quickCalGrid.innerHTML = '';
-    ['H', 'K', 'Sze', 'Cs', 'P', 'Szo', 'V'].forEach(function (dn) {
+    const todayStr = getTodayStr();
+    const weekdayNames = ['V', 'H', 'K', 'Sze', 'Cs', 'P', 'Szo'];
+    const todayParts = todayStr.split('-').map(Number);
+    const startDow = new Date(todayParts[0], todayParts[1] - 1, todayParts[2]).getDay();
+    for (let w = 0; w < 7; w++) {
         const h = document.createElement('div');
         h.className = 'cal-weekday';
-        h.textContent = dn;
+        h.textContent = weekdayNames[(startDow + w) % 7];
         quickCalGrid.appendChild(h);
-    });
-    const todayStr = getTodayStr();
+    }
     for (let i = 0; i < 14; i++) {
         const dStr = shiftDate(todayStr, i), isClosed = Boolean(state.closedDates[dStr]), isForceOpen = Boolean(state.openDates[dStr]), hasCustom = Boolean(state.customWindows[dStr]), isBookable = isForceOpen || (!isClosed && i < 7);
         const btn = document.createElement('button');
@@ -331,11 +334,73 @@ function openDetailModal(k) {
 }
 
 function renderStatsTab() {
-    const list = Object.values(state.bookings || {});
-    document.getElementById('stat-total-bookings').textContent = String(list.length);
-    document.getElementById('stat-est-revenue').textContent = (list.length * 11500).toLocaleString('hu-HU') + ' Ft';
-    document.getElementById('stat-pass-remaining').textContent = String(state.passes.reduce(function (s, p) { return s + (Number(p.remaining) || 0); }, 0));
-    document.getElementById('stat-pass-ratio').textContent = (list.length ? Math.round((list.filter(findPassForBooking).length / list.length) * 100) : 0) + '%';
+    const todayStr = getTodayStr();
+    const allBookings = Object.values(state.bookings || {}).filter(function (b) {
+        return b && !(b.notes && String(b.notes).indexOf('Automatikusan blokkolva') === 0);
+    });
+    const todayBookings = allBookings.filter(function (b) { return b.date === todayStr; });
+    const upcomingBookings = allBookings.filter(function (b) { return b.date && b.date >= todayStr; });
+
+    function extractPrice(treatmentStr) {
+        const m = String(treatmentStr || '').match(/(\d[\d\s]*)\s*Ft/i);
+        if (m) {
+            const num = parseInt(m[1].replace(/\s+/g, ''), 10);
+            if (!isNaN(num) && num > 0) return num;
+        }
+        return 11500;
+    }
+    const estRevenue = allBookings.reduce(function (sum, b) { return sum + extractPrice(b.treatment); }, 0);
+
+    const passes = state.passes || [];
+    const activePasses = passes.filter(function (p) { return (Number(p.remaining) || 0) > 0; });
+    const usedPasses = passes.filter(function (p) { return (Number(p.remaining) || 0) <= 0; });
+    const totalRemainingSessions = passes.reduce(function (s, p) { return s + Math.max(0, Number(p.remaining) || 0); }, 0);
+    const totalUsedSessions = passes.reduce(function (s, p) {
+        const tot = Math.max(0, Number(p.total) || 0);
+        const rem = Math.max(0, Number(p.remaining) || 0);
+        return s + Math.max(0, tot - rem);
+    }, 0);
+
+    const vouchers = state.vouchers || [];
+    const validVouchers = vouchers.filter(function (v) { return !v.used; });
+    const usedVouchers = vouchers.filter(function (v) { return Boolean(v.used); });
+
+    function setStatText(id, val) {
+        const el = document.getElementById(id);
+        if (el) el.textContent = String(val);
+    }
+
+    setStatText('stat-total-bookings', allBookings.length);
+    setStatText('stat-today-bookings', todayBookings.length);
+    setStatText('stat-upcoming-bookings', upcomingBookings.length);
+    setStatText('stat-est-revenue', estRevenue.toLocaleString('hu-HU') + ' Ft');
+
+    setStatText('stat-pass-total', passes.length);
+    setStatText('stat-pass-active', activePasses.length);
+    setStatText('stat-pass-used', usedPasses.length);
+    setStatText('stat-pass-remaining', totalRemainingSessions);
+    setStatText('stat-pass-sessions-used', totalUsedSessions);
+
+    setStatText('stat-voucher-total', vouchers.length);
+    setStatText('stat-voucher-valid', validVouchers.length);
+    setStatText('stat-voucher-used', usedVouchers.length);
+
+    const trListEl = document.getElementById('stat-treatments-list');
+    if (trListEl) {
+        if (!allBookings.length) {
+            trListEl.innerHTML = '<div class="empty-state" style="padding:12px;">Még nincs rögzített foglalás.</div>';
+        } else {
+            const counts = {};
+            allBookings.forEach(function (b) {
+                const key = (b.treatment || 'Egyéb kezelés').trim();
+                counts[key] = (counts[key] || 0) + 1;
+            });
+            const sorted = Object.keys(counts).sort(function (a, b) { return counts[b] - counts[a]; });
+            trListEl.innerHTML = sorted.map(function (name) {
+                return '<div class="detail-row"><div class="detail-label">' + escapeHtml(name) + '</div><div class="detail-val">' + counts[name] + ' db</div></div>';
+            }).join('');
+        }
+    }
 }
 
 function loadSettingsForm() {

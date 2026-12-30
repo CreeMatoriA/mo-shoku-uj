@@ -280,6 +280,21 @@ function renderQuickCalendar() {
     }
     const win = getWindowForDate(currentDate);
     document.getElementById('day-editor-title').textContent = 'Kiválasztott nap: ' + currentDate;
+    const diffSelected = Math.round((new Date(currentDate) - new Date(todayStr)) / 86400000);
+    const isSelectedBookable = Boolean(state.openDates[currentDate]) || (!state.closedDates[currentDate] && diffSelected < 7);
+    const statusBtn = document.getElementById('day-editor-status');
+    if (statusBtn) {
+        if (!isSelectedBookable) {
+            statusBtn.className = 'legend-item legend-red';
+            statusBtn.textContent = '✕ Zárva';
+        } else if (win.isCustom) {
+            statusBtn.className = 'legend-item legend-yellow';
+            statusBtn.textContent = '✓ Egyedi nyitva';
+        } else {
+            statusBtn.className = 'legend-item legend-green';
+            statusBtn.textContent = '✓ Nyitva';
+        }
+    }
     populateSelect(document.getElementById('day-custom-start'), START_OPTIONS, win.start);
     populateSelect(document.getElementById('day-custom-end'), END_OPTIONS, win.end);
     document.getElementById('day-custom-reset-btn').classList.toggle('hidden', !win.isCustom);
@@ -445,6 +460,10 @@ document.addEventListener('DOMContentLoaded', function () {
             const tpl = (state.settings && state.settings.cancelTemplate) || DEFAULT_CANCEL_TEMPLATE;
             const msg = tpl.replace(/\{NEV\}/g, booking.name || 'Vendég').replace(/\{DATUM\}/g, booking.date || '').replace(/\{IDO\}/g, booking.time || '').replace(/\{KEZELES\}/g, booking.treatment || 'masszázs');
             sendAutoEmail(booking.email, 'Moshoku Therapy — Időpont lemondása (' + booking.date + ' ' + booking.time + ')', msg);
+        }
+        if (booking && booking.date && booking.time && state.slotsByDate && state.slotsByDate[booking.date]) {
+            const w = getWindowForDate(booking.date);
+            state.slotsByDate[booking.date][booking.time] = isInsideWindow(booking.time, w.start, w.end) ? 'yellow' : 'red';
         }
         delete state.bookings[activeDetailKey];
         activeDetailKey = null;

@@ -19,7 +19,7 @@ function generateUniqueVoucherCode() {
 function drawVoucherQRPattern(ctx, ox, oy, size, dataText) {
     const fullUrl = String(dataText || '').indexOf('http') === 0
         ? dataText
-        : ('https://moshokutherapy.hu/?voucher=' + encodeURIComponent(dataText || ''));
+        : ('https://moshokutherapy.hu/admin.html?voucher=' + encodeURIComponent(dataText || ''));
     ctx.fillStyle = '#f8f5ee';
     ctx.fillRect(ox, oy, size, size);
     if (typeof window.qrcode !== 'function') {
@@ -158,7 +158,7 @@ function drawPassCardCanvas(p) {
     const pQrSize = 148, pQrX = W - 44 - pQrSize, pQrY = 44;
     ctx.fillStyle = '#f8f5ee'; ctx.fillRect(pQrX - 6, pQrY - 6, pQrSize + 12, pQrSize + 12);
     ctx.strokeStyle = '#c8a97e'; ctx.lineWidth = 2.5; ctx.strokeRect(pQrX - 6, pQrY - 6, pQrSize + 12, pQrSize + 12);
-    drawVoucherQRPattern(ctx, pQrX, pQrY, pQrSize, 'https://moshokutherapy.hu/?pass=' + encodeURIComponent(p.id || ''));
+    drawVoucherQRPattern(ctx, pQrX, pQrY, pQrSize, 'https://moshokutherapy.hu/admin.html?pass=' + encodeURIComponent(p.id || ''));
 
     ctx.textAlign = 'center'; ctx.fillStyle = '#c8a97e'; ctx.font = 'bold 11px system-ui, sans-serif'; ctx.fillText('ELLENŐRZÉS', pQrX + pQrSize / 2, pQrY + pQrSize + 18);
     ctx.restore();
@@ -286,7 +286,7 @@ function drawVoucherCardCanvas(v) {
     ctx.textAlign = 'center';
     ctx.fillStyle = '#c8a97e'; ctx.font = 'bold 12px system-ui, sans-serif'; ctx.fillText('EGYEDI KÓD', qrX + qrBox / 2, qrY + qrBox + 34);
     ctx.fillStyle = '#ffffff'; ctx.font = 'bold 20px monospace'; ctx.fillText(v.code, qrX + qrBox / 2, qrY + qrBox + 60);
-    ctx.fillStyle = '#b5bac4'; ctx.font = '11px system-ui, sans-serif'; ctx.fillText('moshokutherapy.hu/?voucher=' + v.code, qrX + qrBox / 2, qrY + qrBox + 82);
+    ctx.fillStyle = '#b5bac4'; ctx.font = '11px system-ui, sans-serif'; ctx.fillText('moshokutherapy.hu/admin.html?voucher=' + v.code, qrX + qrBox / 2, qrY + qrBox + 82);
 
     if (v.used) {
         ctx.save(); ctx.translate(W / 2, H / 2); ctx.rotate(-0.22);
@@ -312,7 +312,7 @@ function getVoucherEmailImage(v) {
 function openVoucherCardModal(v) {
     activeVoucherObj = v;
     drawVoucherCardCanvas(v);
-    const emailBody = 'Kedves ' + (v.name || 'Vendég') + '!\n\nElkészült az egyedi Mo Shoku Therapy ajándékutalványod!\n\n• Egyedi kód: ' + v.code + '\n• Beváltás: ' + v.value + '\n• Időpontfoglalás és ellenőrzés: https://moshokutherapy.hu/?voucher=' + v.code + '\n\nVárunk szeretettel,\nMo Shoku Therapy';
+    const emailBody = 'Kedves ' + (v.name || 'Vendég') + '!\n\nElkészült az egyedi Mo Shoku Therapy ajándékutalványod!\n\n• Egyedi kód: ' + v.code + '\n• Beváltás: ' + v.value + '\n• Időpontfoglalás és ellenőrzés: https://moshokutherapy.hu/admin.html?voucher=' + v.code + '\n\nVárunk szeretettel,\nMo Shoku Therapy';
     document.getElementById('voucher-email-to').value = v.email || '';
     document.getElementById('voucher-email-subject').value = 'Mo Shoku Therapy — Ajándékutalvány (' + v.code + ')';
     document.getElementById('voucher-email-body').value = emailBody;
@@ -403,7 +403,7 @@ document.addEventListener('DOMContentLoaded', function () {
             for (let i = 0; i < count; i++) {
                 const nv = { id: 'vch_' + Date.now() + '_' + i, code: generateUniqueVoucherCode(), name: vName || 'Átruházható utalvány', email: vEmail, value: vValue, used: false, usedAt: '', createdAt: Date.now() };
                 state.vouchers.unshift(nv); if (!firstCreated) firstCreated = nv;
-                if (vEmail && count === 1) sendAutoEmail(vEmail, 'Mo Shoku Therapy — Ajándékutalvány (' + nv.code + ')', 'Kedves ' + nv.name + '!\n\nElkészült az egyedi Mo Shoku Therapy ajándékutalványod!\n\n• Egyedi kód: ' + nv.code + '\n• Beváltás: ' + nv.value + '\n• Időpontfoglalás és ellenőrzés: https://moshokutherapy.hu/?voucher=' + nv.code + '\n\nVárunk szeretettel,\nMo Shoku Therapy', { pass_image: getVoucherEmailImage(nv) });
+                if (vEmail && count === 1) sendAutoEmail(vEmail, 'Mo Shoku Therapy — Ajándékutalvány (' + nv.code + ')', 'Kedves ' + nv.name + '!\n\nElkészült az egyedi Mo Shoku Therapy ajándékutalványod!\n\n• Egyedi kód: ' + nv.code + '\n• Beváltás: ' + nv.value + '\n• Időpontfoglalás és ellenőrzés: https://moshokutherapy.hu/admin.html?voucher=' + nv.code + '\n\nVárunk szeretettel,\nMo Shoku Therapy', { pass_image: getVoucherEmailImage(nv) });
             }
             saveState(); voucherForm.reset(); renderVouchersTab();
             const fb = document.getElementById('voucher-feedback');

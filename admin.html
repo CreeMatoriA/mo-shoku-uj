@@ -259,7 +259,7 @@
                 <button type="button" id="tab-btn-bookings" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-bookings">Foglalások</button>
                 <button type="button" id="tab-btn-passes" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-passes">Bérletek</button>
                 <button type="button" id="tab-btn-vouchers" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-vouchers">Ajándékutalványok</button>
-                <button type="button" id="tab-btn-bizcard" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-bizcard">Névjegykártya</button>
+                <button type="button" id="tab-btn-bizcard" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-bizcard">Nyomda</button>
                 <button type="button" id="tab-btn-stats" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-stats">Statisztika</button>
                 <button type="button" id="tab-btn-settings" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-settings">Beállítások</button>
             </div>
@@ -409,45 +409,45 @@
                         </div>
                         <div class="form-row-2">
                             <div class="form-group">
-                                <label for="voucher-value">Kezelés / Érték</label>
-                                <select id="voucher-value">
-                                    <option value="Teljes test svédmasszázs (60 perc)">Teljes test svédmasszázs (60 perc)</option>
-                                    <option value="Teljes test svédmasszázs (90 perc)">Teljes test svédmasszázs (90 perc)</option>
-                                    <option value="Shiatsu kezelés (60 perc)">Shiatsu kezelés (60 perc)</option>
-                                    <option value="Shiatsu kezelés (90 perc)">Shiatsu kezelés (90 perc)</option>
-                                    <option value="12 000 Ft értékű ajándékutalvány">12 000 Ft értékű ajándékutalvány</option>
-                                    <option value="15 000 Ft értékű ajándékutalvány">15 000 Ft értékű ajándékutalvány</option>
-                                    <option value="25 000 Ft értékű ajándékutalvány">25 000 Ft értékű ajándékutalvány</option>
-                                </select>
-                            </div>
-                            <div class="form-group">
-                                <label for="voucher-count">Darabszám (fizikai csomaghoz)</label>
-                                <select id="voucher-count">
-                                    <option value="1">1 db utalvány</option>
-                                    <option value="5">5 db előre generált utalvány</option>
-                                    <option value="10">10 db előre generált utalvány</option>
-                                </select>
-                            </div>
-                        </div>
-                        <button type="submit" class="btn btn-primary btn-sm">+ Ajándékutalvány generálása</button>
-                        <div id="voucher-feedback" class="alert alert-success hidden" role="status"></div>
-                    </form>
-                </div>
-
-                <!-- Utalványok táblázat -->
-                <div class="table-wrap">
-                    <table>
-                        <thead><tr><th>Egyedi kód</th><th>Tulajdonos / E-mail</th><th>Kezelés / Érték</th><th>Státusz</th><th>Műveletek</th></tr></thead>
-                        <tbody id="vouchers-tbody"></tbody>
-                    </table>
-                    <div id="vouchers-empty" class="empty-state hidden">Még nincs generált ajándékutalvány.</div>
-                </div>
-            </section>
-
-            <!-- ÚJ ÖNÁLLÓ FÜL: NÉVJEGYKÁRTYA -->
+            <!-- ÚJ ÖNÁLLÓ FÜL: NYOMDA (NÉVJEGYKÁRTYA + BÉRLET + UTALVÁNY 300 DPI CSOMAG) -->
             <section id="panel-bizcard" role="tabpanel" aria-labelledby="tab-btn-bizcard" class="hidden">
-                <h2 class="section-heading">Névjegykártya (Nyomdai 300 DPI)</h2>
-                <p class="section-desc">Szabványos EU névjegykártya méret (<strong>85 × 55 mm, 300 DPI — 1004 × 650 px</strong>), a megszokott fekete-arany dizájnnal, az új <code>logo.jpeg</code> logóval és a weboldalra mutató QR-kóddal.</p>
+                <h2 class="section-heading">Nyomda (300 DPI nyomdai minőség)</h2>
+                <p class="section-desc">Készíts teljes, tömörítetlen <strong>300 DPI PNG</strong> nyomdai fájlokat (nem 50 KB-os e-mail bélyegképeket!): <strong>névjegykártya (85 × 55 mm — 1004 × 650 px)</strong>, valamint <strong>egyedi QR-kódos bérlet és ajándékutalvány (180 × 100 mm — 2126 × 1181 px)</strong>.</p>
+
+                <div class="card" style="margin-bottom:20px; border: 1.5px solid var(--accent);">
+                    <h3 class="window-panel-title" style="margin-bottom:10px;">Egyedi nyomdai csomag generálása és letöltése</h3>
+                    <p style="font-size:0.86rem;color:var(--text-muted);margin-bottom:14px;">Add meg, hány darab egyedi QR-kódos bérletet, ajándékutalványt és névjegykártyát szeretnél. A generált bérletek és utalványok <strong>automatikusan bekerülnek a rendszerbe és a Firebase-be</strong>, majd teljes 300 DPI PNG minőségben letöltődnek.</p>
+                    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; align-items: end;">
+                        <div class="form-group" style="margin-bottom:0;">
+                            <label for="print-qty-pass">Egyedi bérlet (db)</label>
+                            <input type="number" id="print-qty-pass" value="0" min="0" max="50">
+                        </div>
+                        <div class="form-group" style="margin-bottom:0;">
+                            <label for="print-qty-voucher">Egyedi utalvány (db)</label>
+                            <input type="number" id="print-qty-voucher" value="0" min="0" max="50">
+                        </div>
+                        <div class="form-group" style="margin-bottom:0;">
+                            <label for="print-qty-bizcard">Névjegykártya (db)</label>
+                            <input type="number" id="print-qty-bizcard" value="1" min="0" max="10">
+                        </div>
+                        <div class="form-group" style="margin-bottom:0;">
+                            <label for="print-voucher-val">Utalvány kezelés / érték</label>
+                            <select id="print-voucher-val">
+                                <option value="Teljes test svédmasszázs (60 perc)">Svédmasszázs (60 perc)</option>
+                                <option value="Teljes test svédmasszázs (90 perc)">Svédmasszázs (90 perc)</option>
+                                <option value="Shiatsu kezelés (60 perc)">Shiatsu (60 perc)</option>
+                                <option value="Shiatsu kezelés (90 perc)">Shiatsu (90 perc)</option>
+                                <option value="12 000 Ft értékű ajándékutalvány">12 000 Ft utalvány</option>
+                                <option value="15 000 Ft értékű ajándékutalvány">15 000 Ft utalvány</option>
+                                <option value="25 000 Ft értékű ajándékutalvány">25 000 Ft utalvány</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div style="margin-top:14px; display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+                        <button type="button" id="print-generate-all-btn" class="btn btn-primary">Nyomdai fájlok legenerálása és letöltése (300 DPI PNG)</button>
+                    </div>
+                    <div id="print-feedback" class="alert alert-success hidden" role="status"></div>
+                </div>
 
                 <div class="settings-grid">
                     <div class="card">
@@ -1142,9 +1142,9 @@
 
                 const maxPerRow = Math.min(total, 5);
                 const rows = Math.ceil(total / maxPerRow);
-                const coinR = rows > 1 ? 34 : 46;
-                const gapX = rows > 1 ? 105 : 148;
-                const startY = rows > 1 ? 268 : 298;
+                const coinR = rows > 1 ? 30 : 38;
+                const gapX = rows > 1 ? 96 : 126;
+                const startY = rows > 1 ? 256 : 272;
 
                 for (let i = 0; i < total; i++) {
                     const row = Math.floor(i / maxPerRow);
@@ -1223,25 +1223,25 @@
                 ctx.textBaseline = 'alphabetic';
                 ctx.fillStyle = '#c8a97e';
                 ctx.font = '18px system-ui, sans-serif';
-                ctx.fillText('Tulajdonos', 175, 412);
-                ctx.fillText('Érvényes', 175, 444);
+                ctx.fillText('Tulajdonos', 68, 408);
+                ctx.fillText('Érvényes', 68, 440);
 
                 ctx.fillStyle = '#f4f1ea';
                 ctx.font = 'bold 20px Georgia, serif';
-                ctx.fillText(p.name || 'Vendég', 310, 412);
+                ctx.fillText(p.name || 'Vendég', 195, 408);
                 ctx.font = '19px system-ui, sans-serif';
-                ctx.fillText(expStr + ' (vásárlástól +6 hónap)', 310, 444);
+                ctx.fillText(expStr + ' (vásárlástól +6 hónap)', 195, 440);
 
-                // Valódi, helyben generált QR-kód a jobb alsó sarokban (moshokutherapy.hu/admin.html?pass=...)
-                const pQrSize = 130;
-                const pQrX = W - 36 - pQrSize;
-                const pQrY = H - 36 - pQrSize;
+                // Valódi, helyben generált QR-kód a jobb alsó sarokban (nem lóg rá semmire, vendégnek főoldalra mutat)
+                const pQrSize = 96;
+                const pQrX = W - 44 - pQrSize;
+                const pQrY = H - 44 - pQrSize;
                 ctx.fillStyle = '#f8f5ee';
-                ctx.fillRect(pQrX - 6, pQrY - 6, pQrSize + 12, pQrSize + 12);
+                ctx.fillRect(pQrX - 5, pQrY - 5, pQrSize + 10, pQrSize + 10);
                 ctx.strokeStyle = '#c8a97e';
                 ctx.lineWidth = 2;
-                ctx.strokeRect(pQrX - 6, pQrY - 6, pQrSize + 12, pQrSize + 12);
-                drawVoucherQRPattern(ctx, pQrX, pQrY, pQrSize, 'https://moshokutherapy.hu/admin.html?pass=' + encodeURIComponent(p.id || ''));
+                ctx.strokeRect(pQrX - 5, pQrY - 5, pQrSize + 10, pQrSize + 10);
+                drawVoucherQRPattern(ctx, pQrX, pQrY, pQrSize, 'https://moshokutherapy.hu/?pass=' + encodeURIComponent(p.id || ''));
 
                 ctx.restore();
             }
@@ -1387,7 +1387,7 @@
             function drawVoucherQRPattern(ctx, ox, oy, size, dataText) {
                 const fullUrl = String(dataText || '').indexOf('http') === 0
                     ? dataText
-                    : ('https://moshokutherapy.hu/admin.html?voucher=' + encodeURIComponent(dataText || ''));
+                    : ('https://moshokutherapy.hu/?voucher=' + encodeURIComponent(dataText || ''));
                 ctx.fillStyle = '#f8f5ee';
                 ctx.fillRect(ox, oy, size, size);
                 if (typeof window.qrcode !== 'function') {
@@ -1490,7 +1490,7 @@
                 ctx.fillStyle = '#ffffff'; ctx.font = 'bold 20px monospace';
                 ctx.fillText(v.code, qrX + qrBox / 2, qrY + qrBox + 60);
                 ctx.fillStyle = '#b5bac4'; ctx.font = '11px system-ui, sans-serif';
-                ctx.fillText('moshokutherapy.hu/admin.html?voucher=' + v.code, qrX + qrBox / 2, qrY + qrBox + 82);
+                ctx.fillText('moshokutherapy.hu/?voucher=' + v.code, qrX + qrBox / 2, qrY + qrBox + 82);
 
                 if (v.used) {
                     ctx.save();
@@ -1520,7 +1520,7 @@
                     'Elkészült az egyedi Mo Shoku Therapy ajándékutalványod!\n\n' +
                     '• Egyedi kód: ' + v.code + '\n' +
                     '• Beváltás: ' + v.value + '\n' +
-                    '• Időpontfoglalás és ellenőrzés: https://moshokutherapy.hu/admin.html?voucher=' + v.code + '\n\n' +
+                    '• Időpontfoglalás és ellenőrzés: https://moshokutherapy.hu/?voucher=' + v.code + '\n\n' +
                     'Várunk szeretettel,\nMo Shoku Therapy';
                 document.getElementById('voucher-email-to').value = v.email || '';
                 document.getElementById('voucher-email-subject').value = 'Mo Shoku Therapy — Ajándékutalvány (' + v.code + ')';
@@ -1616,7 +1616,7 @@
                                 'Elkészült az egyedi Mo Shoku Therapy ajándékutalványod!\n\n' +
                                 '• Egyedi kód: ' + nv.code + '\n' +
                                 '• Beváltás: ' + nv.value + '\n' +
-                                '• Időpontfoglalás és ellenőrzés: https://moshokutherapy.hu/admin.html?voucher=' + nv.code + '\n\n' +
+                                '• Időpontfoglalás és ellenőrzés: https://moshokutherapy.hu/?voucher=' + nv.code + '\n\n' +
                                 'Várunk szeretettel,\nMo Shoku Therapy',
                                 { pass_image: getVoucherEmailImage(nv) }
                             );
@@ -1773,6 +1773,89 @@
                     document.getElementById('bc-mailto-link').href = 'mailto:' + encodeURIComponent(to) + '?subject=' + encodeURIComponent('Mo Shoku Therapy — Névjegykártya minta') + '&body=' + encodeURIComponent(msg);
                     const fb = document.getElementById('bc-feedback');
                     fb.textContent = 'Minta elküldve a(z) ' + to + ' címre!';
+                    fb.classList.remove('hidden');
+                });
+            }
+
+            const printGenerateAllBtn = document.getElementById('print-generate-all-btn');
+            if (printGenerateAllBtn) {
+                printGenerateAllBtn.addEventListener('click', function () {
+                    const qtyPass = Math.max(0, Math.min(50, Number(document.getElementById('print-qty-pass').value) || 0));
+                    const qtyVoucher = Math.max(0, Math.min(50, Number(document.getElementById('print-qty-voucher').value) || 0));
+                    const qtyBiz = Math.max(0, Math.min(10, Number(document.getElementById('print-qty-bizcard').value) || 0));
+                    const vVal = document.getElementById('print-voucher-val').value;
+                    const fb = document.getElementById('print-feedback');
+
+                    if (!qtyPass && !qtyVoucher && !qtyBiz) {
+                        fb.className = 'alert alert-error';
+                        fb.textContent = 'Adj meg legalább 1 darabot valamelyikből!';
+                        fb.classList.remove('hidden');
+                        return;
+                    }
+
+                    const downloads = [];
+                    let changedState = false;
+
+                    for (let i = 0; i < qtyPass; i++) {
+                        const np = {
+                            id: 'pass_' + Date.now() + '_p' + i,
+                            name: 'Átruházható bérlet #' + (i + 1),
+                            email: '',
+                            treatment: 'Shiatsu / Masszázs',
+                            total: 5,
+                            remaining: 5,
+                            createdAt: Date.now()
+                        };
+                        state.passes.push(np);
+                        drawPassCardCanvas(np);
+                        downloads.push({ url: passCardCanvas.toDataURL('image/png'), name: 'moshoku-berlet-' + np.id + '-180x100mm-300dpi.png' });
+                        changedState = true;
+                    }
+
+                    for (let j = 0; j < qtyVoucher; j++) {
+                        const nv = {
+                            id: 'vch_' + Date.now() + '_v' + j,
+                            code: generateUniqueVoucherCode(),
+                            name: 'Átruházható utalvány',
+                            email: '',
+                            value: vVal,
+                            used: false,
+                            usedAt: '',
+                            createdAt: Date.now()
+                        };
+                        state.vouchers.unshift(nv);
+                        drawVoucherCardCanvas(nv);
+                        downloads.push({ url: voucherCardCanvas.toDataURL('image/png'), name: 'moshoku-utalvany-' + nv.code + '-180x100mm-300dpi.png' });
+                        changedState = true;
+                    }
+
+                    if (qtyBiz > 0) {
+                        drawBizCardCanvas();
+                        const bizUrl = bizCardCanvas.toDataURL('image/png');
+                        for (let k = 0; k < qtyBiz; k++) {
+                            downloads.push({ url: bizUrl, name: 'moshoku-nevjegykartya-' + (k + 1) + '-85x55mm-300dpi.png' });
+                        }
+                    }
+
+                    if (changedState) {
+                        saveState();
+                        renderPassesTab();
+                        renderVouchersTab();
+                    }
+
+                    downloads.forEach(function (item, idx) {
+                        setTimeout(function () {
+                            const a = document.createElement('a');
+                            a.href = item.url;
+                            a.download = item.name;
+                            document.body.appendChild(a);
+                            a.click();
+                            a.remove();
+                        }, idx * 250);
+                    });
+
+                    fb.className = 'alert alert-success';
+                    fb.textContent = 'Kész! ' + downloads.length + ' db teljes minőségű (300 DPI PNG) nyomdai fájl letöltése elindult (bérletek és utalványok elmentve a Firebase-be is).';
                     fb.classList.remove('hidden');
                 });
             }

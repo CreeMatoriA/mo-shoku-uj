@@ -6,7 +6,50 @@
     <title>Moshoku Therapy — Admin &amp; Időpontkezelő</title>
     <link rel="stylesheet" href="css/admin.css">
 </head>
-<!-- ... existing code ... -->
+<body>
+    <!-- ===== Bejelentkező képernyő ===== -->
+    <div id="login-screen" class="login-screen">
+        <div class="login-card">
+            <div class="login-brand">
+                <img src="logo.jpeg" alt="Moshoku Therapy logó" class="login-logo" onerror="this.style.display='none'">
+                <h1 class="login-title">Moshoku Therapy — Admin</h1>
+                <p class="login-sub">Jelentkezz be az időpontok, bérletek és utalványok kezeléséhez.</p>
+            </div>
+            <form id="login-form">
+                <div class="form-group">
+                    <label for="login-email">E-mail cím</label>
+                    <input type="email" id="login-email" autocomplete="username" placeholder="admin@moshokutherapy.hu" required>
+                </div>
+                <div class="form-group">
+                    <label for="login-password">Jelszó</label>
+                    <input type="password" id="login-password" autocomplete="current-password" placeholder="••••••••" required>
+                </div>
+                <label class="checkbox-row">
+                    <input type="checkbox" id="login-remember" checked>
+                    <span>Jegyezze meg a belépést ezen az eszközön</span>
+                </label>
+                <button type="submit" class="btn btn-primary" style="width:100%;">Belépés</button>
+                <div id="login-error" class="alert alert-error hidden" role="alert">Hibás e-mail cím vagy jelszó!</div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===== Fő admin felület ===== -->
+    <div id="admin-app" class="hidden">
+        <header class="admin-header">
+            <div class="header-inner">
+                <div class="brand">
+                    <img src="logo.jpeg" alt="Moshoku Therapy logó" class="brand-logo" onerror="this.style.display='none'">
+                    <div class="brand-title">MOSHOKU THERAPY — ADMIN</div>
+                </div>
+                <div class="header-actions">
+                    <button type="button" class="btn btn-sm" data-contrast-toggle aria-pressed="false">Kontrasztos nézet</button>
+                    <button type="button" id="logout-btn" class="btn btn-sm btn-danger">Kijelentkezés</button>
+                </div>
+            </div>
+        </header>
+
+        <main class="admin-main">
             <div class="tablist" role="tablist" aria-label="Adminisztrációs nézetek">
                 <button type="button" id="tab-btn-zones" class="tab-btn" role="tab" aria-selected="true" aria-controls="panel-zones">Időpontzóna</button>
                 <button type="button" id="tab-btn-bookings" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-bookings">Foglalások</button>
@@ -17,12 +60,159 @@
                 <button type="button" id="tab-btn-stats" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-stats">Statisztika</button>
                 <button type="button" id="tab-btn-settings" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-settings">Beállítások</button>
             </div>
-<!-- ... existing code ... -->
+
+            <!-- ===== 1. IDŐPONTZÓNA ===== -->
+            <section id="panel-zones" role="tabpanel" aria-labelledby="tab-btn-zones">
+                <h2 class="section-heading">Időpontzóna &amp; Naptárkezelő</h2>
+                <p class="section-desc">Állítsd be az alapértelmezett nyitvatartást, vagy zárd le / nyisd ki egyedi időablakkal az egyes napokat.</p>
+
+                <div class="legend-row">
+                    <span class="legend-item legend-green">✓ Nyitva (alap)</span>
+                    <span class="legend-item legend-red">✕ Zárva</span>
+                    <span class="legend-item legend-yellow">✓ Egyedi idővel nyitva</span>
+                </div>
+
+                <div class="cal-panel">
+                    <div class="cal-header">
+                        <h3 class="window-panel-title" style="margin-bottom:0;">Gyors naptár (mindig nyitva) — válassz napot</h3>
+                        <span class="cal-badge">Gördülő 7 napos ablak</span>
+                    </div>
+                    <div id="quick-calendar-grid" class="cal-grid" role="group" aria-label="Következő 14 nap"></div>
+                </div>
+
+                <div class="window-panel">
+                    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+                        <h3 id="day-editor-title" class="window-panel-title" style="margin-bottom:0;">Kiválasztott nap</h3>
+                        <button type="button" id="day-editor-status" class="legend-item legend-green" style="cursor:pointer;">✓ Nyitva</button>
+                    </div>
+
+                    <div class="form-row-3" style="align-items:end;margin-bottom:12px;">
+                        <div class="form-group" style="margin-bottom:0;">
+                            <label for="zone-date-input">Dátum ugrás</label>
+                            <input type="date" id="zone-date-input">
+                        </div>
+                        <div style="display:flex;gap:8px;">
+                            <button type="button" id="prev-day-btn" class="btn btn-sm" style="flex:1;">← Előző nap</button>
+                            <button type="button" id="next-day-btn" class="btn btn-sm" style="flex:1;">Következő nap →</button>
+                        </div>
+                        <button type="button" id="quick-manual-btn" class="btn btn-primary btn-sm">+ Kézi foglalás rögzítése</button>
+                    </div>
+
+                    <div style="border-top:1px solid var(--border);padding-top:14px;margin-top:8px;">
+                        <p style="font-size:0.86rem;color:var(--text-muted);margin-bottom:10px;">Egyedi nyitvatartás beállítása csak a kiválasztott napra:</p>
+                        <div class="form-row-3" style="align-items:end;">
+                            <div class="form-group" style="margin-bottom:0;">
+                                <label for="day-custom-start">Nyitás</label>
+                                <select id="day-custom-start"></select>
+                            </div>
+                            <div class="form-group" style="margin-bottom:0;">
+                                <label for="day-custom-end">Zárás</label>
+                                <select id="day-custom-end"></select>
+                            </div>
+                            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                                <button type="button" id="day-custom-save-btn" class="btn btn-primary btn-sm">Egyedi idő mentése</button>
+                                <button type="button" id="day-custom-reset-btn" class="btn btn-sm hidden">Visszaállítás</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="window-panel">
+                    <h3 class="window-panel-title">Alapértelmezett nyitvatartás (hétköznap &amp; hétvége)</h3>
+                    <div class="form-row-2">
+                        <div class="form-group">
+                            <label for="win-weekday-start">Hétköznap nyitás</label>
+                            <select id="win-weekday-start"></select>
+                        </div>
+                        <div class="form-group">
+                            <label for="win-weekday-end">Hétköznap zárás</label>
+                            <select id="win-weekday-end"></select>
+                        </div>
+                    </div>
+                    <div class="form-row-2">
+                        <div class="form-group">
+                            <label for="win-weekend-start">Hétvége nyitás</label>
+                            <select id="win-weekend-start"></select>
+                        </div>
+                        <div class="form-group">
+                            <label for="win-weekend-end">Hétvége zárás</label>
+                            <select id="win-weekend-end"></select>
+                        </div>
+                    </div>
+                    <button type="button" id="apply-window-btn" class="btn btn-primary">Alapértelmezett nyitvatartás mentése</button>
+                    <div id="window-feedback" class="alert alert-success hidden" role="status"></div>
+                </div>
+            </section>
+
+            <!-- ===== 2. FOGLALÁSOK ===== -->
+            <section id="panel-bookings" role="tabpanel" aria-labelledby="tab-btn-bookings" class="hidden">
+                <h2 class="section-heading">Foglalások</h2>
+                <p class="section-desc">Az online és kézzel rögzített időpontok listája.</p>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Időpont</th>
+                                <th>Vendég</th>
+                                <th>Kezelés</th>
+                                <th>Telefon</th>
+                                <th>Művelet</th>
+                            </tr>
+                        </thead>
+                        <tbody id="bookings-tbody"></tbody>
+                    </table>
+                    <div id="bookings-empty" class="empty-state hidden">Még nincs rögzített foglalás.</div>
+                </div>
+            </section>
+
+            <!-- ===== 3. BÉRLETEK ===== -->
             <section id="panel-passes" role="tabpanel" aria-labelledby="tab-btn-passes" class="hidden">
                 <h2 class="section-heading">Bérletek kezelése</h2>
                 <p class="section-desc">Rögzíts bérleteket (nyomdai képeslap álló méret: <strong>105 × 148 mm, 300 DPI — 1240 × 1748 px</strong>), vond le a felhasznált alkalmakat és küldj egyenleg-értesítő e-mailt egy kattintással.</p>
+
                 <div class="card" style="margin-bottom:20px;">
-<!-- ... existing code ... -->
+                    <form id="pass-form">
+                        <div class="form-row-2">
+                            <div class="form-group">
+                                <label for="pass-name">Vendég neve / megjegyzés</label>
+                                <input type="text" id="pass-name" placeholder="Pl. Kovács Anna" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="pass-email">E-mail cím (opcionális)</label>
+                                <input type="email" id="pass-email" placeholder="anna@pelda.hu">
+                            </div>
+                        </div>
+                        <div class="form-row-2">
+                            <div class="form-group">
+                                <label for="pass-treatment">Kezelés típusa</label>
+                                <input type="text" id="pass-treatment" value="60 perces masszázs" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="pass-total">Összes alkalom</label>
+                                <input type="number" id="pass-total" value="5" min="1" max="20" required>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Bérlet létrehozása</button>
+                    </form>
+                </div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Tulajdonos</th>
+                                <th>Kezelés</th>
+                                <th>Egyenleg</th>
+                                <th>Műveletek</th>
+                            </tr>
+                        </thead>
+                        <tbody id="passes-tbody"></tbody>
+                    </table>
+                    <div id="passes-empty" class="empty-state hidden">Még nincs aktív bérlet.</div>
+                </div>
+            </section>
+
+            <!-- ===== 4. AJÁNDÉKUTALVÁNYOK ===== -->
             <section id="panel-vouchers" role="tabpanel" aria-labelledby="tab-btn-vouchers" class="hidden">
                 <h2 class="section-heading">Ajándékutalványok</h2>
                 <p class="section-desc">Generálj egyedi, hamisíthatatlan QR-kódos ajándékutalványokat (nyomdai képeslap fekvő méret: <strong>148 × 105 mm, 300 DPI — 1748 × 1240 px</strong>) és küldd ki őket e-mailben. A QR-ellenőrzés és beváltás a külön <strong>QR-ellenőrzés</strong> fülön történik.</p>
@@ -35,10 +225,62 @@
                                 <input type="text" id="voucher-name" placeholder="Pl. Kovács Anna (üresen: Érvényes egy 60 perces masszázsra)">
                             </div>
                             <div class="form-group">
-<!-- ... existing code ... -->
+                                <label for="voucher-email">E-mail cím (opcionális)</label>
+                                <input type="email" id="voucher-email" placeholder="anna@pelda.hu">
+                            </div>
+                        </div>
+                        <div class="form-row-2">
+                            <div class="form-group">
+                                <label for="voucher-value">Kezelés / érték</label>
+                                <input type="text" id="voucher-value" value="60 perces masszázs" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="voucher-count">Darabszám</label>
+                                <input type="number" id="voucher-count" value="1" min="1" max="50" required>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Ajándékutalvány generálása</button>
+                        <div id="voucher-feedback" class="alert alert-success hidden" role="status"></div>
+                    </form>
+                </div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Kód</th>
+                                <th>Megajándékozott</th>
+                                <th>Érték</th>
+                                <th>Státusz</th>
+                                <th>Műveletek</th>
+                            </tr>
+                        </thead>
+                        <tbody id="vouchers-tbody"></tbody>
+                    </table>
+                    <div id="vouchers-empty" class="empty-state hidden">Még nincs érvényes ajándékutalvány.</div>
+                </div>
+
+                <details>
+                    <summary>Felhasznált utalványok (<span id="vouchers-used-count">0</span>)</summary>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Kód</th>
+                                    <th>Megajándékozott</th>
+                                    <th>Érték</th>
+                                    <th>Státusz</th>
+                                    <th>Műveletek</th>
+                                </tr>
+                            </thead>
+                            <tbody id="vouchers-used-tbody"></tbody>
+                        </table>
+                        <div id="vouchers-used-empty" class="empty-state hidden">Még nincs felhasznált utalvány.</div>
+                    </div>
                 </details>
             </section>
 
+            <!-- ===== 5. QR-ELLENŐRZÉS ===== -->
             <section id="panel-qr" role="tabpanel" aria-labelledby="tab-btn-qr" class="hidden">
                 <h2 class="section-heading">QR-kód ellenőrzés &amp; beváltás</h2>
                 <p class="section-desc">Olvasd be a vendég bérletén vagy ajándékutalványán lévő QR-kódot a telefonkamerával, vagy írd be kézzel az egyedi kódot. A rendszer automatikusan kinyeri az azonosítót, és azonnal mutatja az állapotot.</p>
@@ -66,6 +308,7 @@
                 </div>
             </section>
 
+            <!-- ===== 6. NYOMDA ===== -->
             <section id="panel-bizcard" role="tabpanel" aria-labelledby="tab-btn-bizcard" class="hidden">
                 <h2 class="section-heading">Nyomda (300 DPI nyomdai minőség)</h2>
                 <p class="section-desc">Készíts teljes, tömörítetlen <strong>300 DPI PNG</strong> nyomdai fájlokat: <strong>névjegykártya (85 × 55 mm — 1004 × 650 px)</strong>, <strong>álló képeslap bérlet (105 × 148 mm — 1240 × 1748 px)</strong> és <strong>fekvő képeslap ajándékutalvány (148 × 105 mm — 1748 × 1240 px)</strong>, a hozzájuk tartozó arany logós hátoldalakkal.</p>
@@ -172,6 +415,7 @@
                 </div>
             </section>
 
+            <!-- ===== 7. STATISZTIKA ===== -->
             <section id="panel-stats" role="tabpanel" aria-labelledby="tab-btn-stats" class="hidden">
                 <h2 class="section-heading">Statisztika és teljesítmény</h2>
                 <p class="section-desc">Élő összesítő a foglalásaidról, bérleteidről és ajándékutalványaidról.</p>
@@ -207,21 +451,145 @@
                     </div>
                 </div>
             </section>
-<!-- ... existing code ... -->
+
+            <!-- ===== 8. BEÁLLÍTÁSOK ===== -->
+            <section id="panel-settings" role="tabpanel" aria-labelledby="tab-btn-settings" class="hidden">
+                <h2 class="section-heading">Beállítások</h2>
+                <p class="section-desc">Alapvető stúdióadatok és e-mail sablonok.</p>
+                <div class="card">
+                    <form id="settings-form">
+                        <div class="form-row-2">
+                            <div class="form-group">
+                                <label for="set-email">Stúdió e-mail</label>
+                                <input type="email" id="set-email" value="info@moshokutherapy.hu">
+                            </div>
+                            <div class="form-group">
+                                <label for="set-phone">Telefonszám</label>
+                                <input type="text" id="set-phone" value="+36 70 433 5545">
+                            </div>
+                        </div>
+                        <div class="form-row-2">
+                            <div class="form-group">
+                                <label for="set-duration">Alap kezelési időtartam (perc)</label>
+                                <input type="number" id="set-duration" value="60" min="15" max="180">
+                            </div>
+                            <div class="form-group">
+                                <label for="set-cancel-hours">Lemondási határidő (óra)</label>
+                                <input type="number" id="set-cancel-hours" value="3" min="0" max="72">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="set-cancel-template">Lemondási e-mail sablon ({NEV}, {DATUM}, {IDO}, {KEZELES})</label>
+                            <textarea id="set-cancel-template"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Beállítások mentése</button>
+                        <div id="settings-saved-msg" class="alert alert-success hidden" role="status"></div>
+                    </form>
+                </div>
+            </section>
+        </main>
+
+        <footer class="admin-footer">
+            <p>&copy; 2026 Moshoku Therapy — Admin v2.1</p>
+        </footer>
+    </div>
+
+    <!-- Diszkrét verziószám -->
     <div style="position:fixed;left:10px;bottom:8px;z-index:180;font-size:0.72rem;font-weight:700;letter-spacing:0.06em;color:rgba(227,200,159,0.65);background:rgba(15,17,21,0.82);border:1px solid rgba(200,169,126,0.35);padding:2px 8px;border-radius:999px;pointer-events:none;" aria-label="Admin verziószáma">v2.1</div>
-<!-- ... existing code ... -->
+
+    <!-- ===== MODÁL: Kézi foglalás ===== -->
+    <div id="manual-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="manual-modal-title">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2 id="manual-modal-title" class="modal-title">Kézi foglalás rögzítése</h2>
+                <button type="button" class="btn btn-sm" data-close-modal="manual-modal">Bezárás ✕</button>
+            </div>
+            <form id="manual-form">
+                <div class="form-row-2">
+                    <div class="form-group"><label for="man-date">Dátum</label><input type="date" id="man-date" required></div>
+                    <div class="form-group"><label for="man-time">Időpont</label><select id="man-time" required></select></div>
+                </div>
+                <div class="form-group"><label for="man-name">Vendég neve</label><input type="text" id="man-name" required></div>
+                <div class="form-group"><label for="man-treatment">Kezelés</label><input type="text" id="man-treatment" value="Svédmasszázs – Teljes test (60 perc) – 11 500 Ft" required></div>
+                <div class="form-row-2">
+                    <div class="form-group"><label for="man-phone">Telefon</label><input type="tel" id="man-phone"></div>
+                    <div class="form-group"><label for="man-email">E-mail</label><input type="email" id="man-email"></div>
+                </div>
+                <div class="form-group"><label for="man-notes">Megjegyzés</label><textarea id="man-notes"></textarea></div>
+                <button type="submit" class="btn btn-primary" style="width:100%;">Foglalás mentése</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===== MODÁL: Foglalás részletek ===== -->
+    <div id="detail-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="detail-modal-title">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2 id="detail-modal-title" class="modal-title">Foglalás részletei</h2>
+                <button type="button" class="btn btn-sm" data-close-modal="detail-modal">Bezárás ✕</button>
+            </div>
+            <div id="detail-body" class="detail-list"></div>
+            <label class="checkbox-row">
+                <input type="checkbox" id="detail-send-email-check" checked>
+                <span>Lemondási e-mail küldése a vendégnek</span>
+            </label>
+            <div class="modal-actions">
+                <button type="button" id="detail-delete-btn" class="btn btn-danger btn-sm">Foglalás törlése / lemondása</button>
+            </div>
+            <div id="detail-confirm-box" class="inline-confirm hidden" role="alertdialog">
+                <span>Biztosan törlöd / lemondod ezt a foglalást?</span>
+                <div class="inline-confirm-btns">
+                    <button type="button" id="detail-confirm-yes" class="btn btn-sm btn-danger">Igen, törlöm</button>
+                    <button type="button" id="detail-confirm-no" class="btn btn-sm">Mégse</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== MODÁL: Bérletkártya (105×148 mm álló) ===== -->
     <div id="pass-card-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="pass-card-modal-title">
         <div class="modal-card" style="max-width:560px;">
-            <div class="modal-header"><h2 id="pass-card-modal-title" class="modal-title">Digitális bérletkártya (105×148 mm álló, 300 DPI)</h2><button type="button" class="btn btn-sm" data-close-modal="pass-card-modal">Bezárás ✕</button></div>
-            <div style="margin-bottom:16px;border-radius:12px;overflow:hidden;border:1px solid var(--accent);background:#090705;display:flex;justify-content:center;"><canvas id="pass-card-canvas" width="1240" height="1748" style="width:100%;max-width:340px;height:auto;display:block;"></canvas></div>
-            <div class="modal-actions" style="margin-bottom:16px;">
-<!-- ... existing code ... -->
+            <div class="modal-header">
+                <h2 id="pass-card-modal-title" class="modal-title">Digitális bérletkártya (105×148 mm álló, 300 DPI)</h2>
+                <button type="button" class="btn btn-sm" data-close-modal="pass-card-modal">Bezárás ✕</button>
+            </div>
+            <div style="margin-bottom:16px;border-radius:12px;overflow:hidden;border:1px solid var(--accent);background:#090705;display:flex;justify-content:center;">
+                <canvas id="pass-card-canvas" width="1240" height="1748" style="width:100%;max-width:340px;height:auto;display:block;"></canvas>
+            </div>
+            <div class="modal-actions">
+                <button type="button" id="pass-download-png-btn" class="btn btn-primary btn-sm">Letöltés PNG-ben (300 DPI)</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== MODÁL: Ajándékutalvány kártya (148×105 mm fekvő) ===== -->
     <div id="voucher-card-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="voucher-card-modal-title">
         <div class="modal-card" style="max-width:620px;">
-            <div class="modal-header"><h2 id="voucher-card-modal-title" class="modal-title">Ajándékutalvány (148×105 mm fekvő, 300 DPI)</h2><button type="button" class="btn btn-sm" data-close-modal="voucher-card-modal">Bezárás ✕</button></div>
-            <div style="margin-bottom:16px;border-radius:12px;overflow:hidden;border:1px solid var(--accent);"><canvas id="voucher-card-canvas" width="1748" height="1240" style="width:100%;height:auto;display:block;"></canvas></div>
+            <div class="modal-header">
+                <h2 id="voucher-card-modal-title" class="modal-title">Ajándékutalvány (148×105 mm fekvő, 300 DPI)</h2>
+                <button type="button" class="btn btn-sm" data-close-modal="voucher-card-modal">Bezárás ✕</button>
+            </div>
+            <div style="margin-bottom:16px;border-radius:12px;overflow:hidden;border:1px solid var(--accent);">
+                <canvas id="voucher-card-canvas" width="1748" height="1240" style="width:100%;height:auto;display:block;"></canvas>
+            </div>
             <div class="modal-actions" style="margin-bottom:16px;">
-<!-- ... existing code ... -->
+                <button type="button" id="voucher-download-png-btn" class="btn btn-primary btn-sm">Letöltés PNG-ben (300 DPI)</button>
+            </div>
+            <div style="border-top:1px solid var(--border);padding-top:14px;">
+                <div class="form-row-2">
+                    <div class="form-group"><label for="voucher-email-to">Címzett e-mail</label><input type="email" id="voucher-email-to"></div>
+                    <div class="form-group"><label for="voucher-email-subject">Tárgy</label><input type="text" id="voucher-email-subject"></div>
+                </div>
+                <div class="form-group"><label for="voucher-email-body">Üzenet</label><textarea id="voucher-email-body"></textarea></div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                    <button type="button" id="voucher-email-copy" class="btn btn-sm">Szöveg másolása</button>
+                    <a id="voucher-email-mailto" class="btn btn-sm" href="#">Megnyitás e-mail kliensben</a>
+                    <span id="voucher-email-copied" class="hidden" style="color:#6ef0a4;font-size:0.84rem;font-weight:700;">✓ Másolva!</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Külső könyvtárak -->
     <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>

@@ -557,71 +557,10 @@
             transition: opacity 0.35s ease;
         }
 
-        .card-tap-badge {
-            position: absolute;
-            top: 12px;
-            right: 12px;
-            z-index: 3;
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            padding: 5px 10px;
-            border-radius: 999px;
-            background: rgba(12, 12, 14, 0.82);
-            border: 1px solid rgba(227, 200, 159, 0.65);
-            color: var(--accent-bright);
-            font-size: 0.72rem;
-            font-weight: 700;
-            letter-spacing: 0.04em;
-            backdrop-filter: blur(6px);
-            -webkit-backdrop-filter: blur(6px);
-            pointer-events: none;
-            transition: opacity 0.25s ease;
-        }
-
-        .card:hover .card-tap-badge,
-        .card:focus-within .card-tap-badge,
-        .card.is-revealed .card-tap-badge {
-            opacity: 0;
-        }
-
         .card-gif-layer img {
             width: 100%;
             height: 100%;
             object-fit: cover;
-        }
-
-        .form-grid {
-            display: grid;
-            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-            gap: 12px;
-        }
-
-        @media (max-width: 600px) {
-            .form-grid { grid-template-columns: minmax(0, 1fr); }
-        }
-
-        .form-group { margin-bottom: 12px; min-width: 0; }
-        .form-group label {
-            display: block;
-            font-size: 0.78rem;
-            font-weight: 700;
-            letter-spacing: 0.05em;
-            text-transform: uppercase;
-            color: var(--accent);
-            margin-bottom: 5px;
-        }
-
-        .form-control {
-            width: 100%;
-            max-width: 100%;
-            min-width: 0;
-            min-height: 46px;
-            padding: 10px 14px;
-            border-radius: var(--radius-sm);
-            border: 1px solid rgba(255, 255, 255, 0.28);
-            background: rgba(20, 20, 24, 0.96);
-            color: #ffffff;
             display: block;
         }
 
@@ -965,11 +904,11 @@
 
         <section id="tab-kezelesek" class="page-section hidden">
             <h2 class="section-title">Kezelések és árak</h2>
+            <p class="section-lead">Minden kezelésből egyetlen kártyát látsz — vidd rá az egeret (vagy koppints rá) az összes választható időtartamhoz és árhoz.</p>
 
             <div class="cards-grid">
                 <article class="card">
                     <div class="card-gif-layer">
-                        <span class="card-tap-badge" aria-hidden="true">Árak &amp; részletek ↗</span>
                         <img src="svedgif.gif" alt="Svédmasszázs" onerror="this.style.display='none'">
                         <div class="card-gif-caption"><h3>Svédmasszázs</h3><span>30 / 60 / 90 perc</span></div>
                     </div>
@@ -996,7 +935,6 @@
 
                 <article class="card">
                     <div class="card-gif-layer">
-                        <span class="card-tap-badge" aria-hidden="true">Árak &amp; részletek ↗</span>
                         <img src="triggergif.gif" alt="Trigger pont masszázs" onerror="this.style.display='none'">
                         <div class="card-gif-caption"><h3>Trigger pont masszázs</h3><span>30 / 60 / 90 perc</span></div>
                     </div>
@@ -1023,7 +961,6 @@
 
                 <article class="card">
                     <div class="card-gif-layer">
-                        <span class="card-tap-badge" aria-hidden="true">Árak &amp; részletek ↗</span>
                         <img src="shiatsugif.gif" alt="Shiatsu kezelés" onerror="this.style.display='none'">
                         <div class="card-gif-caption"><h3>Shiatsu kezelés</h3><span>60 / 90 perc</span></div>
                     </div>
@@ -1046,7 +983,6 @@
 
                 <article class="card">
                     <div class="card-gif-layer">
-                        <span class="card-tap-badge" aria-hidden="true">Árak &amp; részletek ↗</span>
                         <img src="talpgif.gif" alt="Talpreflexológia" onerror="this.style.display='none'">
                         <div class="card-gif-caption"><h3>Talpreflexológia</h3><span>45 perc</span></div>
                     </div>
@@ -1063,7 +999,6 @@
 
                 <article class="card">
                     <div class="card-gif-layer">
-                        <span class="card-tap-badge" aria-hidden="true">Árak &amp; részletek ↗</span>
                         <img src="managergif.gif" alt="Manager / Irodai / Székes masszázs" onerror="this.style.display='none'">
                         <div class="card-gif-caption"><h3>Manager / Irodai</h3><span>30 perc</span></div>
                     </div>
@@ -1080,7 +1015,6 @@
 
                 <article class="card">
                     <div class="card-gif-layer">
-                        <span class="card-tap-badge" aria-hidden="true">Árak &amp; részletek ↗</span>
                         <img src="champigif.gif" alt="Champi – Fej- és hátmasszázs" onerror="this.style.display='none'">
                         <div class="card-gif-caption"><h3>Champi – Fej &amp; hát</h3><span>60 perc</span></div>
                     </div>
@@ -1193,9 +1127,6 @@
     <footer class="site-footer">
         <p>&copy; 2026 Mo Shoku Therapy • 1143 Budapest, Hungária körút 35.</p>
     </footer>
-
-    <!-- Diszkrét verziószám a bal alsó sarokban (gyorsítótár-ellenőrzéshez) -->
-    <div style="position:fixed;left:10px;bottom:8px;z-index:180;font-size:0.72rem;font-weight:700;letter-spacing:0.06em;color:rgba(227,200,159,0.55);background:rgba(12,12,14,0.72);border:1px solid rgba(200,169,126,0.28);padding:2px 8px;border-radius:999px;pointer-events:none;" aria-label="Oldal verziószáma">v1.2</div>
 
     <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
     <script type="module">

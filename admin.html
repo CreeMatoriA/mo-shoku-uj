@@ -399,6 +399,16 @@
                     <form id="voucher-form">
                         <div class="form-row-2">
                             <div class="form-group">
+                                <label for="voucher-name">Megajándékozott neve (opcionális előre gyártáshoz)</label>
+                                <input type="text" id="voucher-name" placeholder="Pl. Kovács Anna (vagy üresen: Átruházható)">
+                            </div>
+                            <div class="form-group">
+                                <label for="voucher-email">E-mail cím (opcionális — ha megadod, kiküldi!)</label>
+                                <input type="email" id="voucher-email" placeholder="anna@pelda.hu">
+                            </div>
+                        </div>
+                        <div class="form-row-2">
+                            <div class="form-group">
                                 <label for="voucher-value">Kezelés / Érték</label>
                                 <select id="voucher-value">
                                     <option value="Teljes test svédmasszázs (60 perc)">Teljes test svédmasszázs (60 perc)</option>
@@ -425,7 +435,8 @@
                     </form>
                 </div>
 
-                <div class="table-wrap">
+                <h3 class="window-panel-title" style="margin-bottom:10px;">Érvényes ajándékutalványok</h3>
+                <div class="table-wrap" style="margin-bottom:18px;">
                     <table>
                         <thead>
                             <tr>
@@ -438,8 +449,29 @@
                         </thead>
                         <tbody id="vouchers-tbody"></tbody>
                     </table>
-                    <div id="vouchers-empty" class="empty-state hidden">Még nincs generált ajándékutalvány.</div>
+                    <div id="vouchers-empty" class="empty-state hidden">Még nincs érvényes ajándékutalvány.</div>
                 </div>
+
+                <details class="card" style="padding:14px 18px;">
+                    <summary style="cursor:pointer;font-weight:700;color:var(--text-muted);font-size:0.95rem;list-style:revert;">
+                        Felhasznált ajándékutalványok (<span id="vouchers-used-count">0</span> db) — kattints a kinyitáshoz
+                    </summary>
+                    <div class="table-wrap" style="margin-top:14px;">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Egyedi kód</th>
+                                    <th>Tulajdonos / E-mail</th>
+                                    <th>Kezelés / Érték</th>
+                                    <th>Státusz</th>
+                                    <th>Műveletek</th>
+                                </tr>
+                            </thead>
+                            <tbody id="vouchers-used-tbody"></tbody>
+                        </table>
+                        <div id="vouchers-used-empty" class="empty-state hidden">Még nincs felhasznált ajándékutalvány.</div>
+                    </div>
+                </details>
             </section>
 
             <!-- ÚJ ÖNÁLLÓ FÜL: NYOMDA (NÉVJEGYKÁRTYA + BÉRLET + UTALVÁNY 300 DPI CSOMAG) -->
@@ -463,27 +495,8 @@
                             <label for="print-qty-bizcard">Névjegykártya (db)</label>
                             <input type="number" id="print-qty-bizcard" value="1" min="0" max="200">
                         </div>
-                        <div class="form-group" style="margin-bottom:0;">
-                            <label for="print-qty-voucher">Egyedi utalvány (db)</label>
-                            <input type="number" id="print-qty-voucher" value="0" min="0" max="50">
-                        </div>
-                        <div class="form-group" style="margin-bottom:0;">
-                            <label for="print-qty-bizcard">Névjegykártya (db)</label>
-                            <input type="number" id="print-qty-bizcard" value="1" min="0" max="10">
-                        </div>
-                        <div class="form-group" style="margin-bottom:0;">
-                            <label for="print-voucher-val">Utalvány kezelés / érték</label>
-                            <select id="print-voucher-val">
-                                <option value="Teljes test svédmasszázs (60 perc)">Svédmasszázs (60 perc)</option>
-                                <option value="Teljes test svédmasszázs (90 perc)">Svédmasszázs (90 perc)</option>
-                                <option value="Shiatsu kezelés (60 perc)">Shiatsu (60 perc)</option>
-                                <option value="Shiatsu kezelés (90 perc)">Shiatsu (90 perc)</option>
-                                <option value="12 000 Ft értékű ajándékutalvány">12 000 Ft utalvány</option>
-                                <option value="15 000 Ft értékű ajándékutalvány">15 000 Ft utalvány</option>
-                                <option value="25 000 Ft értékű ajándékutalvány">25 000 Ft utalvány</option>
-                            </select>
-                        </div>
                     </div>
+                    <p style="font-size:0.82rem;color:var(--accent);margin-top:10px;">Minden nyomtatásra generált bérlet és ajándékutalvány egységesen <strong>60 perces masszázsra</strong> érvényes, és automatikusan bekerül a Bérletek / Ajándékutalványok fülbe.</p>
                     <div style="margin-top:14px; display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
                         <button type="button" id="print-generate-all-btn" class="btn btn-primary">Nyomdai fájlok legenerálása és letöltése (300 DPI PNG)</button>
                     </div>
@@ -1675,11 +1688,22 @@
             }
             function renderVouchersTab() {
                 const tbody = document.getElementById('vouchers-tbody'), empty = document.getElementById('vouchers-empty');
+                const usedTbody = document.getElementById('vouchers-used-tbody'), usedEmpty = document.getElementById('vouchers-used-empty');
+                const usedCountEl = document.getElementById('vouchers-used-count');
                 if (!tbody || !empty) return;
                 tbody.innerHTML = '';
-                if (!state.vouchers || !state.vouchers.length) { empty.classList.remove('hidden'); return; }
-                empty.classList.add('hidden');
-                state.vouchers.forEach(function (v, idx) {
+                if (usedTbody) usedTbody.innerHTML = '';
+                const list = state.vouchers || [];
+                const validList = [];
+                const usedList = [];
+                list.forEach(function (v, idx) {
+                    if (v.used) usedList.push({ v: v, idx: idx });
+                    else validList.push({ v: v, idx: idx });
+                });
+                if (usedCountEl) usedCountEl.textContent = String(usedList.length);
+
+                function appendVoucherRow(targetBody, item) {
+                    const v = item.v, idx = item.idx;
                     const tr = document.createElement('tr');
                     const badge = v.used
                         ? '<span class="voucher-badge voucher-badge-used">✕ Felhasználva (' + escapeHtml(v.usedAt || '') + ')</span>'
@@ -1697,6 +1721,21 @@
                         checkBtn.addEventListener('click', function () { showVoucherCheckResult(v.code); voucherCheckResult.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
                         td.appendChild(checkBtn);
                     }
+                    const delBtn = document.createElement('button'); delBtn.className = 'btn btn-sm btn-danger'; delBtn.textContent = 'Törlés';
+                    delBtn.addEventListener('click', function () { state.vouchers.splice(idx, 1); saveState(); renderVouchersTab(); });
+                    td.appendChild(delBtn);
+                    tr.appendChild(td);
+                    targetBody.appendChild(tr);
+                }
+
+                if (!validList.length) { empty.classList.remove('hidden'); }
+                else { empty.classList.add('hidden'); validList.forEach(function (item) { appendVoucherRow(tbody, item); }); }
+
+                if (usedTbody && usedEmpty) {
+                    if (!usedList.length) { usedEmpty.classList.remove('hidden'); }
+                    else { usedEmpty.classList.add('hidden'); usedList.forEach(function (item) { appendVoucherRow(usedTbody, item); }); }
+                }
+            }
                     const delBtn = document.createElement('button'); delBtn.className = 'btn btn-sm btn-danger'; delBtn.textContent = 'Törlés';
                     delBtn.addEventListener('click', function () { state.vouchers.splice(idx, 1); saveState(); renderVouchersTab(); });
                     td.appendChild(delBtn);
@@ -1825,7 +1864,7 @@
                     const qtyPass = Math.max(0, Math.min(200, Number(document.getElementById('print-qty-pass').value) || 0));
                     const qtyVoucher = Math.max(0, Math.min(200, Number(document.getElementById('print-qty-voucher').value) || 0));
                     const qtyBiz = Math.max(0, Math.min(200, Number(document.getElementById('print-qty-bizcard').value) || 0));
-                    const vVal = document.getElementById('print-voucher-val').value;
+                    const vVal = '60 perces masszázs';
                     const fb = document.getElementById('print-feedback');
 
                     if (!qtyPass && !qtyVoucher && !qtyBiz) {
@@ -1859,7 +1898,7 @@
                                     id: 'pass_' + Date.now() + '_p' + i,
                                     name: 'Átruházható bérlet #' + (i + 1),
                                     email: '',
-                                    treatment: 'Shiatsu / Masszázs',
+                                    treatment: '60 perces masszázs',
                                     total: 5,
                                     remaining: 5,
                                     createdAt: Date.now()

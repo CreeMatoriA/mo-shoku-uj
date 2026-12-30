@@ -9,6 +9,11 @@
             try {
                 var p = new URLSearchParams(window.location.search);
                 if (p.has('voucher') || p.has('pass')) {
+                    var isAuth = sessionStorage.getItem('moshoku_admin_auth_v1') === '1' || localStorage.getItem('moshoku_admin_auth_v1') === '1';
+                    if (!isAuth) {
+                        window.location.replace('./index.html');
+                        return;
+                    }
                     sessionStorage.setItem('moshoku_pending_qr_search', window.location.search);
                 }
             } catch (e) {}

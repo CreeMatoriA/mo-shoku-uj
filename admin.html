@@ -589,6 +589,9 @@
         </footer>
     </div>
 
+    <!-- Diszkrét verziószám a bal alsó sarokban (gyorsítótár-ellenőrzéshez) -->
+    <div style="position:fixed;left:10px;bottom:8px;z-index:180;font-size:0.72rem;font-weight:700;letter-spacing:0.06em;color:rgba(227,200,159,0.65);background:rgba(15,17,21,0.82);border:1px solid rgba(200,169,126,0.35);padding:2px 8px;border-radius:999px;pointer-events:none;" aria-label="Admin verziószáma">v1.1</div>
+
     <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
@@ -1197,9 +1200,9 @@
 
                 const maxPerRow = Math.min(total, 5);
                 const rows = Math.ceil(total / maxPerRow);
-                const coinR = rows > 1 ? 30 : 38;
-                const gapX = rows > 1 ? 96 : 126;
-                const startY = rows > 1 ? 256 : 272;
+                const coinR = rows > 1 ? 28 : 34;
+                const gapX = rows > 1 ? 92 : 118;
+                const startY = rows > 1 ? 248 : 264;
 
                 for (let i = 0; i < total; i++) {
                     const row = Math.floor(i / maxPerRow);
@@ -1287,16 +1290,21 @@
                 ctx.font = '19px system-ui, sans-serif';
                 ctx.fillText(expStr + ' (vásárlástól +6 hónap)', 195, 440);
 
-                // Valódi, helyben generált QR-kód a jobb alsó sarokban (nem lóg rá semmire, vendégnek főoldalra mutat)
-                const pQrSize = 96;
+                // Valódi, nagyobb QR-kód a jobb felső sarokban (nem lóg rá semmire, messzebbről is olvasható)
+                const pQrSize = 148;
                 const pQrX = W - 44 - pQrSize;
-                const pQrY = H - 44 - pQrSize;
+                const pQrY = 44;
                 ctx.fillStyle = '#f8f5ee';
-                ctx.fillRect(pQrX - 5, pQrY - 5, pQrSize + 10, pQrSize + 10);
+                ctx.fillRect(pQrX - 6, pQrY - 6, pQrSize + 12, pQrSize + 12);
                 ctx.strokeStyle = '#c8a97e';
-                ctx.lineWidth = 2;
-                ctx.strokeRect(pQrX - 5, pQrY - 5, pQrSize + 10, pQrSize + 10);
+                ctx.lineWidth = 2.5;
+                ctx.strokeRect(pQrX - 6, pQrY - 6, pQrSize + 12, pQrSize + 12);
                 drawVoucherQRPattern(ctx, pQrX, pQrY, pQrSize, 'https://moshokutherapy.hu/?pass=' + encodeURIComponent(p.id || ''));
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#c8a97e';
+                ctx.font = 'bold 11px system-ui, sans-serif';
+                ctx.fillText('ELLENŐRZÉS', pQrX + pQrSize / 2, pQrY + pQrSize + 18);
 
                 ctx.restore();
             }
@@ -1328,15 +1336,6 @@
                     document.getElementById('pass-modal-confirm-yes').addEventListener('click', function () {
                         if (p.remaining > 0) {
                             p.remaining--;
-                            sendAutoEmail(
-                                p.email,
-                                'Mo Shoku Therapy — Bérlet egyenleg frissítve (' + p.remaining + '/' + p.total + ')',
-                                'Kedves ' + p.name + '!\n\n' +
-                                'Levontunk 1 alkalmat a(z) ' + p.treatment + ' bérletedből.\n\n' +
-                                '• Hátralévő alkalmak száma: ' + p.remaining + ' / ' + p.total + '.\n\n' +
-                                'Köszönjük, hogy minket választottál!\nMo Shoku Therapy',
-                                { pass_image: getPassCardEmailImage(p) }
-                            );
                             saveState();
                             renderAll();
                             openPassCardModal(p);
@@ -1453,7 +1452,7 @@
                     ctx.fillText('QR hiba', ox + size / 2, oy + size / 2);
                     return;
                 }
-                const qr = window.qrcode(0, 'M');
+                const qr = window.qrcode(0, 'L');
                 qr.addData(fullUrl);
                 qr.make();
                 const count = qr.getModuleCount();
@@ -1935,6 +1934,88 @@
                                 bizFolder.file('moshoku-nevjegykartya-' + String(k + 1).padStart(3, '0') + '-85x55mm-300dpi.png', bizBase64, { base64: true });
                                 totalFiles++;
                             }
+                        }
+
+                        // Egységes prémium logós hátoldal generálása kétoldalas nyomtatáshoz
+                        function renderBacksideBase64(widthPx, heightPx, subtitle) {
+                            const backCanvas = document.createElement('canvas');
+                            backCanvas.width = widthPx;
+                            backCanvas.height = heightPx;
+                            const ctx = backCanvas.getContext('2d');
+                            const bgGrad = ctx.createRadialGradient(widthPx * 0.5, heightPx * 0.5, widthPx * 0.05, widthPx * 0.5, heightPx * 0.5, widthPx * 0.72);
+                            bgGrad.addColorStop(0, '#231b12');
+                            bgGrad.addColorStop(0.55, '#120e09');
+                            bgGrad.addColorStop(1, '#080604');
+                            ctx.fillStyle = bgGrad;
+                            ctx.fillRect(0, 0, widthPx, heightPx);
+
+                            ctx.save();
+                            ctx.strokeStyle = 'rgba(200,169,126,0.06)';
+                            ctx.lineWidth = Math.max(1, widthPx * 0.0015);
+                            const step = Math.round(widthPx / 18);
+                            for (let x = 0; x < widthPx; x += step) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, heightPx); ctx.stroke(); }
+                            for (let y = 0; y < heightPx; y += step) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(widthPx, y); ctx.stroke(); }
+                            ctx.restore();
+
+                            const padOuter = Math.round(widthPx * 0.02);
+                            const padInner = Math.round(widthPx * 0.036);
+                            ctx.strokeStyle = '#c8a97e';
+                            ctx.lineWidth = Math.max(3, widthPx * 0.0045);
+                            ctx.strokeRect(padOuter, padOuter, widthPx - padOuter * 2, heightPx - padOuter * 2);
+                            ctx.strokeStyle = 'rgba(227,200,159,0.45)';
+                            ctx.lineWidth = Math.max(1.5, widthPx * 0.0018);
+                            ctx.strokeRect(padInner, padInner, widthPx - padInner * 2, heightPx - padInner * 2);
+
+                            const logoR = Math.round(Math.min(widthPx, heightPx) * 0.19);
+                            const logoCx = widthPx * 0.5;
+                            const logoCy = heightPx * 0.41;
+                            ctx.save();
+                            ctx.beginPath();
+                            ctx.arc(logoCx, logoCy, logoR, 0, Math.PI * 2);
+                            ctx.fillStyle = '#0d0a07';
+                            ctx.fill();
+                            ctx.strokeStyle = '#c8a97e';
+                            ctx.lineWidth = Math.max(2, widthPx * 0.003);
+                            ctx.stroke();
+                            ctx.clip();
+                            if (brandLogoImg && brandLogoImg.complete && brandLogoImg.naturalWidth > 0) {
+                                ctx.drawImage(brandLogoImg, logoCx - logoR, logoCy - logoR, logoR * 2, logoR * 2);
+                            } else {
+                                ctx.fillStyle = '#f4f1ea';
+                                ctx.beginPath();
+                                ctx.arc(logoCx, logoCy, logoR * 0.88, 0, Math.PI * 2);
+                                ctx.fill();
+                                ctx.fillStyle = '#0f1115';
+                                ctx.beginPath();
+                                ctx.arc(logoCx, logoCy, logoR * 0.88, Math.PI * 0.5, Math.PI * 1.5);
+                                ctx.fill();
+                            }
+                            ctx.restore();
+
+                            ctx.textAlign = 'center';
+                            ctx.textBaseline = 'middle';
+                            ctx.fillStyle = '#f4f1ea';
+                            ctx.font = 'bold ' + Math.round(widthPx * 0.042) + 'px Georgia, serif';
+                            ctx.fillText('MO SHOKU THERAPY', logoCx, logoCy + logoR + heightPx * 0.11);
+                            ctx.fillStyle = '#c8a97e';
+                            ctx.font = 'italic ' + Math.round(widthPx * 0.022) + 'px Georgia, serif';
+                            ctx.fillText('Csend, egyensúly és valódi figyelem', logoCx, logoCy + logoR + heightPx * 0.19);
+                            if (subtitle) {
+                                ctx.fillStyle = '#e3c89f';
+                                ctx.font = 'bold ' + Math.round(widthPx * 0.017) + 'px system-ui, sans-serif';
+                                ctx.fillText(subtitle, logoCx, heightPx - padInner - heightPx * 0.065);
+                            }
+                            return backCanvas.toDataURL('image/png').split(',')[1];
+                        }
+
+                        const backFolder = zip.folder('hatoldalak');
+                        if (qtyPass > 0 || qtyVoucher > 0) {
+                            backFolder.file('moshoku-hatoldal-180x100mm-300dpi.png', renderBacksideBase64(2126, 1181, 'WWW.MOSHOKUTHERAPY.HU  •  +36 70 433 5545'), { base64: true });
+                            totalFiles++;
+                        }
+                        if (qtyBiz > 0) {
+                            backFolder.file('moshoku-hatoldal-nevjegy-85x55mm-300dpi.png', renderBacksideBase64(1004, 650, 'WWW.MOSHOKUTHERAPY.HU'), { base64: true });
+                            totalFiles++;
                         }
 
                         if (changedState) {

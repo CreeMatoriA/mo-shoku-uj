@@ -9,10 +9,7 @@
             try {
                 var p = new URLSearchParams(window.location.search);
                 if (p.has('voucher') || p.has('pass')) {
-                    var isAdmin = sessionStorage.getItem('moshoku_admin_auth_v1') === '1' || localStorage.getItem('moshoku_admin_auth_v1') === '1';
-                    if (isAdmin) {
-                        window.location.replace('/admin.html' + window.location.search);
-                    }
+                    window.location.replace('./admin.html' + window.location.search);
                 }
             } catch (e) {}
         })();
@@ -796,6 +793,15 @@
         <div class="header-inner">
             <button type="button" id="menu-toggle" class="menu-toggle" aria-label="Menü megnyitása" aria-expanded="false">☰</button>
 
+            <nav class="nav-desktop" aria-label="Fő navigáció">
+                <a href="#kezdolap" class="nav-link active" data-tab="kezdolap">Kezdőlap</a>
+                <a href="#kezelesek" class="nav-link" data-tab="kezelesek">Kezelések</a>
+                <a href="#rolunk" class="nav-link" data-tab="rolunk">Rólam</a>
+                <a href="#ertekelesek" class="nav-link" data-tab="ertekelesek">Értékelések</a>
+                <a href="#hazirend" class="nav-link" data-tab="hazirend">Házirend</a>
+                <a href="#kapcsolat" class="nav-link" data-tab="kapcsolat">Kapcsolat</a>
+            </nav>
+
             <nav id="mobile-nav" class="mobile-nav hidden" aria-label="Mobil navigáció">
                 <a href="#kezdolap" class="nav-link active" data-tab="kezdolap">Kezdőlap</a>
                 <a href="#kezelesek" class="nav-link" data-tab="kezelesek">Kezelések</a>
@@ -1227,12 +1233,14 @@
                     if (typeof window.__moshokuRefreshTimes === 'function') {
                         window.__moshokuRefreshTimes();
                     }
-                } catch (err) {}
+                } catch (err) {
+                    console.warn("Firebase szinkronizálási hiba:", err);
+                }
             }, function (err) {
-                console.warn("Firebase sync_state hiba:", err);
+                console.warn("Firebase figyelési hiba:", err);
             });
 
-            window.__moshokuPushBooking = async function (updateFn) {
+            window.__moshokuPushBooking = async function (updateFn, syncUpdateFn) {
                 try {
                     const snap = await getDoc(stateRef);
                     let remoteState = null;
@@ -1242,6 +1250,18 @@
                     const nextState = updateFn(remoteState);
                     if (!nextState) return;
                     await setDoc(stateRef, { json: JSON.stringify(nextState), updatedAt: Date.now() }, { merge: true });
+
+                    if (typeof syncUpdateFn === 'function') {
+                        const syncSnap = await getDoc(syncRef);
+                        let remoteSync = null;
+                        if (syncSnap.exists() && syncSnap.data() && syncSnap.data().json) {
+                            remoteSync = JSON.parse(syncSnap.data().json);
+                        }
+                        const nextSync = syncUpdateFn(remoteSync);
+                        if (nextSync) {
+                            await setDoc(syncRef, { json: JSON.stringify(nextSync), updatedAt: Date.now() }, { merge: true });
+                        }
+                    }
                 } catch (err) {
                     console.warn("Firebase foglalás mentési hiba:", err);
                 }
@@ -1328,15 +1348,26 @@
 
             if (shojiDoors) {
                 shojiDoors.addEventListener('click', function () {
-                    setDoorsOpen(true);
+                    setDoorsOpen(!shojiStage.classList.contains('is-open'));
                 });
                 shojiDoors.addEventListener('keydown', function (e) {
                     if (e.key === 'Enter' || e.key === ' ') {
                         e.preventDefault();
-                        setDoorsOpen(true);
+                        setDoorsOpen(!shojiStage.classList.contains('is-open'));
                     }
                 });
             }
+
+            document.querySelectorAll('.card').forEach(function (card) {
+                card.addEventListener('click', function (e) {
+                    if (e.target && e.target.closest('button, a')) return;
+                    const wasOpen = card.classList.contains('is-revealed');
+                    document.querySelectorAll('.card.is-revealed').forEach(function (c) {
+                        c.classList.remove('is-revealed');
+                    });
+                    if (!wasOpen) card.classList.add('is-revealed');
+                });
+            });
 
             document.querySelectorAll('[data-book]').forEach(function (btn) {
                 btn.addEventListener('click', function (e) {
@@ -1520,6 +1551,20 @@
                         }
 
                         localStorage.setItem(ADMIN_KEY, JSON.stringify(adminState));
+
+                        const rawSync = localStorage.getItem(SYNC_KEY);
+                        const localSync = rawSync ? JSON.parse(rawSync) : {};
+                        if (!localSync.slots) localSync.slots = {};
+                        if (!localSync.slots[date]) localSync.slots[date] = {};
+                        localSync.slots[date][time] = 'booked';
+                        if (is90Min) {
+                            const nhLocal = parseInt(time.split(':')[0], 10) + 1;
+                            const ntLocal = String(nhLocal).padStart(2, '0') + ':00';
+                            localSync.slots[date][ntLocal] = 'booked';
+                        }
+                        localStorage.setItem(SYNC_KEY, JSON.stringify(localSync));
+                        populateTimes();
+
                         if (typeof window.__moshokuPushBooking === 'function') {
                             window.__moshokuPushBooking(function (remoteState) {
                                 const target = remoteState && typeof remoteState === 'object' ? remoteState : adminState;
@@ -1535,6 +1580,17 @@
                                     target.bookings[date + '_' + nt] = adminState.bookings[date + '_' + nt];
                                 }
                                 return target;
+                            }, function (remoteSync) {
+                                const syncTarget = remoteSync && typeof remoteSync === 'object' ? remoteSync : localSync;
+                                if (!syncTarget.slots) syncTarget.slots = {};
+                                if (!syncTarget.slots[date]) syncTarget.slots[date] = {};
+                                syncTarget.slots[date][time] = 'booked';
+                                if (is90Min) {
+                                    const nh = parseInt(time.split(':')[0], 10) + 1;
+                                    const nt = String(nh).padStart(2, '0') + ':00';
+                                    syncTarget.slots[date][nt] = 'booked';
+                                }
+                                return syncTarget;
                             });
                         }
                     } catch (err) {}

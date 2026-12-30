@@ -1233,14 +1233,14 @@
                 ctx.fillText(expStr + ' (vásárlástól +6 hónap)', 310, 444);
 
                 // Valódi, helyben generált QR-kód a jobb alsó sarokban (moshokutherapy.hu/admin.html?pass=...)
-                const pQrSize = 96;
-                const pQrX = W - 40 - pQrSize;
-                const pQrY = H - 40 - pQrSize;
+                const pQrSize = 130;
+                const pQrX = W - 36 - pQrSize;
+                const pQrY = H - 36 - pQrSize;
                 ctx.fillStyle = '#f8f5ee';
-                ctx.fillRect(pQrX - 5, pQrY - 5, pQrSize + 10, pQrSize + 10);
+                ctx.fillRect(pQrX - 6, pQrY - 6, pQrSize + 12, pQrSize + 12);
                 ctx.strokeStyle = '#c8a97e';
                 ctx.lineWidth = 2;
-                ctx.strokeRect(pQrX - 5, pQrY - 5, pQrSize + 10, pQrSize + 10);
+                ctx.strokeRect(pQrX - 6, pQrY - 6, pQrSize + 12, pQrSize + 12);
                 drawVoucherQRPattern(ctx, pQrX, pQrY, pQrSize, 'https://moshokutherapy.hu/admin.html?pass=' + encodeURIComponent(p.id || ''));
 
                 ctx.restore();
@@ -1799,7 +1799,6 @@
             });
 
             function renderAll() { syncWindowControls(); dateInput.value = currentDate; ensureDaySlots(currentDate); renderQuickCalendar(); renderBookingsTab(); renderPassesTab(); renderVouchersTab(); drawBizCardCanvas(); renderStatsTab(); loadSettingsForm(); }
-            saveState();
             try {
                 if (sessionStorage.getItem(AUTH_KEY) === '1' || localStorage.getItem(AUTH_KEY) === '1') {
                     setAuthenticated(true, localStorage.getItem(AUTH_KEY) === '1');

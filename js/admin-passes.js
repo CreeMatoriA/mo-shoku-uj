@@ -91,7 +91,7 @@ function drawPassCardCanvas(p) {
     const remaining = Math.max(0, Number(p.remaining) || 0);
     const usedCount = Math.max(0, total - remaining);
 
-    ctx.fillStyle = '#f4f1ea'; ctx.font = 'bold 34px Georgia, serif'; ctx.fillText(total + ' ALKALMAS BÉRLET', W * 0.5, 208);
+    ctx.fillStyle = '#f4f1ea'; ctx.font = 'bold 34px "Times New Roman", Times, serif'; ctx.fillText(total + ' ALKALMAS BÉRLET', W * 0.5, 208);
     ctx.strokeStyle = 'rgba(200,169,126,0.3)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(70, 224); ctx.lineTo(W - 70, 224); ctx.stroke();
 
     function getSlashAngle(index, passId) {
@@ -214,26 +214,40 @@ function openPassCardModal(p) {
 
 function renderPassesTab() {
     const tbody = document.getElementById('passes-tbody'), empty = document.getElementById('passes-empty');
+    const usedTbody = document.getElementById('passes-used-tbody'), usedEmpty = document.getElementById('passes-used-empty');
+    const usedCountEl = document.getElementById('passes-used-count');
     if (!tbody || !empty) return;
-    tbody.innerHTML = '';
-    if (!state.passes.length) { empty.classList.remove('hidden'); return; }
-    empty.classList.add('hidden');
-    state.passes.forEach(function (p, idx) {
+    tbody.innerHTML = ''; if (usedTbody) usedTbody.innerHTML = '';
+    const activeList = [], usedList = [];
+    (state.passes || []).forEach(function (p, idx) {
+        if ((Number(p.remaining) || 0) <= 0) usedList.push({ p: p, idx: idx });
+        else activeList.push({ p: p, idx: idx });
+    });
+    if (usedCountEl) usedCountEl.textContent = String(usedList.length);
+
+    function appendPassRow(target, item) {
+        const p = item.p, idx = item.idx;
         const tr = document.createElement('tr');
         tr.innerHTML = '<td>' + escapeHtml(p.name) + '</td><td>' + escapeHtml(p.email) + '</td><td>' + escapeHtml(p.treatment) + '</td><td>' + p.remaining + ' / ' + p.total + '</td>';
         const td = document.createElement('td'); td.className = 'table-actions';
-        const m = document.createElement('button'); m.className = 'btn btn-sm btn-primary'; m.textContent = '−1 alkalom';
-        m.addEventListener('click', function () {
-            if (p.remaining > 0) {
-                p.remaining--;
-                sendAutoEmail(p.email, 'Mo Shoku Therapy — Bérlet egyenleg frissítve (' + p.remaining + '/' + p.total + ')', 'Kedves ' + p.name + '!\n\nLevontunk 1 alkalmat a(z) ' + p.treatment + ' bérletedből.\n\n• Hátralévő alkalmak száma: ' + p.remaining + ' / ' + p.total + '.\n\nKöszönjük, hogy minket választottál!\nMo Shoku Therapy', { pass_image: getPassCardEmailImage(p) });
-                saveState(); renderAll();
-            }
-        });
+        if ((Number(p.remaining) || 0) > 0) {
+            const m = document.createElement('button'); m.className = 'btn btn-sm btn-primary'; m.textContent = '−1 alkalom';
+            m.addEventListener('click', function () {
+                if (p.remaining > 0) {
+                    p.remaining--;
+                    sendAutoEmail(p.email, 'Mo Shoku Therapy — Bérlet egyenleg frissítve (' + p.remaining + '/' + p.total + ')', 'Kedves ' + p.name + '!\n\nLevontunk 1 alkalmat a(z) ' + p.treatment + ' bérletedből.\n\n• Hátralévő alkalmak száma: ' + p.remaining + ' / ' + p.total + '.\n\nKöszönjük, hogy minket választottál!\nMo Shoku Therapy', { pass_image: getPassCardEmailImage(p) });
+                    saveState(); renderAll();
+                }
+            });
+            td.appendChild(m);
+        }
         const c = document.createElement('button'); c.className = 'btn btn-sm'; c.textContent = 'Kártya'; c.addEventListener('click', function () { openPassCardModal(p); });
         const del = document.createElement('button'); del.className = 'btn btn-sm btn-danger'; del.textContent = 'Törlés'; del.addEventListener('click', function () { state.passes.splice(idx, 1); saveState(); renderAll(); });
-        td.appendChild(m); td.appendChild(c); td.appendChild(del); tr.appendChild(td); tbody.appendChild(tr);
-    });
+        td.appendChild(c); td.appendChild(del); tr.appendChild(td); target.appendChild(tr);
+    }
+
+    if (!activeList.length) empty.classList.remove('hidden'); else { empty.classList.add('hidden'); activeList.forEach(function (i) { appendPassRow(tbody, i); }); }
+    if (usedTbody && usedEmpty) { if (!usedList.length) usedEmpty.classList.remove('hidden'); else { usedEmpty.classList.add('hidden'); usedList.forEach(function (i) { appendPassRow(usedTbody, i); }); } }
 }
 
 function drawVoucherCardCanvas(v) {

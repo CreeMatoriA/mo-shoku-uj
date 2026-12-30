@@ -179,9 +179,16 @@ function switchAdminTab(targetId) {
 
 function handleUrlQrParams() {
     try {
-        const params = new URLSearchParams(window.location.search);
+        let search = window.location.search || '';
+        if (!search) {
+            search = sessionStorage.getItem('moshoku_pending_qr_search') || '';
+        }
+        const params = new URLSearchParams(search);
         const voucherCode = params.get('voucher');
         const passId = params.get('pass');
+        if (voucherCode || passId) {
+            try { sessionStorage.removeItem('moshoku_pending_qr_search'); } catch (e) {}
+        }
         if (voucherCode) {
             switchAdminTab('panel-vouchers');
             if (typeof showVoucherCheckResult === 'function') showVoucherCheckResult(voucherCode);

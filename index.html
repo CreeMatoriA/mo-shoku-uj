@@ -97,13 +97,6 @@
 
         .nav-desktop {
             display: none;
-            align-items: center;
-            gap: 6px;
-        }
-
-        @media (min-width: 900px) {
-            .nav-desktop { display: flex; }
-            .menu-toggle { display: none; }
         }
 
         .nav-link {
@@ -122,15 +115,23 @@
         }
 
         .menu-toggle {
-            width: 42px;
             height: 42px;
+            padding: 0 14px;
             border-radius: 10px;
-            border: 1px solid var(--border);
+            border: 1px solid var(--border-accent);
+            background: rgba(200, 169, 126, 0.08);
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.25rem;
-            color: var(--text-main);
+            gap: 8px;
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: var(--accent-bright);
+            white-space: nowrap;
+        }
+
+        .menu-toggle:hover {
+            background: rgba(200, 169, 126, 0.16);
         }
 
         .brand-btn {
@@ -780,18 +781,9 @@
 <body>
     <header class="site-header">
         <div class="header-inner">
-            <button type="button" id="menu-toggle" class="menu-toggle" aria-label="Menü megnyitása" aria-expanded="false">☰</button>
+            <button type="button" id="menu-toggle" class="menu-toggle" aria-label="Menü megnyitása" aria-expanded="false">☰ Menü</button>
 
-            <nav class="nav-desktop" aria-label="Fő navigáció">
-                <a href="#kezdolap" class="nav-link active" data-tab="kezdolap">Kezdőlap</a>
-                <a href="#kezelesek" class="nav-link" data-tab="kezelesek">Kezelések</a>
-                <a href="#rolunk" class="nav-link" data-tab="rolunk">Rólam</a>
-                <a href="#ertekelesek" class="nav-link" data-tab="ertekelesek">Értékelések</a>
-                <a href="#hazirend" class="nav-link" data-tab="hazirend">Házirend</a>
-                <a href="#kapcsolat" class="nav-link" data-tab="kapcsolat">Kapcsolat</a>
-            </nav>
-
-            <nav id="mobile-nav" class="mobile-nav hidden" aria-label="Mobil navigáció">
+            <nav id="mobile-nav" class="mobile-nav hidden" aria-label="Fő navigáció">
                 <a href="#kezdolap" class="nav-link active" data-tab="kezdolap">Kezdőlap</a>
                 <a href="#kezelesek" class="nav-link" data-tab="kezelesek">Kezelések</a>
                 <a href="#rolunk" class="nav-link" data-tab="rolunk">Rólam</a>

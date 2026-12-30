@@ -11,13 +11,15 @@
                 if (p.has('voucher') || p.has('pass')) {
                     var isAdmin = sessionStorage.getItem('moshoku_admin_auth_v1') === '1' || localStorage.getItem('moshoku_admin_auth_v1') === '1';
                     if (!isAdmin) {
-                        window.location.replace('/index.html');
+                        sessionStorage.setItem('moshoku_pending_qr_search', window.location.search);
+                        window.location.replace('./index.html' + window.location.search);
                     }
                 }
             } catch (e) {}
         })();
     </script>
     <link rel="stylesheet" href="css/admin.css">
+    <link rel="stylesheet" href="admin.css">
 </head>
 <body>
     <div id="live-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
@@ -496,5 +498,9 @@
     <script src="js/admin-core.js"></script>
     <script src="js/admin-passes.js"></script>
     <script src="js/admin-print.js"></script>
+    <script type="module" src="admin-firebase.js"></script>
+    <script src="admin-core.js"></script>
+    <script src="admin-passes.js"></script>
+    <script src="admin-print.js"></script>
 </body>
 </html>

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mo Shoku Therapy - Masszázsstúdió Budapest</title>
+    <title>Mo Shoku Therapy - Masszázsstúdió Budapest (v2.2)</title>
     <style>
         :root {
             --bg-body: #000000;
@@ -698,7 +698,6 @@
         .promo-strip { margin-top: 28px; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
         .promo-card { background: #0d0d0f; border: 1px solid var(--border-accent); border-radius: var(--radius); padding: 20px; display: flex; flex-direction: column; gap: 10px; }
 
-        /* Egységes, bérletkártya-stílusú prémium arany dizájn a Rólam, Értékelések, Házirend és Kapcsolat fülekre */
         .gold-surface {
             position: relative;
             background:
@@ -1187,16 +1186,16 @@
     </main>
 
     <footer class="site-footer">
-        <p>&copy; 2026 Mo Shoku Therapy • 1143 Budapest, Hungária körút 35.</p>
+        <p>&copy; 2026 Mo Shoku Therapy • 1143 Budapest, Hungária körút 35. • v2.2</p>
     </footer>
 
     <!-- Diszkrét verziószám a bal alsó sarokban (gyorsítótár-ellenőrzéshez) -->
-    <div style="position:fixed;left:10px;bottom:8px;z-index:180;font-size:0.72rem;font-weight:700;letter-spacing:0.06em;color:rgba(227,200,159,0.55);background:rgba(12,12,14,0.72);border:1px solid rgba(200,169,126,0.28);padding:2px 8px;border-radius:999px;pointer-events:none;" aria-label="Oldal verziószáma">v1.2</div>
+    <div style="position:fixed;left:10px;bottom:8px;z-index:180;font-size:0.72rem;font-weight:700;letter-spacing:0.06em;color:rgba(227,200,159,0.55);background:rgba(12,12,14,0.72);border:1px solid rgba(200,169,126,0.28);padding:2px 8px;border-radius:999px;pointer-events:none;" aria-label="Oldal verziószáma">v2.2</div>
 
     <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getFirestore, doc, setDoc, getDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getFirestore, doc, runTransaction, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyD623vDePsRHrAHmNoAzrTmJU7Mw68cG5g",
@@ -1208,6 +1207,9 @@
             measurementId: "G-LT5DP7S0CR"
         };
 
+        const clientId = "web_" + Math.random().toString(36).slice(2, 10);
+        let lastAppliedSyncUpdatedAt = 0;
+
         try {
             const app = initializeApp(firebaseConfig);
             const db = getFirestore(app);
@@ -1218,9 +1220,12 @@
                 if (!snap.exists()) return;
                 const data = snap.data();
                 if (!data || !data.json) return;
+                const remoteUpdatedAt = Number(data.updatedAt) || 0;
+                if (remoteUpdatedAt > 0 && remoteUpdatedAt < lastAppliedSyncUpdatedAt) return;
                 try {
-                    localStorage.setItem('moshoku_sync_v1', data.json);
-                    if (typeof window.__moshokuRefreshTimes === 'function') {
+                    localStorage.setItem("moshoku_sync_v1", data.json);
+                    lastAppliedSyncUpdatedAt = Math.max(lastAppliedSyncUpdatedAt, remoteUpdatedAt || Date.now());
+                    if (typeof window.__moshokuRefreshTimes === "function") {
                         window.__moshokuRefreshTimes();
                     }
                 } catch (err) {
@@ -1230,31 +1235,129 @@
                 console.warn("Firebase figyelési hiba:", err);
             });
 
-            window.__moshokuPushBooking = async function (updateFn, syncUpdateFn) {
-                try {
-                    const snap = await getDoc(stateRef);
-                    let remoteState = null;
-                    if (snap.exists() && snap.data() && snap.data().json) {
-                        remoteState = JSON.parse(snap.data().json);
-                    }
-                    const nextState = updateFn(remoteState);
-                    if (!nextState) return;
-                    await setDoc(stateRef, { json: JSON.stringify(nextState), updatedAt: Date.now() }, { merge: true });
+            window.__moshokuCommitBooking = async function (bookingMeta) {
+                const {
+                    date,
+                    time,
+                    nextTime,
+                    is90Min,
+                    name,
+                    phone,
+                    email,
+                    normalizedEmail,
+                    todayStr,
+                    treatment,
+                    fallbackState,
+                    fallbackSync
+                } = bookingMeta;
 
-                    if (typeof syncUpdateFn === 'function') {
-                        const syncSnap = await getDoc(syncRef);
-                        let remoteSync = null;
-                        if (syncSnap.exists() && syncSnap.data() && syncSnap.data().json) {
-                            remoteSync = JSON.parse(syncSnap.data().json);
-                        }
-                        const nextSync = syncUpdateFn(remoteSync);
-                        if (nextSync) {
-                            await setDoc(syncRef, { json: JSON.stringify(nextSync), updatedAt: Date.now() }, { merge: true });
+                return await runTransaction(db, async function (tx) {
+                    const stateSnap = await tx.get(stateRef);
+                    const syncSnap = await tx.get(syncRef);
+
+                    let remoteState = null;
+                    let currentUpdatedAt = 0;
+                    if (stateSnap.exists()) {
+                        const sData = stateSnap.data() || {};
+                        currentUpdatedAt = Number(sData.updatedAt) || 0;
+                        if (sData.json) {
+                            try { remoteState = JSON.parse(sData.json); } catch (e) {}
                         }
                     }
-                } catch (err) {
-                    console.warn("Firebase foglalás mentési hiba:", err);
-                }
+
+                    const targetState = remoteState && typeof remoteState === "object"
+                        ? remoteState
+                        : JSON.parse(JSON.stringify(fallbackState));
+
+                    targetState.bookings = targetState.bookings || {};
+                    targetState.slotsByDate = targetState.slotsByDate || {};
+                    targetState.slotsByDate[date] = targetState.slotsByDate[date] || {};
+
+                    const activeForEmail = Object.values(targetState.bookings).filter(function (b) {
+                        if (!b || !b.email) return false;
+                        if (String(b.email).trim().toLowerCase() !== normalizedEmail) return false;
+                        if (b.date && b.date < todayStr) return false;
+                        if (b.notes && String(b.notes).indexOf("Automatikusan blokkolva") === 0) return false;
+                        return true;
+                    });
+                    if (activeForEmail.length >= 2) {
+                        return { ok: false, reason: "EMAIL_LIMIT" };
+                    }
+
+                    const slotKey = date + "_" + time;
+                    if (targetState.bookings[slotKey] || targetState.slotsByDate[date][time] === "green") {
+                        return { ok: false, reason: "SLOT_TAKEN" };
+                    }
+                    if (is90Min && nextTime) {
+                        const nextKey = date + "_" + nextTime;
+                        if (targetState.bookings[nextKey] || targetState.slotsByDate[date][nextTime] === "green") {
+                            return { ok: false, reason: "SLOT_TAKEN" };
+                        }
+                    }
+
+                    targetState.slotsByDate[date][time] = "green";
+                    targetState.bookings[slotKey] = {
+                        date: date,
+                        time: time,
+                        name: name,
+                        treatment: treatment,
+                        phone: phone,
+                        email: email,
+                        notes: "Online foglalás a weboldalról"
+                    };
+
+                    if (is90Min && nextTime) {
+                        targetState.slotsByDate[date][nextTime] = "green";
+                        targetState.bookings[date + "_" + nextTime] = {
+                            date: date,
+                            time: nextTime,
+                            name: name + " (90p + pihi)",
+                            treatment: treatment,
+                            phone: phone,
+                            email: email,
+                            notes: "Automatikusan blokkolva a 90 perces kezelés és a 30 perc pihenő miatt"
+                        };
+                    }
+
+                    let remoteSync = null;
+                    if (syncSnap.exists() && syncSnap.data() && syncSnap.data().json) {
+                        try { remoteSync = JSON.parse(syncSnap.data().json); } catch (e) {}
+                    }
+                    const targetSync = remoteSync && typeof remoteSync === "object"
+                        ? remoteSync
+                        : JSON.parse(JSON.stringify(fallbackSync));
+
+                    targetSync.slots = targetSync.slots || {};
+                    targetSync.slots[date] = targetSync.slots[date] || {};
+                    targetSync.slots[date][time] = "booked";
+                    if (is90Min && nextTime) {
+                        targetSync.slots[date][nextTime] = "booked";
+                    }
+
+                    const nextUpdatedAt = Math.max(Date.now(), currentUpdatedAt + 1);
+                    const serializedState = JSON.stringify(targetState);
+                    const serializedSync = JSON.stringify(targetSync);
+
+                    tx.set(stateRef, {
+                        json: serializedState,
+                        updatedAt: nextUpdatedAt,
+                        updatedBy: clientId
+                    }, { merge: true });
+
+                    tx.set(syncRef, {
+                        json: serializedSync,
+                        updatedAt: nextUpdatedAt,
+                        updatedBy: clientId
+                    }, { merge: true });
+
+                    lastAppliedSyncUpdatedAt = Math.max(lastAppliedSyncUpdatedAt, nextUpdatedAt);
+                    return {
+                        ok: true,
+                        stateJson: serializedState,
+                        syncJson: serializedSync,
+                        updatedAt: nextUpdatedAt
+                    };
+                });
             };
         } catch (err) {
             console.warn("Firebase inicializálási hiba:", err);
@@ -1263,6 +1366,7 @@
     <script>
         (function () {
             const SYNC_KEY = 'moshoku_sync_v1';
+            const ADMIN_KEY = 'moshoku_admin_state_v1';
             const EMAILJS_SERVICE_ID = 'service_b585yuj';
             const EMAILJS_TEMPLATE_ID = 'template_pvaa41g';
             const EMAILJS_PUBLIC_KEY = 'LMlH4DqKr7Nm06YsG';
@@ -1299,6 +1403,24 @@
                 if (shojiToggleBtn) {
                     shojiToggleBtn.textContent = isOpen ? 'Ajtók bezárása' : 'Időpontfoglalás';
                 }
+            }
+
+            function showBookingAlert(message) {
+                if (!bookingForm) return;
+                let alertEl = document.getElementById('booking-lock-error');
+                if (!alertEl) {
+                    alertEl = document.createElement('div');
+                    alertEl.id = 'booking-lock-error';
+                    alertEl.setAttribute('role', 'alert');
+                    alertEl.style.cssText = 'margin-top:12px;padding:12px 14px;border-radius:10px;background:rgba(201,59,59,0.22);border:1px solid #c93b3b;color:#ffd5d5;font-size:0.9rem;font-weight:600;';
+                    bookingForm.appendChild(alertEl);
+                }
+                alertEl.textContent = message;
+            }
+
+            function clearBookingAlert() {
+                const oldErr = document.getElementById('booking-lock-error');
+                if (oldErr) oldErr.remove();
             }
 
             function switchTab(tabName) {
@@ -1472,8 +1594,10 @@
             populateTimes();
 
             if (bookingForm) {
-                bookingForm.addEventListener('submit', function (e) {
+                bookingForm.addEventListener('submit', async function (e) {
                     e.preventDefault();
+                    clearBookingAlert();
+
                     const name = document.getElementById('book-name').value.trim();
                     const phone = document.getElementById('book-phone').value.trim();
                     const email = document.getElementById('book-email').value.trim();
@@ -1481,38 +1605,115 @@
                     const time = bookTime.value;
                     const treatment = bookTreatment.value;
                     const is90Min = treatment.includes('90 perc');
+                    const normalizedEmail = email.toLowerCase();
 
+                    if (!date || !time) {
+                        showBookingAlert('Kérjük, válassz érvényes dátumot és szabad időpontot!');
+                        return;
+                    }
+
+                    const nextHour = parseInt(time.split(':')[0], 10) + 1;
+                    const nextTime = is90Min ? String(nextHour).padStart(2, '0') + ':00' : '';
+
+                    let adminState = { slotsByDate: {}, bookings: {}, passes: [], settings: {} };
                     try {
-                        const ADMIN_KEY = 'moshoku_admin_state_v1';
                         const raw = localStorage.getItem(ADMIN_KEY);
-                        const adminState = raw ? JSON.parse(raw) : { slotsByDate: {}, bookings: {}, passes: [], settings: {} };
-                        if (!adminState.bookings) adminState.bookings = {};
-                        if (!adminState.slotsByDate) adminState.slotsByDate = {};
-
-                        // E-mail lockolás: max. 2 aktív (mai vagy jövőbeli) foglalás e-mail címenként
-                        const normalizedEmail = email.toLowerCase();
-                        const activeForEmail = Object.values(adminState.bookings).filter(function (b) {
-                            if (!b || !b.email) return false;
-                            if (String(b.email).trim().toLowerCase() !== normalizedEmail) return false;
-                            if (b.date && b.date < todayStr) return false;
-                            if (b.notes && b.notes.indexOf('Automatikusan blokkolva') === 0) return false;
-                            return true;
-                        });
-                        if (activeForEmail.length >= 2) {
-                            let lockErr = document.getElementById('booking-lock-error');
-                            if (!lockErr) {
-                                lockErr = document.createElement('div');
-                                lockErr.id = 'booking-lock-error';
-                                lockErr.setAttribute('role', 'alert');
-                                lockErr.style.cssText = 'margin-top:12px;padding:12px 14px;border-radius:10px;background:rgba(201,59,59,0.22);border:1px solid #c93b3b;color:#ffd5d5;font-size:0.9rem;font-weight:600;';
-                                bookingForm.appendChild(lockErr);
-                            }
-                            lockErr.textContent = 'Erről az e-mail címről jelenleg már van 2 aktív foglalásod. Kérjük, válassz másik e-mail címet, vagy vedd fel velünk a kapcsolatot telefonon (+36 70 433 5545)!';
-                            return;
+                        if (raw) {
+                            const parsed = JSON.parse(raw);
+                            if (parsed && typeof parsed === 'object') adminState = parsed;
                         }
-                        const oldLockErr = document.getElementById('booking-lock-error');
-                        if (oldLockErr) oldLockErr.remove();
+                    } catch (err) {}
+                    adminState.bookings = adminState.bookings || {};
+                    adminState.slotsByDate = adminState.slotsByDate || {};
 
+                    let localSync = { slots: {} };
+                    try {
+                        const rawSync = localStorage.getItem(SYNC_KEY);
+                        if (rawSync) {
+                            const parsedSync = JSON.parse(rawSync);
+                            if (parsedSync && typeof parsedSync === 'object') localSync = parsedSync;
+                        }
+                    } catch (err) {}
+                    localSync.slots = localSync.slots || {};
+
+                    const localActiveForEmail = Object.values(adminState.bookings).filter(function (b) {
+                        if (!b || !b.email) return false;
+                        if (String(b.email).trim().toLowerCase() !== normalizedEmail) return false;
+                        if (b.date && b.date < todayStr) return false;
+                        if (b.notes && String(b.notes).indexOf('Automatikusan blokkolva') === 0) return false;
+                        return true;
+                    });
+                    if (localActiveForEmail.length >= 2) {
+                        showBookingAlert('Erről az e-mail címről jelenleg már van 2 aktív foglalásod. Kérjük, válassz másik e-mail címet, vagy vedd fel velünk a kapcsolatot telefonon (+36 70 433 5545)!');
+                        return;
+                    }
+
+                    if (typeof window.__moshokuCommitBooking === 'function') {
+                        try {
+                            const txResult = await window.__moshokuCommitBooking({
+                                date: date,
+                                time: time,
+                                nextTime: nextTime,
+                                is90Min: is90Min,
+                                name: name,
+                                phone: phone,
+                                email: email,
+                                normalizedEmail: normalizedEmail,
+                                todayStr: todayStr,
+                                treatment: treatment,
+                                fallbackState: adminState,
+                                fallbackSync: localSync
+                            });
+
+                            if (txResult && txResult.ok === false) {
+                                if (txResult.reason === 'EMAIL_LIMIT') {
+                                    showBookingAlert('Erről az e-mail címről jelenleg már van 2 aktív foglalásod. Kérjük, válassz másik e-mail címet, vagy vedd fel velünk a kapcsolatot telefonon (+36 70 433 5545)!');
+                                } else {
+                                    showBookingAlert('Ez az időpont közben foglalt lett. Frissítettük a listát — kérjük, válassz másik időpontot!');
+                                    populateTimes();
+                                }
+                                return;
+                            }
+
+                            if (txResult && txResult.stateJson) {
+                                localStorage.setItem(ADMIN_KEY, txResult.stateJson);
+                            }
+                            if (txResult && txResult.syncJson) {
+                                localStorage.setItem(SYNC_KEY, txResult.syncJson);
+                            }
+                        } catch (txErr) {
+                            console.warn('Firebase tranzakció sikertelen, helyi fallback:', txErr);
+                            if (!adminState.slotsByDate[date]) adminState.slotsByDate[date] = {};
+                            adminState.slotsByDate[date][time] = 'green';
+                            adminState.bookings[date + '_' + time] = {
+                                date: date,
+                                time: time,
+                                name: name,
+                                treatment: treatment,
+                                phone: phone,
+                                email: email,
+                                notes: 'Online foglalás a weboldalról'
+                            };
+                            if (is90Min && nextTime) {
+                                adminState.slotsByDate[date][nextTime] = 'green';
+                                adminState.bookings[date + '_' + nextTime] = {
+                                    date: date,
+                                    time: nextTime,
+                                    name: name + ' (90p + pihi)',
+                                    treatment: treatment,
+                                    phone: phone,
+                                    email: email,
+                                    notes: 'Automatikusan blokkolva a 90 perces kezelés és a 30 perc pihenő miatt'
+                                };
+                            }
+                            localStorage.setItem(ADMIN_KEY, JSON.stringify(adminState));
+
+                            if (!localSync.slots[date]) localSync.slots[date] = {};
+                            localSync.slots[date][time] = 'booked';
+                            if (is90Min && nextTime) localSync.slots[date][nextTime] = 'booked';
+                            localStorage.setItem(SYNC_KEY, JSON.stringify(localSync));
+                        }
+                    } else {
                         if (!adminState.slotsByDate[date]) adminState.slotsByDate[date] = {};
                         adminState.slotsByDate[date][time] = 'green';
                         adminState.bookings[date + '_' + time] = {
@@ -1524,10 +1725,7 @@
                             email: email,
                             notes: 'Online foglalás a weboldalról'
                         };
-
-                        if (is90Min) {
-                            const nextHour = parseInt(time.split(':')[0], 10) + 1;
-                            const nextTime = String(nextHour).padStart(2, '0') + ':00';
+                        if (is90Min && nextTime) {
                             adminState.slotsByDate[date][nextTime] = 'green';
                             adminState.bookings[date + '_' + nextTime] = {
                                 date: date,
@@ -1539,53 +1737,16 @@
                                 notes: 'Automatikusan blokkolva a 90 perces kezelés és a 30 perc pihenő miatt'
                             };
                         }
-
                         localStorage.setItem(ADMIN_KEY, JSON.stringify(adminState));
 
-                        const rawSync = localStorage.getItem(SYNC_KEY);
-                        const localSync = rawSync ? JSON.parse(rawSync) : {};
-                        if (!localSync.slots) localSync.slots = {};
                         if (!localSync.slots[date]) localSync.slots[date] = {};
                         localSync.slots[date][time] = 'booked';
-                        if (is90Min) {
-                            const nhLocal = parseInt(time.split(':')[0], 10) + 1;
-                            const ntLocal = String(nhLocal).padStart(2, '0') + ':00';
-                            localSync.slots[date][ntLocal] = 'booked';
-                        }
+                        if (is90Min && nextTime) localSync.slots[date][nextTime] = 'booked';
                         localStorage.setItem(SYNC_KEY, JSON.stringify(localSync));
-                        populateTimes();
+                    }
 
-                        if (typeof window.__moshokuPushBooking === 'function') {
-                            window.__moshokuPushBooking(function (remoteState) {
-                                const target = remoteState && typeof remoteState === 'object' ? remoteState : adminState;
-                                if (!target.bookings) target.bookings = {};
-                                if (!target.slotsByDate) target.slotsByDate = {};
-                                if (!target.slotsByDate[date]) target.slotsByDate[date] = {};
-                                target.slotsByDate[date][time] = 'green';
-                                target.bookings[date + '_' + time] = adminState.bookings[date + '_' + time];
-                                if (is90Min) {
-                                    const nh = parseInt(time.split(':')[0], 10) + 1;
-                                    const nt = String(nh).padStart(2, '0') + ':00';
-                                    target.slotsByDate[date][nt] = 'green';
-                                    target.bookings[date + '_' + nt] = adminState.bookings[date + '_' + nt];
-                                }
-                                return target;
-                            }, function (remoteSync) {
-                                const syncTarget = remoteSync && typeof remoteSync === 'object' ? remoteSync : localSync;
-                                if (!syncTarget.slots) syncTarget.slots = {};
-                                if (!syncTarget.slots[date]) syncTarget.slots[date] = {};
-                                syncTarget.slots[date][time] = 'booked';
-                                if (is90Min) {
-                                    const nh = parseInt(time.split(':')[0], 10) + 1;
-                                    const nt = String(nh).padStart(2, '0') + ':00';
-                                    syncTarget.slots[date][nt] = 'booked';
-                                }
-                                return syncTarget;
-                            });
-                        }
-                    } catch (err) {}
+                    populateTimes();
 
-                    // Automatikus e-mail küldés előbb a vendégnek, majd 1,2 mp múlva az adminnak
                     sendAutoEmail(
                         email,
                         'Mo Shoku Therapy — Foglalás visszaigazolása (' + date + ' ' + time + ')',
@@ -1622,6 +1783,7 @@
 
             if (newBookingBtn) {
                 newBookingBtn.addEventListener('click', function () {
+                    clearBookingAlert();
                     bookingForm.reset();
                     if (bookDate) bookDate.value = todayStr;
                     populateTimes();

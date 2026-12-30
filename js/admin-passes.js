@@ -194,7 +194,80 @@ function getPassCardEmailImage(p) {
         return off.toDataURL('image/jpeg', 0.45);
     } catch (err) { return ''; }
 }
-// ... existing code ...
+
+function openPassCardModal(p) {
+    activePassObj = p;
+    drawPassCardCanvas(p);
+    const modal = document.getElementById('pass-card-modal');
+    if (modal) modal.classList.remove('hidden');
+}
+
+function renderPassesTab() {
+    const tbody = document.getElementById('passes-tbody');
+    const empty = document.getElementById('passes-empty');
+    if (!tbody || !empty) return;
+    tbody.innerHTML = '';
+    const list = state.passes || [];
+    if (!list.length) {
+        empty.classList.remove('hidden');
+        return;
+    }
+    empty.classList.add('hidden');
+    list.forEach(function (p, idx) {
+        const rem = Math.max(0, Number(p.remaining) || 0);
+        const tot = Math.max(1, Number(p.total) || 5);
+        const tr = document.createElement('tr');
+        tr.innerHTML =
+            '<td><strong>' + escapeHtml(p.name || 'Érvényes egy 60 perces masszázsra') + '</strong>' +
+            (p.email ? '<br><span style="font-size:0.8rem;color:var(--text-muted);">' + escapeHtml(p.email) + '</span>' : '') +
+            '<br><span style="font-size:0.75rem;color:var(--text-muted);font-family:monospace;">' + escapeHtml(p.id || '') + '</span></td>' +
+            '<td>' + escapeHtml(p.treatment || '60 perces masszázs') + '</td>' +
+            '<td><strong>' + rem + ' / ' + tot + '</strong> alkalom</td>';
+        const td = document.createElement('td');
+        td.className = 'table-actions';
+
+        const cardBtn = document.createElement('button');
+        cardBtn.className = 'btn btn-sm';
+        cardBtn.textContent = 'Kártya & QR';
+        cardBtn.addEventListener('click', function () { openPassCardModal(p); });
+        td.appendChild(cardBtn);
+
+        if (rem > 0) {
+            const deductBtn = document.createElement('button');
+            deductBtn.className = 'btn btn-sm btn-primary';
+            deductBtn.textContent = '−1 alkalom';
+            deductBtn.addEventListener('click', function () {
+                if (p.remaining > 0) {
+                    p.remaining--;
+                    if (p.email && typeof sendAutoEmail === 'function') {
+                        sendAutoEmail(
+                            p.email,
+                            'Mo Shoku Therapy — Bérlet egyenleg frissítve (' + p.remaining + '/' + p.total + ')',
+                            'Kedves ' + p.name + '!\n\nLevontunk 1 alkalmat a(z) ' + p.treatment + ' bérletedből.\n\n• Hátralévő alkalmak száma: ' + p.remaining + ' / ' + p.total + '.\n\nKöszönjük, hogy minket választottál!\nMo Shoku Therapy',
+                            { pass_image: getPassCardEmailImage(p) }
+                        );
+                    }
+                    saveState();
+                    renderAll();
+                }
+            });
+            td.appendChild(deductBtn);
+        }
+
+        const delBtn = document.createElement('button');
+        delBtn.className = 'btn btn-sm btn-danger';
+        delBtn.textContent = 'Törlés';
+        delBtn.addEventListener('click', function () {
+            state.passes.splice(idx, 1);
+            saveState();
+            renderAll();
+        });
+        td.appendChild(delBtn);
+
+        tr.appendChild(td);
+        tbody.appendChild(tr);
+    });
+}
 /* ===== AJÁNDÉKUTALVÁNY — FEKVŐ KÉPESLAP (148 × 105 mm, 300 DPI = 1748 × 1240 px) ===== */
 function drawVoucherCardCanvas(v) {
     const voucherCardCanvas = document.getElementById('voucher-card-canvas');
@@ -323,7 +396,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (passForm) {
         passForm.addEventListener('submit', function (e) {
             e.preventDefault();
-            const total = Number(document.getElementById('pass-total').value) || 5;
+            const total = 5;
             const pName = document.getElementById('pass-name').value.trim(), pEmail = document.getElementById('pass-email').value.trim().toLowerCase(), pTreatment = document.getElementById('pass-treatment').value.trim();
             const newPass = { id: 'pass_' + Date.now(), name: pName, email: pEmail, treatment: pTreatment, total: total, remaining: total, createdAt: Date.now() };
             state.passes.push(newPass);

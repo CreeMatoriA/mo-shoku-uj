@@ -399,16 +399,49 @@
                     <form id="voucher-form">
                         <div class="form-row-2">
                             <div class="form-group">
-                                <label for="voucher-name">Megajándékozott neve (opcionális előre gyártáshoz)</label>
-                                <input type="text" id="voucher-name" placeholder="Pl. Kovács Anna (vagy üresen: Átruházható)">
+                                <label for="voucher-value">Kezelés / Érték</label>
+                                <select id="voucher-value">
+                                    <option value="Teljes test svédmasszázs (60 perc)">Teljes test svédmasszázs (60 perc)</option>
+                                    <option value="Teljes test svédmasszázs (90 perc)">Teljes test svédmasszázs (90 perc)</option>
+                                    <option value="Shiatsu kezelés (60 perc)">Shiatsu kezelés (60 perc)</option>
+                                    <option value="Shiatsu kezelés (90 perc)">Shiatsu kezelés (90 perc)</option>
+                                    <option value="12 000 Ft értékű ajándékutalvány">12 000 Ft értékű ajándékutalvány</option>
+                                    <option value="15 000 Ft értékű ajándékutalvány">15 000 Ft értékű ajándékutalvány</option>
+                                    <option value="25 000 Ft értékű ajándékutalvány">25 000 Ft értékű ajándékutalvány</option>
+                                </select>
                             </div>
                             <div class="form-group">
-                                <label for="voucher-email">E-mail cím (opcionális — ha megadod, kiküldi!)</label>
-                                <input type="email" id="voucher-email" placeholder="anna@pelda.hu">
+                                <label for="voucher-count">Darabszám (fizikai csomaghoz)</label>
+                                <select id="voucher-count">
+                                    <option value="1">1 db utalvány</option>
+                                    <option value="5">5 db egyedi QR-kódos csomag</option>
+                                    <option value="10">10 db egyedi QR-kódos csomag</option>
+                                    <option value="20">20 db egyedi QR-kódos csomag</option>
+                                </select>
                             </div>
                         </div>
-                        <div class="form-row-2">
-                            <div class="form-group">
+                        <button type="submit" class="btn btn-primary btn-sm">+ Ajándékutalvány generálása</button>
+                        <div id="voucher-feedback" class="alert alert-success hidden" role="status"></div>
+                    </form>
+                </div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Egyedi kód</th>
+                                <th>Tulajdonos / E-mail</th>
+                                <th>Kezelés / Érték</th>
+                                <th>Státusz</th>
+                                <th>Műveletek</th>
+                            </tr>
+                        </thead>
+                        <tbody id="vouchers-tbody"></tbody>
+                    </table>
+                    <div id="vouchers-empty" class="empty-state hidden">Még nincs generált ajándékutalvány.</div>
+                </div>
+            </section>
+
             <!-- ÚJ ÖNÁLLÓ FÜL: NYOMDA (NÉVJEGYKÁRTYA + BÉRLET + UTALVÁNY 300 DPI CSOMAG) -->
             <section id="panel-bizcard" role="tabpanel" aria-labelledby="tab-btn-bizcard" class="hidden">
                 <h2 class="section-heading">Nyomda (300 DPI nyomdai minőség)</h2>
@@ -420,7 +453,15 @@
                     <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; align-items: end;">
                         <div class="form-group" style="margin-bottom:0;">
                             <label for="print-qty-pass">Egyedi bérlet (db)</label>
-                            <input type="number" id="print-qty-pass" value="0" min="0" max="50">
+                            <input type="number" id="print-qty-pass" value="0" min="0" max="200">
+                        </div>
+                        <div class="form-group" style="margin-bottom:0;">
+                            <label for="print-qty-voucher">Egyedi utalvány (db)</label>
+                            <input type="number" id="print-qty-voucher" value="0" min="0" max="200">
+                        </div>
+                        <div class="form-group" style="margin-bottom:0;">
+                            <label for="print-qty-bizcard">Névjegykártya (db)</label>
+                            <input type="number" id="print-qty-bizcard" value="1" min="0" max="200">
                         </div>
                         <div class="form-group" style="margin-bottom:0;">
                             <label for="print-qty-voucher">Egyedi utalvány (db)</label>
@@ -537,6 +578,7 @@
 
     <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
@@ -1779,10 +1821,10 @@
 
             const printGenerateAllBtn = document.getElementById('print-generate-all-btn');
             if (printGenerateAllBtn) {
-                printGenerateAllBtn.addEventListener('click', function () {
-                    const qtyPass = Math.max(0, Math.min(50, Number(document.getElementById('print-qty-pass').value) || 0));
-                    const qtyVoucher = Math.max(0, Math.min(50, Number(document.getElementById('print-qty-voucher').value) || 0));
-                    const qtyBiz = Math.max(0, Math.min(10, Number(document.getElementById('print-qty-bizcard').value) || 0));
+                printGenerateAllBtn.addEventListener('click', async function () {
+                    const qtyPass = Math.max(0, Math.min(200, Number(document.getElementById('print-qty-pass').value) || 0));
+                    const qtyVoucher = Math.max(0, Math.min(200, Number(document.getElementById('print-qty-voucher').value) || 0));
+                    const qtyBiz = Math.max(0, Math.min(200, Number(document.getElementById('print-qty-bizcard').value) || 0));
                     const vVal = document.getElementById('print-voucher-val').value;
                     const fb = document.getElementById('print-feedback');
 
@@ -1793,70 +1835,101 @@
                         return;
                     }
 
-                    const downloads = [];
-                    let changedState = false;
-
-                    for (let i = 0; i < qtyPass; i++) {
-                        const np = {
-                            id: 'pass_' + Date.now() + '_p' + i,
-                            name: 'Átruházható bérlet #' + (i + 1),
-                            email: '',
-                            treatment: 'Shiatsu / Masszázs',
-                            total: 5,
-                            remaining: 5,
-                            createdAt: Date.now()
-                        };
-                        state.passes.push(np);
-                        drawPassCardCanvas(np);
-                        downloads.push({ url: passCardCanvas.toDataURL('image/png'), name: 'moshoku-berlet-' + np.id + '-180x100mm-300dpi.png' });
-                        changedState = true;
+                    if (typeof window.JSZip !== 'function') {
+                        fb.className = 'alert alert-error';
+                        fb.textContent = 'A ZIP csomagoló még nem töltődött be — frissítsd az oldalt és próbáld újra!';
+                        fb.classList.remove('hidden');
+                        return;
                     }
 
-                    for (let j = 0; j < qtyVoucher; j++) {
-                        const nv = {
-                            id: 'vch_' + Date.now() + '_v' + j,
-                            code: generateUniqueVoucherCode(),
-                            name: 'Átruházható utalvány',
-                            email: '',
-                            value: vVal,
-                            used: false,
-                            usedAt: '',
-                            createdAt: Date.now()
-                        };
-                        state.vouchers.unshift(nv);
-                        drawVoucherCardCanvas(nv);
-                        downloads.push({ url: voucherCardCanvas.toDataURL('image/png'), name: 'moshoku-utalvany-' + nv.code + '-180x100mm-300dpi.png' });
-                        changedState = true;
-                    }
-
-                    if (qtyBiz > 0) {
-                        drawBizCardCanvas();
-                        const bizUrl = bizCardCanvas.toDataURL('image/png');
-                        for (let k = 0; k < qtyBiz; k++) {
-                            downloads.push({ url: bizUrl, name: 'moshoku-nevjegykartya-' + (k + 1) + '-85x55mm-300dpi.png' });
-                        }
-                    }
-
-                    if (changedState) {
-                        saveState();
-                        renderPassesTab();
-                        renderVouchersTab();
-                    }
-
-                    downloads.forEach(function (item, idx) {
-                        setTimeout(function () {
-                            const a = document.createElement('a');
-                            a.href = item.url;
-                            a.download = item.name;
-                            document.body.appendChild(a);
-                            a.click();
-                            a.remove();
-                        }, idx * 250);
-                    });
-
+                    printGenerateAllBtn.disabled = true;
                     fb.className = 'alert alert-success';
-                    fb.textContent = 'Kész! ' + downloads.length + ' db teljes minőségű (300 DPI PNG) nyomdai fájl letöltése elindult (bérletek és utalványok elmentve a Firebase-be is).';
+                    fb.textContent = 'Nyomdai ZIP csomag generálása folyamatban (300 DPI PNG)... kérlek várj pár másodpercet.';
                     fb.classList.remove('hidden');
+
+                    try {
+                        const zip = new window.JSZip();
+                        let changedState = false;
+                        let totalFiles = 0;
+
+                        if (qtyPass > 0) {
+                            const passFolder = zip.folder('berletek');
+                            for (let i = 0; i < qtyPass; i++) {
+                                const np = {
+                                    id: 'pass_' + Date.now() + '_p' + i,
+                                    name: 'Átruházható bérlet #' + (i + 1),
+                                    email: '',
+                                    treatment: 'Shiatsu / Masszázs',
+                                    total: 5,
+                                    remaining: 5,
+                                    createdAt: Date.now()
+                                };
+                                state.passes.push(np);
+                                drawPassCardCanvas(np);
+                                const base64Data = passCardCanvas.toDataURL('image/png').split(',')[1];
+                                passFolder.file('moshoku-berlet-' + String(i + 1).padStart(3, '0') + '-' + np.id + '.png', base64Data, { base64: true });
+                                totalFiles++;
+                                changedState = true;
+                            }
+                        }
+
+                        if (qtyVoucher > 0) {
+                            const voucherFolder = zip.folder('utalvanyok');
+                            for (let j = 0; j < qtyVoucher; j++) {
+                                const nv = {
+                                    id: 'vch_' + Date.now() + '_v' + j,
+                                    code: generateUniqueVoucherCode(),
+                                    name: 'Átruházható utalvány',
+                                    email: '',
+                                    value: vVal,
+                                    used: false,
+                                    usedAt: '',
+                                    createdAt: Date.now()
+                                };
+                                state.vouchers.unshift(nv);
+                                drawVoucherCardCanvas(nv);
+                                const base64Data = voucherCardCanvas.toDataURL('image/png').split(',')[1];
+                                voucherFolder.file('moshoku-utalvany-' + String(j + 1).padStart(3, '0') + '-' + nv.code + '.png', base64Data, { base64: true });
+                                totalFiles++;
+                                changedState = true;
+                            }
+                        }
+
+                        if (qtyBiz > 0) {
+                            const bizFolder = zip.folder('nevjegykartyak');
+                            drawBizCardCanvas();
+                            const bizBase64 = bizCardCanvas.toDataURL('image/png').split(',')[1];
+                            for (let k = 0; k < qtyBiz; k++) {
+                                bizFolder.file('moshoku-nevjegykartya-' + String(k + 1).padStart(3, '0') + '-85x55mm-300dpi.png', bizBase64, { base64: true });
+                                totalFiles++;
+                            }
+                        }
+
+                        if (changedState) {
+                            saveState();
+                            renderPassesTab();
+                            renderVouchersTab();
+                        }
+
+                        const zipBlob = await zip.generateAsync({ type: 'blob' });
+                        const zipUrl = URL.createObjectURL(zipBlob);
+                        const a = document.createElement('a');
+                        a.href = zipUrl;
+                        a.download = 'moshoku-nyomdai-csomag-' + getTodayStr() + '.zip';
+                        document.body.appendChild(a);
+                        a.click();
+                        a.remove();
+                        setTimeout(function () { URL.revokeObjectURL(zipUrl); }, 5000);
+
+                        fb.className = 'alert alert-success';
+                        fb.textContent = 'Kész! Letöltődött a moshoku-nyomdai-csomag-' + getTodayStr() + '.zip (' + totalFiles + ' db 300 DPI PNG, külön mappákba rendezve).';
+                    } catch (err) {
+                        console.warn('ZIP generálási hiba:', err);
+                        fb.className = 'alert alert-error';
+                        fb.textContent = 'Hiba történt a ZIP csomag készítésekor. Próbáld meg kisebb darabszámmal!';
+                    } finally {
+                        printGenerateAllBtn.disabled = false;
+                    }
                 });
             }
 

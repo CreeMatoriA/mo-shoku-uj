@@ -1736,13 +1736,6 @@
                     else { usedEmpty.classList.add('hidden'); usedList.forEach(function (item) { appendVoucherRow(usedTbody, item); }); }
                 }
             }
-                    const delBtn = document.createElement('button'); delBtn.className = 'btn btn-sm btn-danger'; delBtn.textContent = 'Törlés';
-                    delBtn.addEventListener('click', function () { state.vouchers.splice(idx, 1); saveState(); renderVouchersTab(); });
-                    td.appendChild(delBtn);
-                    tr.appendChild(td);
-                    tbody.appendChild(tr);
-                });
-            }
 
             /* ===== NÉVJEGYKÁRTYA (85×55 mm, 300 DPI — 1004×650 px) ===== */
             const bizCardCanvas = document.getElementById('bizcard-canvas');

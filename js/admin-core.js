@@ -1,4 +1,4 @@
-/* ===== MOSHOKU THERAPY — ADMIN CORE (Belépés, Fülek, Naptár, Foglalások, Statisztika, Beállítások) ===== */
+/* ===== MOSHOKU THERAPY — ADMIN CORE (Belépés, Fülek, Naptár, Foglalások, Statisztika, Beállítások) v2.2 ===== */
 const ALL_HOURS = Array.from({ length: 24 }, function (_, i) { return String(i).padStart(2, '0') + ':00'; });
 const START_OPTIONS = ALL_HOURS.slice(10, 23);
 const END_OPTIONS = ALL_HOURS.slice(11, 24);
@@ -32,6 +32,20 @@ function getTodayStr() {
     return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 }
 
+function parseLocalDate(dateStr) {
+    const p = String(dateStr || '').split('-').map(Number);
+    if (p.length !== 3 || isNaN(p[0]) || isNaN(p[1]) || isNaN(p[2])) return new Date();
+    return new Date(p[0], p[1] - 1, p[2]);
+}
+
+function diffDaysLocal(targetDateStr, baseDateStr) {
+    const t = parseLocalDate(targetDateStr);
+    const b = parseLocalDate(baseDateStr);
+    t.setHours(0, 0, 0, 0);
+    b.setHours(0, 0, 0, 0);
+    return Math.round((t.getTime() - b.getTime()) / 86400000);
+}
+
 function shiftDate(dateStr, deltaDays) {
     const p = dateStr.split('-').map(Number);
     const d = new Date(p[0], p[1] - 1, p[2] + deltaDays);
@@ -62,6 +76,36 @@ function getWindowForDate(dateStr) {
     if (state.customWindows && state.customWindows[dateStr]) return { start: state.customWindows[dateStr].start, end: state.customWindows[dateStr].end, isCustom: true };
     if (isWeekendDate(dateStr)) return { start: state.settings.weekendOpen || '10:00', end: state.settings.weekendClose || '16:00', isCustom: false };
     return { start: state.settings.openTime || '10:00', end: state.settings.closeTime || '19:00', isCustom: false };
+}
+
+function isDateBookable(dateStr, todayStr) {
+    const baseToday = todayStr || getTodayStr();
+    const maxDays = Math.max(1, Number((state.settings && state.settings.maxDaysAhead) || 7) || 7);
+    const diff = diffDaysLocal(dateStr, baseToday);
+    if (state.openDates && state.openDates[dateStr]) return true;
+    if (state.closedDates && state.closedDates[dateStr]) return false;
+    return diff >= 0 && diff < maxDays;
+}
+
+function refreshSlotsForDate(dateStr) {
+    if (!dateStr) return;
+    state.slotsByDate = state.slotsByDate || {};
+    const daySlots = state.slotsByDate[dateStr] || {};
+    const todayStr = getTodayStr();
+    const bookable = isDateBookable(dateStr, todayStr);
+    const w = getWindowForDate(dateStr);
+
+    ALL_HOURS.forEach(function (h) {
+        if (state.bookings && state.bookings[dateStr + '_' + h]) {
+            daySlots[h] = 'green';
+        } else if (!bookable) {
+            daySlots[h] = 'red';
+        } else {
+            daySlots[h] = isInsideWindow(h, w.start, w.end) ? 'yellow' : 'red';
+        }
+    });
+    state.slotsByDate[dateStr] = daySlots;
+    return daySlots;
 }
 
 function createDefaultState() {
@@ -143,10 +187,16 @@ function saveState() {
     try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         const slots = {};
-        Object.keys(state.slotsByDate || {}).forEach(function (dk) {
+        const todayStr = getTodayStr();
+        const dateKeys = new Set(Object.keys(state.slotsByDate || {}));
+        for (let i = 0; i < 14; i++) {
+            dateKeys.add(shiftDate(todayStr, i));
+        }
+        dateKeys.forEach(function (dk) {
+            const daySlots = refreshSlotsForDate(dk);
             slots[dk] = {};
             ALL_HOURS.forEach(function (h) {
-                const v = state.slotsByDate[dk][h];
+                const v = daySlots[h];
                 if (v === 'green') slots[dk][h] = 'booked';
                 else if (v === 'red') slots[dk][h] = 'closed';
                 else slots[dk][h] = 'open';
@@ -184,15 +234,19 @@ function switchAdminTab(targetId) {
     }
 }
 
+let urlQrHandledOnce = false;
 function handleUrlQrParams() {
+    if (urlQrHandledOnce) return;
     try {
         const params = new URLSearchParams(window.location.search || '');
         const voucherCode = params.get('voucher');
         const passId = params.get('pass');
         if (voucherCode) {
+            urlQrHandledOnce = true;
             switchAdminTab('panel-qr');
             if (typeof window.showQrCheckResult === 'function') window.showQrCheckResult(voucherCode);
         } else if (passId) {
+            urlQrHandledOnce = true;
             switchAdminTab('panel-qr');
             if (typeof window.showQrCheckResult === 'function') window.showQrCheckResult('pass=' + passId);
         }
@@ -216,10 +270,7 @@ function renderAll() {
 
 function ensureDaySlots(dateStr) {
     if (!state.slotsByDate[dateStr]) {
-        const d = {};
-        const w = getWindowForDate(dateStr);
-        ALL_HOURS.forEach(function (h) { d[h] = isInsideWindow(h, w.start, w.end) ? 'yellow' : 'red'; });
-        state.slotsByDate[dateStr] = d;
+        return refreshSlotsForDate(dateStr);
     }
     return state.slotsByDate[dateStr];
 }
@@ -231,10 +282,7 @@ function applyDailyWindow(wkS, wkE, weS, weE, fb) {
     state.settings.weekendOpen = weS;
     state.settings.weekendClose = weE;
     Object.keys(state.slotsByDate).forEach(function (dk) {
-        const w = getWindowForDate(dk);
-        ALL_HOURS.forEach(function (h) {
-            state.slotsByDate[dk][h] = state.bookings[dk + '_' + h] ? 'green' : (isInsideWindow(h, w.start, w.end) ? 'yellow' : 'red');
-        });
+        refreshSlotsForDate(dk);
     });
     saveState();
     renderAll();
@@ -267,24 +315,26 @@ function renderQuickCalendar() {
         quickCalGrid.appendChild(h);
     }
     for (let i = 0; i < 14; i++) {
-        const dStr = shiftDate(todayStr, i), isClosed = Boolean(state.closedDates[dStr]), isForceOpen = Boolean(state.openDates[dStr]), hasCustom = Boolean(state.customWindows[dStr]), isBookable = isForceOpen || (!isClosed && i < 7);
+        const dStr = shiftDate(todayStr, i);
+        const hasCustom = Boolean(state.customWindows && state.customWindows[dStr]);
+        const bookable = isDateBookable(dStr, todayStr);
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = 'cal-day ' + (!isBookable ? 'is-closed' : (hasCustom ? 'is-custom-open' : 'is-open')) + (dStr === currentDate ? ' is-selected' : '');
+        btn.className = 'cal-day ' + (!bookable ? 'is-closed' : (hasCustom ? 'is-custom-open' : 'is-open')) + (dStr === currentDate ? ' is-selected' : '');
         const lp = dStr.split('-');
-        const iconSvg = !isBookable
+        const iconSvg = !bookable
             ? '<svg class="cal-day-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="rgba(201,59,59,0.28)" stroke="#f87171" stroke-width="2.2"/><path d="M8.5 8.5l7 7M15.5 8.5l-7 7" stroke="#fee2e2" stroke-width="2.4" stroke-linecap="round"/></svg>'
             : (hasCustom
                 ? '<svg class="cal-day-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="rgba(217,165,32,0.3)" stroke="#fbbf24" stroke-width="2.2"/><path d="M7.5 12.5l3 3 6-6.5" fill="none" stroke="#fef3c7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'
                 : '<svg class="cal-day-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="rgba(45,157,98,0.3)" stroke="#34d399" stroke-width="2.2"/><path d="M7.5 12.5l3 3 6-6.5" fill="none" stroke="#ecfdf5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>');
-        btn.innerHTML = iconSvg + '<span>' + lp[1] + '.' + lp[2] + '.</span><span class="cal-day-sub">' + (!isBookable ? 'Zárva' : (hasCustom ? 'Egyedi' : 'Nyitva')) + '</span>';
+        btn.innerHTML = iconSvg + '<span>' + lp[1] + '.' + lp[2] + '.</span><span class="cal-day-sub">' + (!bookable ? 'Zárva' : (hasCustom ? 'Egyedi' : 'Nyitva')) + '</span>';
         btn.addEventListener('click', function () { currentDate = dStr; renderAll(); });
         quickCalGrid.appendChild(btn);
     }
     const win = getWindowForDate(currentDate);
-    document.getElementById('day-editor-title').textContent = 'Kiválasztott nap: ' + currentDate;
-    const diffSelected = Math.round((new Date(currentDate) - new Date(todayStr)) / 86400000);
-    const isSelectedBookable = Boolean(state.openDates[currentDate]) || (!state.closedDates[currentDate] && diffSelected < 7);
+    const titleEl = document.getElementById('day-editor-title');
+    if (titleEl) titleEl.textContent = 'Kiválasztott nap: ' + currentDate;
+    const isSelectedBookable = isDateBookable(currentDate, todayStr);
     const statusBtn = document.getElementById('day-editor-status');
     if (statusBtn) {
         if (!isSelectedBookable) {
@@ -300,7 +350,8 @@ function renderQuickCalendar() {
     }
     populateSelect(document.getElementById('day-custom-start'), START_OPTIONS, win.start);
     populateSelect(document.getElementById('day-custom-end'), END_OPTIONS, win.end);
-    document.getElementById('day-custom-reset-btn').classList.toggle('hidden', !win.isCustom);
+    const resetBtn = document.getElementById('day-custom-reset-btn');
+    if (resetBtn) resetBtn.classList.toggle('hidden', !win.isCustom);
 }
 
 function renderBookingsTab() {
@@ -312,6 +363,7 @@ function renderBookingsTab() {
     empty.classList.add('hidden');
     keys.forEach(function (k) {
         const b = state.bookings[k];
+        if (!b) return;
         const tr = document.createElement('tr');
         tr.innerHTML = '<td><strong>' + escapeHtml(b.date) + '</strong><br>' + escapeHtml(b.time) + '</td><td>' + escapeHtml(b.name) + '</td><td>' + escapeHtml(b.treatment) + '</td><td>' + escapeHtml(b.phone || '-') + '</td>';
         const td = document.createElement('td');
@@ -329,8 +381,26 @@ function openDetailModal(k) {
     const b = state.bookings[k];
     if (!b) return;
     activeDetailKey = k;
-    document.getElementById('detail-body').innerHTML = '<div class="detail-row"><div class="detail-label">Időpont</div><div class="detail-val">' + escapeHtml(b.date + ' ' + b.time) + '</div></div><div class="detail-row"><div class="detail-label">Vendég</div><div class="detail-val">' + escapeHtml(b.name) + '</div></div>';
-    document.getElementById('detail-modal').classList.remove('hidden');
+    const bodyEl = document.getElementById('detail-body');
+    const confirmBox = document.getElementById('detail-confirm-box');
+    const modal = document.getElementById('detail-modal');
+    if (confirmBox) confirmBox.classList.add('hidden');
+    if (bodyEl) {
+        const rows = [
+            { label: 'Időpont', val: (b.date || '') + ' ' + (b.time || '') },
+            { label: 'Vendég', val: b.name || '-' },
+            { label: 'Kezelés', val: b.treatment || '-' },
+            { label: 'Telefon', val: b.phone || '-' },
+            { label: 'E-mail', val: b.email || '-' }
+        ];
+        if (b.notes) {
+            rows.push({ label: 'Megjegyzés', val: b.notes });
+        }
+        bodyEl.innerHTML = rows.map(function (r) {
+            return '<div class="detail-row"><div class="detail-label">' + escapeHtml(r.label) + '</div><div class="detail-val">' + escapeHtml(r.val) + '</div></div>';
+        }).join('');
+    }
+    if (modal) modal.classList.remove('hidden');
 }
 
 function renderStatsTab() {
@@ -404,11 +474,16 @@ function renderStatsTab() {
 }
 
 function loadSettingsForm() {
-    document.getElementById('set-email').value = state.settings.email || '';
-    document.getElementById('set-phone').value = state.settings.phone || '';
-    document.getElementById('set-duration').value = state.settings.duration || '60';
-    document.getElementById('set-cancel-hours').value = state.settings.cancelHours || '3';
-    document.getElementById('set-cancel-template').value = state.settings.cancelTemplate || DEFAULT_CANCEL_TEMPLATE;
+    const emailEl = document.getElementById('set-email');
+    const phoneEl = document.getElementById('set-phone');
+    const durEl = document.getElementById('set-duration');
+    const cancelHoursEl = document.getElementById('set-cancel-hours');
+    const cancelTplEl = document.getElementById('set-cancel-template');
+    if (emailEl) emailEl.value = state.settings.email || '';
+    if (phoneEl) phoneEl.value = state.settings.phone || '';
+    if (durEl) durEl.value = state.settings.duration || '60';
+    if (cancelHoursEl) cancelHoursEl.value = state.settings.cancelHours || '3';
+    if (cancelTplEl) cancelTplEl.value = state.settings.cancelTemplate || DEFAULT_CANCEL_TEMPLATE;
 }
 
 window.__moshokuOnCloudState = function (remoteState) {
@@ -458,9 +533,12 @@ document.addEventListener('DOMContentLoaded', function () {
     if (loginForm) {
         loginForm.addEventListener('submit', function (e) {
             e.preventDefault();
-            const email = (document.getElementById('login-email').value || '').trim().toLowerCase();
-            const pass = document.getElementById('login-password').value || '';
-            const remember = Boolean(document.getElementById('login-remember').checked);
+            const emailEl = document.getElementById('login-email');
+            const passEl = document.getElementById('login-password');
+            const remEl = document.getElementById('login-remember');
+            const email = ((emailEl && emailEl.value) || '').trim().toLowerCase();
+            const pass = (passEl && passEl.value) || '';
+            const remember = Boolean(remEl && remEl.checked);
             if (email === 'admin@moshokutherapy.hu' && pass === 'moshoku2026') {
                 if (loginError) loginError.classList.add('hidden');
                 setAuthenticated(true, remember);
@@ -477,8 +555,13 @@ document.addEventListener('DOMContentLoaded', function () {
     });
     document.querySelectorAll('[data-close-modal]').forEach(function (btn) {
         btn.addEventListener('click', function () {
-            const m = document.getElementById(btn.getAttribute('data-close-modal'));
+            const targetId = btn.getAttribute('data-close-modal');
+            const m = document.getElementById(targetId);
             if (m) m.classList.add('hidden');
+            if (targetId === 'detail-modal') {
+                const confirmBox = document.getElementById('detail-confirm-box');
+                if (confirmBox) confirmBox.classList.add('hidden');
+            }
         });
     });
     document.querySelectorAll('[data-contrast-toggle]').forEach(function (btn) {
@@ -488,68 +571,143 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
+    const applyWindowBtn = document.getElementById('apply-window-btn');
+    if (applyWindowBtn) {
+        applyWindowBtn.addEventListener('click', function () {
+            applyDailyWindow(
+                document.getElementById('win-weekday-start').value,
+                document.getElementById('win-weekday-end').value,
+                document.getElementById('win-weekend-start').value,
+                document.getElementById('win-weekend-end').value,
+                document.getElementById('window-feedback')
+            );
+        });
+    }
+    const prevDayBtn = document.getElementById('prev-day-btn');
+    if (prevDayBtn) prevDayBtn.addEventListener('click', function () { currentDate = shiftDate(currentDate, -1); renderAll(); });
+    const nextDayBtn = document.getElementById('next-day-btn');
+    if (nextDayBtn) nextDayBtn.addEventListener('click', function () { currentDate = shiftDate(currentDate, 1); renderAll(); });
     const dateInput = document.getElementById('zone-date-input');
-    document.getElementById('apply-window-btn').addEventListener('click', function () {
-        applyDailyWindow(document.getElementById('win-weekday-start').value, document.getElementById('win-weekday-end').value, document.getElementById('win-weekend-start').value, document.getElementById('win-weekend-end').value, document.getElementById('window-feedback'));
-    });
-    document.getElementById('prev-day-btn').addEventListener('click', function () { currentDate = shiftDate(currentDate, -1); renderAll(); });
-    document.getElementById('next-day-btn').addEventListener('click', function () { currentDate = shiftDate(currentDate, 1); renderAll(); });
     if (dateInput) dateInput.addEventListener('change', function () { if (dateInput.value) { currentDate = dateInput.value; renderAll(); } });
-    document.getElementById('day-editor-status').addEventListener('click', function () {
-        const todayStr = getTodayStr(), diff = Math.round((new Date(currentDate) - new Date(todayStr)) / 86400000);
-        const bookable = Boolean(state.openDates[currentDate]) || (!state.closedDates[currentDate] && diff < 7);
-        if (!bookable) { delete state.closedDates[currentDate]; state.openDates[currentDate] = true; } else { state.closedDates[currentDate] = true; delete state.openDates[currentDate]; }
-        saveState(); renderAll();
-    });
-    document.getElementById('day-custom-save-btn').addEventListener('click', function () { state.customWindows[currentDate] = { start: document.getElementById('day-custom-start').value, end: document.getElementById('day-custom-end').value }; state.openDates[currentDate] = true; delete state.closedDates[currentDate]; saveState(); renderAll(); });
-    document.getElementById('day-custom-reset-btn').addEventListener('click', function () { delete state.customWindows[currentDate]; saveState(); renderAll(); });
+
+    const dayStatusBtn = document.getElementById('day-editor-status');
+    if (dayStatusBtn) {
+        dayStatusBtn.addEventListener('click', function () {
+            const todayStr = getTodayStr();
+            const bookable = isDateBookable(currentDate, todayStr);
+            if (!bookable) {
+                delete state.closedDates[currentDate];
+                state.openDates[currentDate] = true;
+            } else {
+                state.closedDates[currentDate] = true;
+                delete state.openDates[currentDate];
+            }
+            refreshSlotsForDate(currentDate);
+            saveState();
+            renderAll();
+        });
+    }
+    const dayCustomSaveBtn = document.getElementById('day-custom-save-btn');
+    if (dayCustomSaveBtn) {
+        dayCustomSaveBtn.addEventListener('click', function () {
+            state.customWindows[currentDate] = { start: document.getElementById('day-custom-start').value, end: document.getElementById('day-custom-end').value };
+            state.openDates[currentDate] = true;
+            delete state.closedDates[currentDate];
+            refreshSlotsForDate(currentDate);
+            saveState();
+            renderAll();
+        });
+    }
+    const dayCustomResetBtn = document.getElementById('day-custom-reset-btn');
+    if (dayCustomResetBtn) {
+        dayCustomResetBtn.addEventListener('click', function () {
+            delete state.customWindows[currentDate];
+            refreshSlotsForDate(currentDate);
+            saveState();
+            renderAll();
+        });
+    }
 
     const manualModal = document.getElementById('manual-modal');
-    document.getElementById('quick-manual-btn').addEventListener('click', function () { document.getElementById('man-date').value = currentDate; populateSelect(document.getElementById('man-time'), START_OPTIONS, '10:00'); manualModal.classList.remove('hidden'); });
-    document.getElementById('manual-form').addEventListener('submit', function (e) {
-        e.preventDefault();
-        const d = document.getElementById('man-date').value, t = document.getElementById('man-time').value;
-        ensureDaySlots(d)[t] = 'green';
-        state.bookings[d + '_' + t] = { date: d, time: t, name: document.getElementById('man-name').value.trim(), treatment: document.getElementById('man-treatment').value.trim(), phone: document.getElementById('man-phone').value.trim(), email: document.getElementById('man-email').value.trim(), notes: document.getElementById('man-notes').value.trim() };
-        saveState(); manualModal.classList.add('hidden'); e.target.reset(); renderAll();
-    });
+    const quickManualBtn = document.getElementById('quick-manual-btn');
+    if (quickManualBtn && manualModal) {
+        quickManualBtn.addEventListener('click', function () {
+            document.getElementById('man-date').value = currentDate;
+            populateSelect(document.getElementById('man-time'), START_OPTIONS, '10:00');
+            manualModal.classList.remove('hidden');
+        });
+    }
+    const manualForm = document.getElementById('manual-form');
+    if (manualForm && manualModal) {
+        manualForm.addEventListener('submit', function (e) {
+            e.preventDefault();
+            const d = document.getElementById('man-date').value, t = document.getElementById('man-time').value;
+            ensureDaySlots(d)[t] = 'green';
+            state.bookings[d + '_' + t] = {
+                date: d,
+                time: t,
+                name: document.getElementById('man-name').value.trim(),
+                treatment: document.getElementById('man-treatment').value.trim(),
+                phone: document.getElementById('man-phone').value.trim(),
+                email: document.getElementById('man-email').value.trim(),
+                notes: document.getElementById('man-notes').value.trim()
+            };
+            saveState(); manualModal.classList.add('hidden'); e.target.reset(); renderAll();
+        });
+    }
 
     const detailModal = document.getElementById('detail-modal');
-    document.getElementById('detail-delete-btn').addEventListener('click', function () { document.getElementById('detail-confirm-box').classList.remove('hidden'); });
-    document.getElementById('detail-confirm-no').addEventListener('click', function () { document.getElementById('detail-confirm-box').classList.add('hidden'); });
-    document.getElementById('detail-confirm-yes').addEventListener('click', function () {
-        if (!activeDetailKey) return;
-        const booking = state.bookings[activeDetailKey];
-        const sendCancelEmail = document.getElementById('detail-send-email-check').checked;
-        if (booking && sendCancelEmail && booking.email) {
-            const tpl = (state.settings && state.settings.cancelTemplate) || DEFAULT_CANCEL_TEMPLATE;
-            const msg = tpl.replace(/\{NEV\}/g, booking.name || 'Vendég').replace(/\{DATUM\}/g, booking.date || '').replace(/\{IDO\}/g, booking.time || '').replace(/\{KEZELES\}/g, booking.treatment || 'masszázs');
-            sendAutoEmail(booking.email, 'Moshoku Therapy — Időpont lemondása (' + booking.date + ' ' + booking.time + ')', msg);
-        }
-        if (booking && booking.date && booking.time && state.slotsByDate && state.slotsByDate[booking.date]) {
-            const w = getWindowForDate(booking.date);
-            state.slotsByDate[booking.date][booking.time] = isInsideWindow(booking.time, w.start, w.end) ? 'yellow' : 'red';
-        }
-        delete state.bookings[activeDetailKey];
-        activeDetailKey = null;
-        document.getElementById('detail-confirm-box').classList.add('hidden');
-        detailModal.classList.add('hidden');
-        saveState();
-        renderAll();
-    });
+    const detailDeleteBtn = document.getElementById('detail-delete-btn');
+    const detailConfirmBox = document.getElementById('detail-confirm-box');
+    const detailConfirmNo = document.getElementById('detail-confirm-no');
+    const detailConfirmYes = document.getElementById('detail-confirm-yes');
 
-    document.getElementById('settings-form').addEventListener('submit', function (e) {
-        e.preventDefault();
-        state.settings.email = document.getElementById('set-email').value.trim();
-        state.settings.phone = document.getElementById('set-phone').value.trim();
-        state.settings.duration = document.getElementById('set-duration').value;
-        state.settings.cancelHours = document.getElementById('set-cancel-hours').value;
-        state.settings.cancelTemplate = document.getElementById('set-cancel-template').value.trim();
-        saveState();
-        const fb = document.getElementById('settings-saved-msg');
-        fb.textContent = 'Beállítások elmentve!';
-        fb.classList.remove('hidden');
-    });
+    if (detailDeleteBtn && detailConfirmBox) {
+        detailDeleteBtn.addEventListener('click', function () { detailConfirmBox.classList.remove('hidden'); });
+    }
+    if (detailConfirmNo && detailConfirmBox) {
+        detailConfirmNo.addEventListener('click', function () { detailConfirmBox.classList.add('hidden'); });
+    }
+    if (detailConfirmYes && detailModal) {
+        detailConfirmYes.addEventListener('click', function () {
+            if (!activeDetailKey) return;
+            const booking = state.bookings[activeDetailKey];
+            const emailCheck = document.getElementById('detail-send-email-check');
+            const sendCancelEmail = emailCheck ? emailCheck.checked : false;
+            if (booking && sendCancelEmail && booking.email) {
+                const tpl = (state.settings && state.settings.cancelTemplate) || DEFAULT_CANCEL_TEMPLATE;
+                const msg = tpl.replace(/\{NEV\}/g, booking.name || 'Vendég').replace(/\{DATUM\}/g, booking.date || '').replace(/\{IDO\}/g, booking.time || '').replace(/\{KEZELES\}/g, booking.treatment || 'masszázs');
+                sendAutoEmail(booking.email, 'Moshoku Therapy — Időpont lemondása (' + booking.date + ' ' + booking.time + ')', msg);
+            }
+            delete state.bookings[activeDetailKey];
+            if (booking && booking.date) {
+                refreshSlotsForDate(booking.date);
+            }
+            activeDetailKey = null;
+            if (detailConfirmBox) detailConfirmBox.classList.add('hidden');
+            detailModal.classList.add('hidden');
+            saveState();
+            renderAll();
+        });
+    }
+
+    const settingsForm = document.getElementById('settings-form');
+    if (settingsForm) {
+        settingsForm.addEventListener('submit', function (e) {
+            e.preventDefault();
+            state.settings.email = document.getElementById('set-email').value.trim();
+            state.settings.phone = document.getElementById('set-phone').value.trim();
+            state.settings.duration = document.getElementById('set-duration').value;
+            state.settings.cancelHours = document.getElementById('set-cancel-hours').value;
+            state.settings.cancelTemplate = document.getElementById('set-cancel-template').value.trim();
+            saveState();
+            const fb = document.getElementById('settings-saved-msg');
+            if (fb) {
+                fb.textContent = 'Beállítások elmentve!';
+                fb.classList.remove('hidden');
+            }
+        });
+    }
 
     try {
         if (sessionStorage.getItem(AUTH_KEY) === '1' || localStorage.getItem(AUTH_KEY) === '1') {

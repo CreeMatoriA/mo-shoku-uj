@@ -193,13 +193,27 @@
                         <button type="submit" class="btn btn-primary btn-sm">+ Új bérlet rögzítése</button>
                     </form>
                 </div>
-                <div class="table-wrap">
+                <h3 class="window-panel-title" style="margin-bottom:10px;">Aktív bérletek</h3>
+                <div class="table-wrap" style="margin-bottom:18px;">
                     <table>
                         <thead><tr><th>Vendég</th><th>E-mail</th><th>Kezelés</th><th>Hátralévő alkalmak</th><th>Műveletek</th></tr></thead>
                         <tbody id="passes-tbody"></tbody>
                     </table>
-                    <div id="passes-empty" class="empty-state hidden">Még nincs rögzített bérlet.</div>
+                    <div id="passes-empty" class="empty-state hidden">Még nincs aktív bérlet.</div>
                 </div>
+
+                <details class="card" style="padding:14px 18px;">
+                    <summary style="cursor:pointer;font-weight:700;color:var(--text-muted);font-size:0.95rem;list-style:revert;">
+                        Elhasznált bérletek (<span id="passes-used-count">0</span> db) — kattints a kinyitáshoz
+                    </summary>
+                    <div class="table-wrap" style="margin-top:14px;">
+                        <table>
+                            <thead><tr><th>Vendég</th><th>E-mail</th><th>Kezelés</th><th>Hátralévő alkalmak</th><th>Műveletek</th></tr></thead>
+                            <tbody id="passes-used-tbody"></tbody>
+                        </table>
+                        <div id="passes-used-empty" class="empty-state hidden">Még nincs elhasznált bérlet.</div>
+                    </div>
+                </details>
             </section>
 
             <section id="panel-vouchers" role="tabpanel" aria-labelledby="tab-btn-vouchers" class="hidden">

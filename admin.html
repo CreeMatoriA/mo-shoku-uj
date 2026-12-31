@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Moshoku Therapy — Admin &amp; Időpontkezelő (v2.2)</title>
+    <title>Moshoku Therapy — Admin &amp; Időpontkezelő (v2.3)</title>
     <link rel="stylesheet" href="css/admin.css">
 </head>
 <body>
@@ -43,6 +43,7 @@
                     <div class="brand-title">MOSHOKU THERAPY — ADMIN</div>
                 </div>
                 <div class="header-actions">
+                    <button type="button" id="manual-sync-btn" class="btn btn-sm" title="Szinkronizálás frissítése a felhőből">Szinkron frissítése</button>
                     <button type="button" class="btn btn-sm" data-contrast-toggle aria-pressed="false">Kontrasztos nézet</button>
                     <button type="button" id="logout-btn" class="btn btn-sm btn-danger">Kijelentkezés</button>
                 </div>
@@ -140,7 +141,7 @@
                         </div>
                     </div>
                     <button type="button" id="apply-window-btn" class="btn btn-primary">Alapértelmezett nyitvatartás mentése</button>
-                    <div id="window-feedback" class="alert alert-success hidden" role="status"></div>
+                    <div id="window-feedback" class="alert alert-success hidden" role="status" aria-live="polite"></div>
                 </div>
             </section>
 
@@ -192,6 +193,11 @@
                     </form>
                 </div>
 
+                <div class="form-group" style="max-width:420px;margin-bottom:14px;">
+                    <label for="pass-search-input">Keresés név alapján (találat legfelül)</label>
+                    <input type="search" id="pass-search-input" placeholder="Pl. Kovács Anna..." autocomplete="off">
+                </div>
+
                 <div class="table-wrap">
                     <table>
                         <thead>
@@ -206,6 +212,24 @@
                     </table>
                     <div id="passes-empty" class="empty-state hidden">Még nincs aktív bérlet.</div>
                 </div>
+
+                <details style="margin-top:16px;">
+                    <summary>Felhasznált bérletek (<span id="passes-used-count">0</span>)</summary>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Tulajdonos</th>
+                                    <th>Kezelés</th>
+                                    <th>Egyenleg</th>
+                                    <th>Műveletek</th>
+                                </tr>
+                            </thead>
+                            <tbody id="passes-used-tbody"></tbody>
+                        </table>
+                        <div id="passes-used-empty" class="empty-state hidden">Még nincs felhasznált bérlet.</div>
+                    </div>
+                </details>
             </section>
 
             <!-- ===== 4. AJÁNDÉKUTALVÁNYOK ===== -->
@@ -340,8 +364,8 @@
                         <div class="form-group" style="margin-bottom:0;">
                             <label for="print-qty-bizcard-select">Névjegykártya (85×55 mm)</label>
                             <select id="print-qty-bizcard-select">
-                                <option value="0">0 db</option>
-                                <option value="5" selected>5 db</option>
+                                <option value="0" selected>0 db</option>
+                                <option value="5">5 db</option>
                                 <option value="10">10 db</option>
                                 <option value="20">20 db</option>
                                 <option value="100">100 db</option>
@@ -351,6 +375,7 @@
                         </div>
                     </div>
                     <p style="font-size:0.82rem;color:var(--accent);margin-top:10px;">Minden nyomtatásra generált bérlet és ajándékutalvány egységesen <strong>Érvényes egy 60 perces masszázsra</strong> felirattal készül, és automatikusan bekerül a Bérletek / Ajándékutalványok fülbe.</p>
+                    <div id="print-package-summary" class="booking-meta-note" style="margin-top:6px;">Csomag tartalma: névjegy, bérlet és utalvány elő- és hátlapok (300 DPI PNG ZIP).</div>
                     <div style="margin-top:14px; display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
                         <button type="button" id="print-generate-all-btn" class="btn btn-primary">Nyomdai fájlok legenerálása és letöltése (300 DPI PNG ZIP)</button>
                     </div>
@@ -358,18 +383,37 @@
                 </div>
 
                 <div class="settings-grid" style="margin-bottom:20px;">
-                    <div class="card">
-                        <h3 class="window-panel-title" style="margin-bottom:10px;">Névjegykártya előlap (85 × 55 mm)</h3>
-                        <div style="margin-bottom:16px;border-radius:12px;overflow:hidden;border:1.5px solid var(--accent);background:#090705;">
-                            <canvas id="bizcard-canvas" width="1004" height="650" style="width:100%;height:auto;display:block;"></canvas>
+                    <div class="card" style="display:flex;flex-direction:column;gap:14px;">
+                        <h3 class="window-panel-title" style="margin-bottom:0;">Előlapok (bal oldal)</h3>
+                        <div>
+                            <div style="font-size:0.82rem;color:var(--accent);font-weight:700;margin-bottom:6px;">Névjegykártya előlap (85 × 55 mm)</div>
+                            <div style="border-radius:12px;overflow:hidden;border:1.5px solid var(--accent);background:#090705;">
+                                <canvas id="bizcard-canvas" width="1004" height="650" style="width:100%;height:auto;display:block;"></canvas>
+                            </div>
+                        </div>
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                            <div>
+                                <div style="font-size:0.78rem;color:var(--text-muted);margin-bottom:6px;">Bérlet előlap minta (105×148 mm)</div>
+                                <div style="border-radius:10px;overflow:hidden;border:1px solid var(--border-accent);background:#090705;">
+                                    <canvas id="print-pass-preview-canvas" width="1240" height="1748" style="width:100%;height:auto;display:block;"></canvas>
+                                </div>
+                            </div>
+                            <div>
+                                <div style="font-size:0.78rem;color:var(--text-muted);margin-bottom:6px;">Utalvány előlap minta (148×105 mm)</div>
+                                <div style="border-radius:10px;overflow:hidden;border:1px solid var(--border-accent);background:#090705;">
+                                    <canvas id="print-voucher-preview-canvas" width="1748" height="1240" style="width:100%;height:auto;display:block;"></canvas>
+                                </div>
+                            </div>
                         </div>
                         <div style="display:flex;gap:10px;flex-wrap:wrap;">
-                            <button type="button" id="bizcard-download-btn" class="btn btn-primary">Előlap letöltése (300 DPI PNG)</button>
+                            <button type="button" id="bizcard-download-btn" class="btn btn-primary">Névjegy előlap letöltése (300 DPI PNG)</button>
+                            <button type="button" id="print-pass-sample-btn" class="btn btn-sm">Bérlet előlap minta</button>
+                            <button type="button" id="print-voucher-sample-btn" class="btn btn-sm">Utalvány előlap minta</button>
                         </div>
                     </div>
 
                     <div class="card">
-                        <h3 class="window-panel-title" style="margin-bottom:10px;">Hátlap előnézet (arany logós dizájn)</h3>
+                        <h3 class="window-panel-title" style="margin-bottom:10px;">Hátlapok (jobb oldal — arany logós dizájn)</h3>
                         <div class="form-group" style="margin-bottom:12px;">
                             <label for="backside-preview-type">Hátlap méretaránya</label>
                             <select id="backside-preview-type">
@@ -392,7 +436,7 @@
                     <form id="bizcard-send-form">
                         <div class="form-row-2">
                             <div class="form-group"><label for="bc-name">Név</label><input type="text" id="bc-name" value="Gábor Attila Csaba"></div>
-                            <div class="form-group"><label for="bc-role">Titulus</label><input type="text" id="bc-role" value="Masszőr • Shiatsu kezelő"></div>
+                            <div class="form-group"><label for="bc-role">Titulus</label><input type="text" id="bc-role" value="Masszőr • Shiatsu kezelő • Talpreflexológus"></div>
                         </div>
                         <div class="form-row-2">
                             <div class="form-group"><label for="bc-phone">Telefonszám</label><input type="text" id="bc-phone" value="+36 70 433 5545"></div>
@@ -486,12 +530,12 @@
         </main>
 
         <footer class="admin-footer">
-            <p>&copy; 2026 Moshoku Therapy — Admin v2.2</p>
+            <p>&copy; 2026 Moshoku Therapy — Admin v2.3</p>
         </footer>
     </div>
 
     <!-- Diszkrét verziószám -->
-    <div style="position:fixed;left:10px;bottom:8px;z-index:180;font-size:0.72rem;font-weight:700;letter-spacing:0.06em;color:rgba(227,200,159,0.65);background:rgba(15,17,21,0.82);border:1px solid rgba(200,169,126,0.35);padding:2px 8px;border-radius:999px;pointer-events:none;" aria-label="Admin verziószáma">v2.2</div>
+    <div style="position:fixed;left:10px;bottom:8px;z-index:180;font-size:0.72rem;font-weight:700;letter-spacing:0.06em;color:rgba(227,200,159,0.65);background:rgba(15,17,21,0.82);border:1px solid rgba(200,169,126,0.35);padding:2px 8px;border-radius:999px;pointer-events:none;" aria-label="Admin verziószáma">v2.3</div>
 
     <!-- ===== MODÁL: Kézi foglalás ===== -->
     <div id="manual-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="manual-modal-title">

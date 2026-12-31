@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mo Shoku Therapy - Masszázsstúdió Budapest (v2.2)</title>
+    <title>Mo Shoku Therapy - Masszázsstúdió Budapest (v2.3.1)</title>
     <style>
         :root {
             --bg-body: #000000;
@@ -293,17 +293,23 @@
             margin-bottom: 16px;
         }
 
+        .booking-meta-note {
+            margin-top: 6px;
+            font-size: 0.82rem;
+            color: var(--text-muted);
+        }
+
         .form-grid {
             display: grid;
-            grid-template-columns: 1fr 1fr;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
             gap: 12px;
         }
 
         @media (max-width: 600px) {
-            .form-grid { grid-template-columns: 1fr; }
+            .form-grid { grid-template-columns: minmax(0, 1fr); }
         }
 
-        .form-group { margin-bottom: 12px; }
+        .form-group { margin-bottom: 12px; min-width: 0; }
         .form-group label {
             display: block;
             font-size: 0.78rem;
@@ -316,12 +322,15 @@
 
         .form-control {
             width: 100%;
+            max-width: 100%;
+            min-width: 0;
             min-height: 46px;
             padding: 10px 14px;
             border-radius: var(--radius-sm);
             border: 1px solid rgba(255, 255, 255, 0.28);
             background: rgba(20, 20, 24, 0.96);
             color: #ffffff;
+            display: block;
         }
 
         .form-control:focus {
@@ -350,6 +359,11 @@
             transition: transform 0.14s ease, background-color 0.16s ease, box-shadow 0.16s ease;
         }
 
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
         .btn:active { transform: scale(0.98); }
 
         .btn-primary {
@@ -358,7 +372,7 @@
             box-shadow: 0 8px 24px rgba(200, 169, 126, 0.28);
         }
 
-        .btn-primary:hover {
+        .btn-primary:hover:not(:disabled) {
             box-shadow: 0 10px 28px rgba(200, 169, 126, 0.42);
         }
 
@@ -579,40 +593,6 @@
             object-fit: cover;
         }
 
-        .form-grid {
-            display: grid;
-            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-            gap: 12px;
-        }
-
-        @media (max-width: 600px) {
-            .form-grid { grid-template-columns: minmax(0, 1fr); }
-        }
-
-        .form-group { margin-bottom: 12px; min-width: 0; }
-        .form-group label {
-            display: block;
-            font-size: 0.78rem;
-            font-weight: 700;
-            letter-spacing: 0.05em;
-            text-transform: uppercase;
-            color: var(--accent);
-            margin-bottom: 5px;
-        }
-
-        .form-control {
-            width: 100%;
-            max-width: 100%;
-            min-width: 0;
-            min-height: 46px;
-            padding: 10px 14px;
-            border-radius: var(--radius-sm);
-            border: 1px solid rgba(255, 255, 255, 0.28);
-            background: rgba(20, 20, 24, 0.96);
-            color: #ffffff;
-            display: block;
-        }
-
         .card-gif-caption {
             position: absolute;
             inset: auto 0 0 0;
@@ -757,6 +737,79 @@
             box-shadow: 0 20px 44px rgba(0, 0, 0, 0.75), 0 0 28px rgba(200, 169, 126, 0.14);
         }
 
+        .reviews-layout {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+            max-width: 960px;
+        }
+
+        @media (min-width: 820px) {
+            .reviews-layout {
+                grid-template-columns: 1.15fr 0.85fr;
+                align-items: start;
+            }
+        }
+
+        .reviews-summary-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .reviews-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .review-item {
+            padding: 16px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+            background: rgba(20, 20, 24, 0.72);
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .review-item-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .review-stars {
+            color: var(--accent-bright);
+            letter-spacing: 0.08em;
+            font-size: 0.95rem;
+        }
+
+        .review-feedback {
+            padding: 10px 12px;
+            border-radius: var(--radius-sm);
+            font-size: 0.88rem;
+            font-weight: 600;
+        }
+
+        .review-feedback.is-ok {
+            background: rgba(45, 157, 98, 0.2);
+            border: 1px solid #2d9d62;
+            color: #d6ffe6;
+        }
+
+        .review-feedback.is-err {
+            background: rgba(201, 59, 59, 0.2);
+            border: 1px solid #c93b3b;
+            color: #ffd5d5;
+        }
+
         .contact-grid { display: grid; grid-template-columns: 1fr; gap: 20px; }
         @media (min-width: 820px) { .contact-grid { grid-template-columns: 1fr 1.2fr; } }
 
@@ -833,6 +886,7 @@
                                         <option value="Shiatsu kezelés (60 perc) – 12 500 Ft">Shiatsu kezelés (60 perc) — 15 000 Ft → 12 500 Ft</option>
                                         <option value="Shiatsu kezelés (90 perc) – 17 500 Ft">Shiatsu kezelés (90 perc) — 20 500 Ft → 17 500 Ft</option>
                                     </select>
+                                    <div id="booking-treatment-note" class="booking-meta-note">60 perces kezelés — a visszaigazolás a kiválasztott órára szól.</div>
                                 </div>
 
                                 <div class="form-grid">
@@ -843,6 +897,7 @@
                                     <div class="form-group">
                                         <label for="book-time">Időpont</label>
                                         <select id="book-time" class="form-control" required></select>
+                                        <div id="booking-time-status" class="booking-meta-note hidden" role="status" aria-live="polite"></div>
                                     </div>
                                 </div>
 
@@ -862,7 +917,7 @@
                                     <input type="email" id="book-email" class="form-control" placeholder="anna@pelda.hu" required>
                                 </div>
 
-                                <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 6px;">Foglalás elküldése</button>
+                                <button type="submit" id="booking-submit-btn" class="btn btn-primary" style="width: 100%; margin-top: 6px;">Foglalás elküldése</button>
                             </form>
 
                             <div id="booking-success" class="booking-success hidden">
@@ -1100,15 +1155,18 @@
         <section id="tab-rolunk" class="page-section hidden">
             <h2 class="section-title">Rólam</h2>
             <div class="about-grid">
-                <img src="atikép.jpeg" alt="Gábor Attila Csaba masszőr" class="about-photo" onerror="this.style.display='none'">
+                <img src="atikép.jpeg" alt="Gábor Attila Csaba masszőr és talpreflexológus" class="about-photo" onerror="this.style.display='none'">
                 <div class="gold-surface">
                     <h3 class="card-title" style="font-size:1.7rem;color:var(--accent-bright);">Gábor Attila Csaba</h3>
-                    <p style="color:var(--accent);font-weight:700;font-size:0.9rem;">Masszőr • Shiatsu kezelő</p>
+                    <p style="color:var(--accent);font-weight:700;font-size:0.9rem;">Masszőr • Shiatsu kezelő • Talpreflexológus</p>
                     <p style="color:var(--text-main);">
-                        Gábor Attila Csaba vagyok, 34 éves látássérült férfi. Egy veleszületett genetikai rendellenesség miatt a látásom fokozatosan romlik, de még nem vesztettem el teljesen.
+                        Több éve masszírozok, és számomra a kezelés mindig sokkal több volt puszta fogássorozatnál: valódi figyelem, türelem és az adott test ritmusához való alkalmazkodás. A 2022-ben indult szakmai utamat a jelenlegi munkám mellett építem fel kis vállalkozásként, jelenleg otthoni környezetben, ahol nyugodt, zavartalan körülmények között tudok dolgozni.
                     </p>
                     <p style="color:var(--text-muted);">
-                        2022-ben fedeztem fel a masszázs világát, és azonnal tudtam, hogy ez az én utam és hivatásom. A látásom romlása során más érzékszerveim, különösen a tapintásom, kifinomultabbá váltak. Ez a képesség segít abban, hogy még mélyebben elmerüljek az ügyfeleim teste és lelke világában.
+                        A látásom fokozatos romlása miatt a mindennapokban és a munkámban is arra törekszem, hogy a megmaradt érzékszerveimet — különösen a tapintásomat — maximálisan kihasználjam. Így sokszor olyan apró izomfeszüléseket, tónuskülönbségeket és reakciókat is hamarabb észreveszek, amelyek mellett más talán elsiklanék. A stúdió jelenlegi formáját és a bevezető árakat is tudatosan ehhez a szakaszhoz igazítottam: korrekt, elérhető árakon szeretnék minőségi munkát adni.
+                    </p>
+                    <p style="color:var(--text-muted);">
+                        A kezelések mellett jelenleg talpreflexológiával is aktívan foglalkozom, és folyamatosan képezem magam. A munkán kívül erősen érdekelnek a természettudományok és az űrtudomány — ez a kíváncsiság is formálja a gondolkodásomat. A kezelés alatt mindig te döntöd el, mire van szükséged: ha csendre és teljes kikapcsolódásra vágysz, tiszteletben tartom, de ha szívesen beszélgetsz, jó hallgató és nyitott beszélgetőpartner is vagyok.
                     </p>
                     <div style="margin-top:8px;">
                         <button type="button" class="btn btn-primary" data-tab="kezdolap" id="about-book-btn">Időpontot foglalok</button>
@@ -1119,10 +1177,49 @@
 
         <section id="tab-ertekelesek" class="page-section hidden">
             <h2 class="section-title">Vendégértékelések</h2>
-            <p class="section-lead">Akik már jártak nálam a nyugalom és a feltöltődés miatt.</p>
-            <div class="gold-surface" style="max-width:720px; text-align:center; padding:36px 24px;">
-                <p style="color:var(--accent-bright); font-size:1.05rem; margin-bottom:8px;">Még nincsenek megjelenített értékelések.</p>
-                <p class="card-desc">Hamarosan itt olvashatod vendégeim valódi visszajelzéseit.</p>
+            <p class="section-lead">Akik már jártak nálam a nyugalom és a feltöltődés miatt. Az új vélemények jóváhagyás után jelennek meg a listában.</p>
+
+            <div class="reviews-layout">
+                <div class="gold-surface">
+                    <div class="reviews-summary-bar">
+                        <div>
+                            <div id="reviews-avg-text" style="font-family:var(--font-serif);font-size:1.35rem;color:var(--accent-bright);">Még nincs értékelés</div>
+                            <div id="reviews-count-text" style="font-size:0.86rem;color:var(--text-muted);">0 jóváhagyott visszajelzés</div>
+                        </div>
+                        <a id="google-review-link" href="https://search.google.com/local/writereview" target="_blank" rel="noopener noreferrer" class="btn btn-outline" style="min-height:40px;padding:8px 16px;font-size:0.8rem;">Google értékelés</a>
+                    </div>
+                    <div id="reviews-google-cache" class="booking-meta-note hidden"></div>
+                    <div id="reviews-list" class="reviews-list">
+                        <p class="card-desc" style="text-align:center;padding:18px 8px;">Hamarosan itt olvashatod vendégeim valódi visszajelzéseit.</p>
+                    </div>
+                </div>
+
+                <div class="gold-surface">
+                    <h3 class="card-title" style="color:var(--accent-bright);">Értékelés írása</h3>
+                    <p class="card-desc">Oszd meg a tapasztalatodat a kezelésről és a hangulatról.</p>
+                    <form id="review-form">
+                        <div class="form-group">
+                            <label for="review-name">Név (vagy keresztnév)</label>
+                            <input type="text" id="review-name" class="form-control" placeholder="Pl. Anna" maxlength="60" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="review-rating">Csillagozás</label>
+                            <select id="review-rating" class="form-control" required>
+                                <option value="5" selected>★★★★★ (5 / 5)</option>
+                                <option value="4">★★★★☆ (4 / 5)</option>
+                                <option value="3">★★★☆☆ (3 / 5)</option>
+                                <option value="2">★★☆☆☆ (2 / 5)</option>
+                                <option value="1">★☆☆☆☆ (1 / 5)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="review-text">Vélemény</label>
+                            <textarea id="review-text" class="form-control" placeholder="Milyen volt a kezelés, a nyugalom és a figyelem?" maxlength="600" required></textarea>
+                        </div>
+                        <button type="submit" id="review-submit-btn" class="btn btn-primary" style="width:100%;">Értékelés beküldése</button>
+                        <div id="review-feedback" class="review-feedback hidden" role="status" aria-live="polite" style="margin-top:10px;"></div>
+                    </form>
+                </div>
             </div>
         </section>
 
@@ -1178,16 +1275,16 @@
     </main>
 
     <footer class="site-footer">
-        <p>&copy; 2026 Mo Shoku Therapy • 1143 Budapest, Hungária körút 35. • v2.2</p>
+        <p>&copy; 2026 Mo Shoku Therapy • 1143 Budapest, Hungária körút 35. • v2.3.1</p>
     </footer>
 
     <!-- Diszkrét verziószám a bal alsó sarokban (gyorsítótár-ellenőrzéshez) -->
-    <div style="position:fixed;left:10px;bottom:8px;z-index:180;font-size:0.72rem;font-weight:700;letter-spacing:0.06em;color:rgba(227,200,159,0.55);background:rgba(12,12,14,0.72);border:1px solid rgba(200,169,126,0.28);padding:2px 8px;border-radius:999px;pointer-events:none;" aria-label="Oldal verziószáma">v2.2</div>
+    <div style="position:fixed;left:10px;bottom:8px;z-index:180;font-size:0.72rem;font-weight:700;letter-spacing:0.06em;color:rgba(227,200,159,0.55);background:rgba(12,12,14,0.72);border:1px solid rgba(200,169,126,0.28);padding:2px 8px;border-radius:999px;pointer-events:none;" aria-label="Oldal verziószáma">v2.3.1</div>
 
     <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getFirestore, doc, runTransaction, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getFirestore, doc, runTransaction, onSnapshot, collection, addDoc, query, orderBy, limit, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyD623vDePsRHrAHmNoAzrTmJU7Mw68cG5g",
@@ -1202,11 +1299,50 @@
         const clientId = "web_" + Math.random().toString(36).slice(2, 10);
         let lastAppliedSyncUpdatedAt = 0;
 
+        function parseHourValue(val, fallback) {
+            const num = parseInt(String(val == null ? "" : val).split(":")[0], 10);
+            if (isNaN(num) || num < 0 || num > 23) return fallback;
+            return num;
+        }
+
+        function isWeekendDateStr(dateStr) {
+            const p = String(dateStr || "").split("-").map(Number);
+            if (p.length !== 3) return false;
+            const d = new Date(p[0], p[1] - 1, p[2]);
+            return d.getDay() === 0 || d.getDay() === 6;
+        }
+
+        function getWindowHoursForDate(dateStr, syncObj, stateObj) {
+            const custom = (syncObj && syncObj.customWindows && syncObj.customWindows[dateStr]) ||
+                (stateObj && stateObj.customWindows && stateObj.customWindows[dateStr]);
+            if (custom) {
+                return {
+                    startH: parseHourValue(custom.start, 10),
+                    endH: parseHourValue(custom.end, 19)
+                };
+            }
+            const isWeekend = isWeekendDateStr(dateStr);
+            const win = (syncObj && syncObj.window) || {};
+            const settings = (stateObj && stateObj.settings) || {};
+            if (isWeekend) {
+                return {
+                    startH: parseHourValue(win.weekendStartHour || settings.weekendOpen, 10),
+                    endH: parseHourValue(win.weekendEndHour || settings.weekendClose, 16)
+                };
+            }
+            return {
+                startH: parseHourValue(win.startHour || settings.openTime, 10),
+                endH: parseHourValue(win.endHour || settings.closeTime, 19)
+            };
+        }
+
         try {
             const app = initializeApp(firebaseConfig);
             const db = getFirestore(app);
             const stateRef = doc(db, "moshoku", "admin_state");
             const syncRef = doc(db, "moshoku", "sync_state");
+            const reviewsCacheRef = doc(db, "moshoku", "reviews_cache");
+            const reviewsCol = collection(db, "moshoku_reviews");
 
             onSnapshot(syncRef, function (snap) {
                 if (!snap.exists()) return;
@@ -1215,10 +1351,15 @@
                 const remoteUpdatedAt = Number(data.updatedAt) || 0;
                 if (remoteUpdatedAt > 0 && remoteUpdatedAt < lastAppliedSyncUpdatedAt) return;
                 try {
+                    const prevJson = localStorage.getItem("moshoku_sync_v1");
+                    const slotsChanged = prevJson !== data.json;
                     localStorage.setItem("moshoku_sync_v1", data.json);
                     lastAppliedSyncUpdatedAt = Math.max(lastAppliedSyncUpdatedAt, remoteUpdatedAt || Date.now());
+                    if (typeof window.__moshokuSyncDateBounds === "function") {
+                        window.__moshokuSyncDateBounds();
+                    }
                     if (typeof window.__moshokuRefreshTimes === "function") {
-                        window.__moshokuRefreshTimes();
+                        window.__moshokuRefreshTimes({ fromRemoteSync: slotsChanged });
                     }
                 } catch (err) {
                     console.warn("Firebase szinkronizálási hiba:", err);
@@ -1226,6 +1367,49 @@
             }, function (err) {
                 console.warn("Firebase figyelési hiba:", err);
             });
+
+            const reviewsQuery = query(reviewsCol, orderBy("createdAt", "desc"), limit(30));
+            onSnapshot(reviewsQuery, function (snap) {
+                const approved = [];
+                snap.forEach(function (d) {
+                    const item = d.data() || {};
+                    if (item.approved === true) {
+                        approved.push({
+                            id: d.id,
+                            name: String(item.name || "Vendég"),
+                            rating: Math.max(1, Math.min(5, Number(item.rating) || 5)),
+                            text: String(item.text || ""),
+                            createdAt: item.createdAt && item.createdAt.toDate ? item.createdAt.toDate() : null
+                        });
+                    }
+                });
+                if (typeof window.__moshokuRenderReviews === "function") {
+                    window.__moshokuRenderReviews(approved);
+                }
+            }, function (err) {
+                console.warn("Értékelések figyelési hiba:", err);
+            });
+
+            onSnapshot(reviewsCacheRef, function (snap) {
+                if (!snap.exists()) return;
+                const data = snap.data() || {};
+                if (typeof window.__moshokuRenderGoogleCache === "function") {
+                    window.__moshokuRenderGoogleCache(data);
+                }
+            }, function (err) {
+                console.warn("Google értékelés cache hiba:", err);
+            });
+
+            window.__moshokuSubmitReview = async function (payload) {
+                await addDoc(reviewsCol, {
+                    name: payload.name,
+                    rating: payload.rating,
+                    text: payload.text,
+                    approved: false,
+                    source: "web",
+                    createdAt: serverTimestamp()
+                });
+            };
 
             window.__moshokuCommitBooking = async function (bookingMeta) {
                 const {
@@ -1265,6 +1449,59 @@
                     targetState.slotsByDate = targetState.slotsByDate || {};
                     targetState.slotsByDate[date] = targetState.slotsByDate[date] || {};
 
+                    let remoteSync = null;
+                    if (syncSnap.exists() && syncSnap.data() && syncSnap.data().json) {
+                        try { remoteSync = JSON.parse(syncSnap.data().json); } catch (e) {}
+                    }
+                    const targetSync = remoteSync && typeof remoteSync === "object"
+                        ? remoteSync
+                        : JSON.parse(JSON.stringify(fallbackSync));
+
+                    const syncClosed = (targetSync.closedDates && targetSync.closedDates[date]) || (targetState.closedDates && targetState.closedDates[date]);
+                    const syncOpen = (targetSync.openDates && targetSync.openDates[date]) || (targetState.openDates && targetState.openDates[date]);
+                    if (syncClosed && !syncOpen) {
+                        return { ok: false, reason: "DAY_CLOSED" };
+                    }
+
+                    const maxDays = Math.max(1, Number((targetSync && targetSync.maxDaysAhead) || (targetState.settings && targetState.settings.maxDaysAhead) || 7) || 7);
+                    const parts = String(date).split("-").map(Number);
+                    const tParts = String(todayStr).split("-").map(Number);
+                    const dUtc = Date.UTC(parts[0], parts[1] - 1, parts[2]);
+                    const tUtc = Date.UTC(tParts[0], tParts[1] - 1, tParts[2]);
+                    const diffDays = Math.round((dUtc - tUtc) / 86400000);
+                    if (diffDays < 0 || (!syncOpen && diffDays >= maxDays)) {
+                        return { ok: false, reason: "DATE_OUT_OF_RANGE" };
+                    }
+
+                    const winHours = getWindowHoursForDate(date, targetSync, targetState);
+                    const slotMatch = String(time || "").match(/^(\d{2}):00$/);
+                    const slotHour = slotMatch ? parseInt(slotMatch[1], 10) : NaN;
+                    if (isNaN(slotHour) || slotHour < winHours.startH || slotHour >= winHours.endH) {
+                        return { ok: false, reason: "OUT_OF_WINDOW" };
+                    }
+
+                    const syncDaySlots = (targetSync.slots && targetSync.slots[date]) || {};
+                    const stateDaySlots = targetState.slotsByDate[date] || {};
+                    if (syncDaySlots[time] === "closed" || syncDaySlots[time] === "booked" || stateDaySlots[time] === "red" || stateDaySlots[time] === "green") {
+                        return { ok: false, reason: "SLOT_TAKEN" };
+                    }
+
+                    if (is90Min) {
+                        if (!nextTime || slotHour + 1 >= winHours.endH) {
+                            return { ok: false, reason: "OUT_OF_WINDOW" };
+                        }
+                        const nextKey = date + "_" + nextTime;
+                        if (
+                            targetState.bookings[nextKey] ||
+                            stateDaySlots[nextTime] === "green" ||
+                            stateDaySlots[nextTime] === "red" ||
+                            syncDaySlots[nextTime] === "booked" ||
+                            syncDaySlots[nextTime] === "closed"
+                        ) {
+                            return { ok: false, reason: "SLOT_TAKEN" };
+                        }
+                    }
+
                     const activeForEmail = Object.values(targetState.bookings).filter(function (b) {
                         if (!b || !b.email) return false;
                         if (String(b.email).trim().toLowerCase() !== normalizedEmail) return false;
@@ -1277,14 +1514,8 @@
                     }
 
                     const slotKey = date + "_" + time;
-                    if (targetState.bookings[slotKey] || targetState.slotsByDate[date][time] === "green") {
+                    if (targetState.bookings[slotKey]) {
                         return { ok: false, reason: "SLOT_TAKEN" };
-                    }
-                    if (is90Min && nextTime) {
-                        const nextKey = date + "_" + nextTime;
-                        if (targetState.bookings[nextKey] || targetState.slotsByDate[date][nextTime] === "green") {
-                            return { ok: false, reason: "SLOT_TAKEN" };
-                        }
                     }
 
                     targetState.slotsByDate[date][time] = "green";
@@ -1310,14 +1541,6 @@
                             notes: "Automatikusan blokkolva a 90 perces kezelés és a 30 perc pihenő miatt"
                         };
                     }
-
-                    let remoteSync = null;
-                    if (syncSnap.exists() && syncSnap.data() && syncSnap.data().json) {
-                        try { remoteSync = JSON.parse(syncSnap.data().json); } catch (e) {}
-                    }
-                    const targetSync = remoteSync && typeof remoteSync === "object"
-                        ? remoteSync
-                        : JSON.parse(JSON.stringify(fallbackSync));
 
                     targetSync.slots = targetSync.slots || {};
                     targetSync.slots[date] = targetSync.slots[date] || {};
@@ -1359,6 +1582,7 @@
         (function () {
             const SYNC_KEY = 'moshoku_sync_v1';
             const ADMIN_KEY = 'moshoku_admin_state_v1';
+            const LEAD_BUFFER_MINUTES = 60;
             const EMAILJS_SERVICE_ID = 'service_b585yuj';
             const EMAILJS_TEMPLATE_ID = 'template_pvaa41g';
             const EMAILJS_PUBLIC_KEY = 'LMlH4DqKr7Nm06YsG';
@@ -1384,10 +1608,129 @@
             const bookDate = document.getElementById('book-date');
             const bookTime = document.getElementById('book-time');
             const bookTreatment = document.getElementById('book-treatment');
+            const bookingTreatmentNote = document.getElementById('booking-treatment-note');
+            const bookingTimeStatus = document.getElementById('booking-time-status');
+            const bookingSubmitBtn = document.getElementById('booking-submit-btn');
             const bookingForm = document.getElementById('booking-form');
             const bookingSuccess = document.getElementById('booking-success');
             const bookingSuccessText = document.getElementById('booking-success-text');
             const newBookingBtn = document.getElementById('new-booking-btn');
+
+            function escapeHtml(str) {
+                return String(str == null ? '' : str)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#039;');
+            }
+
+            function formatLocalDate(dObj) {
+                return dObj.getFullYear() + '-' +
+                    String(dObj.getMonth() + 1).padStart(2, '0') + '-' +
+                    String(dObj.getDate()).padStart(2, '0');
+            }
+
+            function getTodayStr() {
+                return formatLocalDate(new Date());
+            }
+
+            function diffDaysLocal(targetDateStr, baseDateStr) {
+                const tp = String(targetDateStr || '').split('-').map(Number);
+                const bp = String(baseDateStr || '').split('-').map(Number);
+                if (tp.length !== 3 || bp.length !== 3) return 0;
+                const tUtc = Date.UTC(tp[0], tp[1] - 1, tp[2]);
+                const bUtc = Date.UTC(bp[0], bp[1] - 1, bp[2]);
+                return Math.round((tUtc - bUtc) / 86400000);
+            }
+
+            function readSyncData() {
+                try {
+                    const raw = localStorage.getItem(SYNC_KEY);
+                    if (!raw) return null;
+                    const parsed = JSON.parse(raw);
+                    return parsed && typeof parsed === 'object' ? parsed : null;
+                } catch (err) {
+                    return null;
+                }
+            }
+
+            function parseHourSafe(val, fallback) {
+                const num = parseInt(String(val == null ? '' : val).split(':')[0], 10);
+                if (isNaN(num) || num < 0 || num > 23) return fallback;
+                return num;
+            }
+
+            function getEffectiveWindow(selectedDate, syncData) {
+                const customWindows = (syncData && syncData.customWindows) || {};
+                if (customWindows[selectedDate]) {
+                    return {
+                        startH: parseHourSafe(customWindows[selectedDate].start, 10),
+                        endH: parseHourSafe(customWindows[selectedDate].end, 19),
+                        isCustom: true
+                    };
+                }
+                const parts = String(selectedDate).split('-').map(Number);
+                const dObj = new Date(parts[0], parts[1] - 1, parts[2]);
+                const isWeekend = dObj.getDay() === 0 || dObj.getDay() === 6;
+                const win = (syncData && syncData.window) || {};
+                return {
+                    startH: parseHourSafe(isWeekend ? win.weekendStartHour : win.startHour, 10),
+                    endH: parseHourSafe(isWeekend ? win.weekendEndHour : win.endHour, isWeekend ? 16 : 19),
+                    isCustom: false
+                };
+            }
+
+            function syncDateBounds(preserveSelection) {
+                if (!bookDate) return;
+                const todayStr = getTodayStr();
+                const now = new Date();
+                const syncData = readSyncData();
+                const maxDays = Math.max(1, Number((syncData && syncData.maxDaysAhead) || 7) || 7);
+                const maxD = new Date(now.getFullYear(), now.getMonth(), now.getDate() + (maxDays - 1));
+                const maxStr = formatLocalDate(maxD);
+
+                bookDate.min = todayStr;
+                bookDate.max = maxStr;
+
+                if (!preserveSelection || !bookDate.value) {
+                    bookDate.value = todayStr;
+                    return;
+                }
+
+                const openDates = (syncData && syncData.openDates) || {};
+                const isExplicitOpen = Boolean(openDates[bookDate.value]);
+                if (bookDate.value < todayStr) {
+                    bookDate.value = todayStr;
+                } else if (!isExplicitOpen && bookDate.value > maxStr) {
+                    bookDate.value = maxStr;
+                }
+            }
+
+            function updateTreatmentNote() {
+                if (!bookingTreatmentNote || !bookTreatment) return;
+                const val = String(bookTreatment.value || '');
+                if (val.includes('90 perc')) {
+                    bookingTreatmentNote.textContent = '90 perces kezelés — a következő óra automatikusan blokkolva lesz (30 perc pihenő).';
+                } else if (val.includes('45 perc')) {
+                    bookingTreatmentNote.textContent = '45 perces kezelés — kérjük, érkezz 5–10 perccel korábban.';
+                } else if (val.includes('30 perc')) {
+                    bookingTreatmentNote.textContent = '30 perces kezelés — gyors felfrissülés vagy célzott lazítás.';
+                } else {
+                    bookingTreatmentNote.textContent = '60 perces kezelés — a visszaigazolás a kiválasztott órára szól.';
+                }
+            }
+
+            function setTimeStatus(message) {
+                if (!bookingTimeStatus) return;
+                if (!message) {
+                    bookingTimeStatus.textContent = '';
+                    bookingTimeStatus.classList.add('hidden');
+                } else {
+                    bookingTimeStatus.textContent = message;
+                    bookingTimeStatus.classList.remove('hidden');
+                }
+            }
 
             function setDoorsOpen(isOpen) {
                 if (!shojiStage) return;
@@ -1479,6 +1822,7 @@
                     const treatment = btn.getAttribute('data-book');
                     if (bookTreatment && treatment) {
                         bookTreatment.value = treatment;
+                        updateTreatmentNote();
                     }
                     switchTab('kezdolap');
                     setTimeout(function () {
@@ -1487,50 +1831,152 @@
                 });
             });
 
-            const today = new Date();
-            const todayStr = today.getFullYear() + '-' +
-                String(today.getMonth() + 1).padStart(2, '0') + '-' +
-                String(today.getDate()).padStart(2, '0');
-            if (bookDate) {
-                let maxDays = 7;
-                try {
-                    const raw = localStorage.getItem(SYNC_KEY);
-                    if (raw) {
-                        const parsed = JSON.parse(raw);
-                        if (parsed && parsed.maxDaysAhead) maxDays = Number(parsed.maxDaysAhead) || 7;
-                    }
-                } catch (err) {}
-                const maxD = new Date(today.getFullYear(), today.getMonth(), today.getDate() + Math.max(0, maxDays - 1));
-                const maxStr = maxD.getFullYear() + '-' +
-                    String(maxD.getMonth() + 1).padStart(2, '0') + '-' +
-                    String(maxD.getDate()).padStart(2, '0');
-                bookDate.min = todayStr;
-                bookDate.max = maxStr;
-                bookDate.value = todayStr;
+            /* ===== Értékelések (Firestore + Google cache előkészítés) ===== */
+            function renderStars(rating) {
+                const n = Math.max(1, Math.min(5, Number(rating) || 5));
+                return '★'.repeat(n) + '☆'.repeat(5 - n);
             }
 
-            function populateTimes() {
+            window.__moshokuRenderReviews = function (items) {
+                const listEl = document.getElementById('reviews-list');
+                const avgEl = document.getElementById('reviews-avg-text');
+                const countEl = document.getElementById('reviews-count-text');
+                if (!listEl || !avgEl || !countEl) return;
+
+                const arr = Array.isArray(items) ? items : [];
+                if (!arr.length) {
+                    avgEl.textContent = 'Még nincs értékelés';
+                    countEl.textContent = '0 jóváhagyott visszajelzés';
+                    listEl.innerHTML = '<p class="card-desc" style="text-align:center;padding:18px 8px;">Hamarosan itt olvashatod vendégeim valódi visszajelzéseit.</p>';
+                    return;
+                }
+
+                const sum = arr.reduce(function (acc, r) { return acc + (Number(r.rating) || 5); }, 0);
+                const avg = (sum / arr.length).toFixed(1);
+                avgEl.textContent = avg + ' / 5 ★';
+                countEl.textContent = arr.length + ' jóváhagyott visszajelzés';
+
+                listEl.innerHTML = arr.map(function (r) {
+                    const dateLabel = r.createdAt && !isNaN(r.createdAt.getTime())
+                        ? formatLocalDate(r.createdAt)
+                        : '';
+                    return '<article class="review-item">' +
+                        '<div class="review-item-top">' +
+                        '<strong>' + escapeHtml(r.name || 'Vendég') + '</strong>' +
+                        '<span class="review-stars" aria-label="' + r.rating + ' csillag">' + renderStars(r.rating) + '</span>' +
+                        '</div>' +
+                        (r.text ? '<p class="card-desc" style="color:var(--text-main);">' + escapeHtml(r.text) + '</p>' : '') +
+                        (dateLabel ? '<span style="font-size:0.78rem;color:var(--text-muted);">' + escapeHtml(dateLabel) + '</span>' : '') +
+                        '</article>';
+                }).join('');
+            };
+
+            window.__moshokuRenderGoogleCache = function (cacheData) {
+                const cacheEl = document.getElementById('reviews-google-cache');
+                const linkEl = document.getElementById('google-review-link');
+                if (!cacheEl || !cacheData) return;
+                if (cacheData.reviewUrl && linkEl) {
+                    linkEl.href = String(cacheData.reviewUrl);
+                }
+                const rating = Number(cacheData.rating);
+                const total = Number(cacheData.userRatingsTotal);
+                if (!isNaN(rating) && rating > 0) {
+                    cacheEl.textContent = 'Google Cégprofil összesített: ' + rating.toFixed(1) + ' / 5' + (!isNaN(total) && total > 0 ? (' (' + total + ' értékelés)') : '');
+                    cacheEl.classList.remove('hidden');
+                }
+            };
+
+            const reviewForm = document.getElementById('review-form');
+            const reviewFeedback = document.getElementById('review-feedback');
+            const reviewSubmitBtn = document.getElementById('review-submit-btn');
+            if (reviewForm) {
+                let isSubmittingReview = false;
+                reviewForm.addEventListener('submit', async function (e) {
+                    e.preventDefault();
+                    if (isSubmittingReview) return;
+                    const name = (document.getElementById('review-name').value || '').trim();
+                    const rating = Number(document.getElementById('review-rating').value) || 5;
+                    const text = (document.getElementById('review-text').value || '').trim();
+                    if (!name || !text) return;
+
+                    if (typeof window.__moshokuSubmitReview !== 'function') {
+                        if (reviewFeedback) {
+                            reviewFeedback.className = 'review-feedback is-err';
+                            reviewFeedback.textContent = 'A felhős értékelésküldés jelenleg nem elérhető.';
+                            reviewFeedback.classList.remove('hidden');
+                        }
+                        return;
+                    }
+
+                    isSubmittingReview = true;
+                    if (reviewSubmitBtn) {
+                        reviewSubmitBtn.disabled = true;
+                        reviewSubmitBtn.textContent = 'Küldés...';
+                    }
+                    try {
+                        await window.__moshokuSubmitReview({ name: name, rating: rating, text: text });
+                        reviewForm.reset();
+                        if (reviewFeedback) {
+                            reviewFeedback.className = 'review-feedback is-ok';
+                            reviewFeedback.textContent = 'Köszönjük! Az értékelésed beérkezett, jóváhagyás után jelenik meg.';
+                            reviewFeedback.classList.remove('hidden');
+                        }
+                    } catch (err) {
+                        console.warn('Értékelés küldési hiba:', err);
+                        if (reviewFeedback) {
+                            reviewFeedback.className = 'review-feedback is-err';
+                            if (err && err.code === 'permission-denied') {
+                                reviewFeedback.textContent = 'Az értékelések beküldése jelenleg jogosultsági szabály miatt szünetel.';
+                            } else {
+                                reviewFeedback.textContent = 'Nem sikerült elküldeni az értékelést — próbáld újra később.';
+                            }
+                            reviewFeedback.classList.remove('hidden');
+                        }
+                    } finally {
+                        isSubmittingReview = false;
+                        if (reviewSubmitBtn) {
+                            reviewSubmitBtn.disabled = false;
+                            reviewSubmitBtn.textContent = 'Értékelés beküldése';
+                        }
+                    }
+                });
+            }
+
+            syncDateBounds(false);
+            updateTreatmentNote();
+
+            function populateTimes(opts) {
                 if (!bookTime || !bookDate) return;
+                const previousTime = bookTime.value;
+                syncDateBounds(true);
+
+                const todayStr = getTodayStr();
                 const selectedDate = bookDate.value || todayStr;
-
-                let syncData = null;
-                try {
-                    const raw = localStorage.getItem(SYNC_KEY);
-                    if (raw) syncData = JSON.parse(raw);
-                } catch (err) {}
-
-                const parts = String(selectedDate).split('-').map(Number);
-                const dObj = new Date(parts[0], parts[1] - 1, parts[2]);
-                const isWeekend = dObj.getDay() === 0 || dObj.getDay() === 6;
+                const syncData = readSyncData();
+                const maxDays = Math.max(1, Number((syncData && syncData.maxDaysAhead) || 7) || 7);
 
                 const closedDates = (syncData && syncData.closedDates) || {};
                 const openDates = (syncData && syncData.openDates) || {};
-                const customWindows = (syncData && syncData.customWindows) || {};
                 const slots = (syncData && syncData.slots && syncData.slots[selectedDate]) || {};
 
                 const is90Min = bookTreatment && bookTreatment.value.includes('90 perc');
-                const isClosed = Boolean(closedDates[selectedDate]) && !openDates[selectedDate];
+                const isExplicitOpen = Boolean(openDates[selectedDate]);
+                const isClosed = Boolean(closedDates[selectedDate]) && !isExplicitOpen;
+                const diffDays = diffDaysLocal(selectedDate, todayStr);
+
                 bookTime.innerHTML = '';
+
+                if (diffDays < 0 || (!isExplicitOpen && diffDays >= maxDays)) {
+                    const opt = document.createElement('option');
+                    opt.value = '';
+                    opt.textContent = 'Ez a nap kívül esik a foglalható időszakon';
+                    opt.disabled = true;
+                    opt.selected = true;
+                    bookTime.appendChild(opt);
+                    setTimeStatus('A foglalási ablak jelenleg ' + maxDays + ' napra előre érhető el.');
+                    return;
+                }
+
                 if (isClosed) {
                     const opt = document.createElement('option');
                     opt.value = '';
@@ -1538,26 +1984,29 @@
                     opt.disabled = true;
                     opt.selected = true;
                     bookTime.appendChild(opt);
+                    setTimeStatus('A kiválasztott nap az admin naptárban le van zárva.');
                     return;
                 }
 
-                let startH = 10, endH = 19;
-                if (customWindows[selectedDate]) {
-                    startH = parseInt(customWindows[selectedDate].start, 10) || 10;
-                    endH = parseInt(customWindows[selectedDate].end, 10) || 19;
-                } else if (syncData && syncData.window) {
-                    startH = parseInt(isWeekend ? syncData.window.weekendStartHour : syncData.window.startHour, 10) || 10;
-                    endH = parseInt(isWeekend ? syncData.window.weekendEndHour : syncData.window.endHour, 10) || 19;
-                }
+                const winHours = getEffectiveWindow(selectedDate, syncData);
+                const now = new Date();
+                const nowMinutes = now.getHours() * 60 + now.getMinutes();
+                const isToday = selectedDate === todayStr;
 
                 let added = 0;
-                for (let h = startH; h < endH; h++) {
+                let skippedPast = 0;
+                for (let h = winHours.startH; h < winHours.endH; h++) {
                     const t = String(h).padStart(2, '0') + ':00';
+                    if (isToday && (h * 60) < (nowMinutes + LEAD_BUFFER_MINUTES)) {
+                        skippedPast++;
+                        continue;
+                    }
+
                     const st = slots[t];
                     if (st === 'closed' || st === 'booked') continue;
 
                     if (is90Min) {
-                        if (h + 1 >= endH) continue;
+                        if (h + 1 >= winHours.endH) continue;
                         const nextT = String(h + 1).padStart(2, '0') + ':00';
                         const nextSt = slots[nextT];
                         if (nextSt === 'closed' || nextSt === 'booked') continue;
@@ -1573,23 +2022,54 @@
                 if (added === 0) {
                     const opt = document.createElement('option');
                     opt.value = '';
-                    opt.textContent = 'Nincs szabad időpont ezen a napon';
+                    opt.textContent = isToday ? 'A mai napra már nincs szabad időpont' : 'Nincs szabad időpont ezen a napon';
                     opt.disabled = true;
                     opt.selected = true;
                     bookTime.appendChild(opt);
+                    if (isToday && skippedPast > 0) {
+                        setTimeStatus('A mai napon már lezárult a foglalás (legalább ' + LEAD_BUFFER_MINUTES + ' perc előfoglalási idő szükséges).');
+                    } else if (is90Min) {
+                        setTimeStatus('A 90 perces kezeléshez nincs két egymást követő szabad óra ezen a napon.');
+                    } else {
+                        setTimeStatus('Minden időpont elkelt vagy le van zárva ezen a napon.');
+                    }
+                } else {
+                    const stillAvailable = Array.from(bookTime.options).some(function (o) { return o.value === previousTime; });
+                    if (stillAvailable) {
+                        bookTime.value = previousTime;
+                    }
+                    if (opts && opts.fromRemoteSync) {
+                        setTimeStatus(stillAvailable
+                            ? 'Időpontok szinkronizálva az admin naptárral.'
+                            : 'A korábban kiválasztott időpont időközben módosult — válassz az aktuális listából.');
+                    } else {
+                        setTimeStatus('');
+                    }
                 }
             }
 
-            if (bookDate) bookDate.addEventListener('change', populateTimes);
-            if (bookTreatment) bookTreatment.addEventListener('change', populateTimes);
+            if (bookDate) bookDate.addEventListener('change', function () {
+                clearBookingAlert();
+                populateTimes();
+            });
+            if (bookTreatment) bookTreatment.addEventListener('change', function () {
+                clearBookingAlert();
+                updateTreatmentNote();
+                populateTimes();
+            });
+            window.__moshokuSyncDateBounds = function () { syncDateBounds(true); };
             window.__moshokuRefreshTimes = populateTimes;
             populateTimes();
 
             if (bookingForm) {
+                let isSubmitting = false;
                 bookingForm.addEventListener('submit', async function (e) {
                     e.preventDefault();
+                    if (isSubmitting) return;
                     clearBookingAlert();
+                    populateTimes();
 
+                    const todayStr = getTodayStr();
                     const name = document.getElementById('book-name').value.trim();
                     const phone = document.getElementById('book-phone').value.trim();
                     const email = document.getElementById('book-email').value.trim();
@@ -1604,45 +2084,89 @@
                         return;
                     }
 
-                    const nextHour = parseInt(time.split(':')[0], 10) + 1;
-                    const nextTime = is90Min ? String(nextHour).padStart(2, '0') + ':00' : '';
-
-                    let adminState = { slotsByDate: {}, bookings: {}, passes: [], settings: {} };
-                    try {
-                        const raw = localStorage.getItem(ADMIN_KEY);
-                        if (raw) {
-                            const parsed = JSON.parse(raw);
-                            if (parsed && typeof parsed === 'object') adminState = parsed;
-                        }
-                    } catch (err) {}
-                    adminState.bookings = adminState.bookings || {};
-                    adminState.slotsByDate = adminState.slotsByDate || {};
-
-                    let localSync = { slots: {} };
-                    try {
-                        const rawSync = localStorage.getItem(SYNC_KEY);
-                        if (rawSync) {
-                            const parsedSync = JSON.parse(rawSync);
-                            if (parsedSync && typeof parsedSync === 'object') localSync = parsedSync;
-                        }
-                    } catch (err) {}
-                    localSync.slots = localSync.slots || {};
-
-                    const localActiveForEmail = Object.values(adminState.bookings).filter(function (b) {
-                        if (!b || !b.email) return false;
-                        if (String(b.email).trim().toLowerCase() !== normalizedEmail) return false;
-                        if (b.date && b.date < todayStr) return false;
-                        if (b.notes && String(b.notes).indexOf('Automatikusan blokkolva') === 0) return false;
-                        return true;
-                    });
-                    if (localActiveForEmail.length >= 2) {
-                        showBookingAlert('Erről az e-mail címről jelenleg már van 2 aktív foglalásod. Kérjük, válassz másik e-mail címet, vagy vedd fel velünk a kapcsolatot telefonon (+36 70 433 5545)!');
+                    const syncData = readSyncData();
+                    const maxDays = Math.max(1, Number((syncData && syncData.maxDaysAhead) || 7) || 7);
+                    const openDates = (syncData && syncData.openDates) || {};
+                    const closedDates = (syncData && syncData.closedDates) || {};
+                    const diffDays = diffDaysLocal(date, todayStr);
+                    if (diffDays < 0 || (!openDates[date] && diffDays >= maxDays)) {
+                        showBookingAlert('Ez a nap nem foglalható a jelenlegi naptárbeállítások alapján.');
+                        populateTimes();
+                        return;
+                    }
+                    if (closedDates[date] && !openDates[date]) {
+                        showBookingAlert('Ez a nap zárva van — válassz másik napot.');
+                        populateTimes();
                         return;
                     }
 
-                    if (typeof window.__moshokuCommitBooking === 'function') {
+                    const winHours = getEffectiveWindow(date, syncData);
+                    const slotMatch = String(time).match(/^(\d{2}):00$/);
+                    const slotHour = slotMatch ? parseInt(slotMatch[1], 10) : NaN;
+                    if (isNaN(slotHour) || slotHour < winHours.startH || slotHour >= winHours.endH) {
+                        showBookingAlert('A kiválasztott időpont kívül esik az adott nap nyitvatartásán.');
+                        populateTimes();
+                        return;
+                    }
+
+                    const now = new Date();
+                    const nowMinutes = now.getHours() * 60 + now.getMinutes();
+                    if (date === todayStr && (slotHour * 60) < (nowMinutes + LEAD_BUFFER_MINUTES)) {
+                        showBookingAlert('Múltbeli vagy túl közeli időpontra nem lehet foglalni.');
+                        populateTimes();
+                        return;
+                    }
+
+                    if (is90Min && slotHour + 1 >= winHours.endH) {
+                        showBookingAlert('A 90 perces kezeléshez nincs elég szabad idő a zárás előtt.');
+                        populateTimes();
+                        return;
+                    }
+
+                    const nextHour = slotHour + 1;
+                    const nextTime = is90Min ? String(nextHour).padStart(2, '0') + ':00' : '';
+
+                    isSubmitting = true;
+                    if (bookingSubmitBtn) {
+                        bookingSubmitBtn.disabled = true;
+                        bookingSubmitBtn.textContent = 'Foglalás folyamatban...';
+                    }
+
+                    try {
+                        let adminState = { slotsByDate: {}, bookings: {}, passes: [], settings: {} };
                         try {
-                            const txResult = await window.__moshokuCommitBooking({
+                            const raw = localStorage.getItem(ADMIN_KEY);
+                            if (raw) {
+                                const parsed = JSON.parse(raw);
+                                if (parsed && typeof parsed === 'object') adminState = parsed;
+                            }
+                        } catch (err) {}
+                        adminState.bookings = adminState.bookings || {};
+                        adminState.slotsByDate = adminState.slotsByDate || {};
+
+                        let localSync = syncData || { slots: {} };
+                        localSync.slots = localSync.slots || {};
+
+                        const localActiveForEmail = Object.values(adminState.bookings).filter(function (b) {
+                            if (!b || !b.email) return false;
+                            if (String(b.email).trim().toLowerCase() !== normalizedEmail) return false;
+                            if (b.date && b.date < todayStr) return false;
+                            if (b.notes && String(b.notes).indexOf('Automatikusan blokkolva') === 0) return false;
+                            return true;
+                        });
+                        if (localActiveForEmail.length >= 2) {
+                            showBookingAlert('Erről az e-mail címről jelenleg már van 2 aktív foglalásod. Kérjük, válassz másik e-mail címet, vagy vedd fel velünk a kapcsolatot telefonon (+36 70 433 5545)!');
+                            return;
+                        }
+
+                        if (typeof window.__moshokuCommitBooking !== 'function') {
+                            showBookingAlert('A felhős foglalási szinkronizálás jelenleg nem elérhető — kérjük, próbáld újra később.');
+                            return;
+                        }
+
+                        let txResult = null;
+                        try {
+                            txResult = await window.__moshokuCommitBooking({
                                 date: date,
                                 time: time,
                                 nextTime: nextTime,
@@ -1656,120 +2180,79 @@
                                 fallbackState: adminState,
                                 fallbackSync: localSync
                             });
-
-                            if (txResult && txResult.ok === false) {
-                                if (txResult.reason === 'EMAIL_LIMIT') {
-                                    showBookingAlert('Erről az e-mail címről jelenleg már van 2 aktív foglalásod. Kérjük, válassz másik e-mail címet, vagy vedd fel velünk a kapcsolatot telefonon (+36 70 433 5545)!');
-                                } else {
-                                    showBookingAlert('Ez az időpont közben foglalt lett. Frissítettük a listát — kérjük, válassz másik időpontot!');
-                                    populateTimes();
-                                }
-                                return;
-                            }
-
-                            if (txResult && txResult.stateJson) {
-                                localStorage.setItem(ADMIN_KEY, txResult.stateJson);
-                            }
-                            if (txResult && txResult.syncJson) {
-                                localStorage.setItem(SYNC_KEY, txResult.syncJson);
-                            }
                         } catch (txErr) {
-                            console.warn('Firebase tranzakció sikertelen, helyi fallback:', txErr);
-                            if (!adminState.slotsByDate[date]) adminState.slotsByDate[date] = {};
-                            adminState.slotsByDate[date][time] = 'green';
-                            adminState.bookings[date + '_' + time] = {
-                                date: date,
-                                time: time,
-                                name: name,
-                                treatment: treatment,
-                                phone: phone,
-                                email: email,
-                                notes: 'Online foglalás a weboldalról'
-                            };
-                            if (is90Min && nextTime) {
-                                adminState.slotsByDate[date][nextTime] = 'green';
-                                adminState.bookings[date + '_' + nextTime] = {
-                                    date: date,
-                                    time: nextTime,
-                                    name: name + ' (90p + pihi)',
-                                    treatment: treatment,
-                                    phone: phone,
-                                    email: email,
-                                    notes: 'Automatikusan blokkolva a 90 perces kezelés és a 30 perc pihenő miatt'
-                                };
+                            console.warn('Firebase tranzakció sikertelen:', txErr);
+                            showBookingAlert('A foglalást nem sikerült szinkronizálni a szerverrel — kérjük, ellenőrizd a kapcsolatot és próbáld újra.');
+                            return;
+                        }
+
+                        if (txResult && txResult.ok === false) {
+                            if (txResult.reason === 'EMAIL_LIMIT') {
+                                showBookingAlert('Erről az e-mail címről jelenleg már van 2 aktív foglalásod. Kérjük, válassz másik e-mail címet, vagy vedd fel velünk a kapcsolatot telefonon (+36 70 433 5545)!');
+                            } else if (txResult.reason === 'DAY_CLOSED') {
+                                showBookingAlert('Ez a nap közben le lett zárva — válassz másik napot!');
+                                populateTimes();
+                            } else if (txResult.reason === 'DATE_OUT_OF_RANGE') {
+                                showBookingAlert('Ez a nap kívül esik a foglalható időszakon — frissítettük a naptárat.');
+                                syncDateBounds(false);
+                                populateTimes();
+                            } else if (txResult.reason === 'OUT_OF_WINDOW') {
+                                showBookingAlert('A kiválasztott időpont nem esik az adminban beállított nyitvatartási sávba.');
+                                populateTimes();
+                            } else {
+                                showBookingAlert('Ez az időpont közben foglalt lett. Frissítettük a listát — kérjük, válassz másik időpontot!');
+                                populateTimes();
                             }
-                            localStorage.setItem(ADMIN_KEY, JSON.stringify(adminState));
-
-                            if (!localSync.slots[date]) localSync.slots[date] = {};
-                            localSync.slots[date][time] = 'booked';
-                            if (is90Min && nextTime) localSync.slots[date][nextTime] = 'booked';
-                            localStorage.setItem(SYNC_KEY, JSON.stringify(localSync));
+                            return;
                         }
-                    } else {
-                        if (!adminState.slotsByDate[date]) adminState.slotsByDate[date] = {};
-                        adminState.slotsByDate[date][time] = 'green';
-                        adminState.bookings[date + '_' + time] = {
-                            date: date,
-                            time: time,
-                            name: name,
-                            treatment: treatment,
-                            phone: phone,
-                            email: email,
-                            notes: 'Online foglalás a weboldalról'
-                        };
-                        if (is90Min && nextTime) {
-                            adminState.slotsByDate[date][nextTime] = 'green';
-                            adminState.bookings[date + '_' + nextTime] = {
-                                date: date,
-                                time: nextTime,
-                                name: name + ' (90p + pihi)',
-                                treatment: treatment,
-                                phone: phone,
-                                email: email,
-                                notes: 'Automatikusan blokkolva a 90 perces kezelés és a 30 perc pihenő miatt'
-                            };
-                        }
-                        localStorage.setItem(ADMIN_KEY, JSON.stringify(adminState));
 
-                        if (!localSync.slots[date]) localSync.slots[date] = {};
-                        localSync.slots[date][time] = 'booked';
-                        if (is90Min && nextTime) localSync.slots[date][nextTime] = 'booked';
-                        localStorage.setItem(SYNC_KEY, JSON.stringify(localSync));
+                        if (txResult && txResult.stateJson) {
+                            localStorage.setItem(ADMIN_KEY, txResult.stateJson);
+                        }
+                        if (txResult && txResult.syncJson) {
+                            localStorage.setItem(SYNC_KEY, txResult.syncJson);
+                        }
+
+                        populateTimes();
+
+                        sendAutoEmail(
+                            email,
+                            'Mo Shoku Therapy — Foglalás visszaigazolása (' + date + ' ' + time + ')',
+                            'Kedves ' + name + '!\n\n' +
+                            'Köszönjük foglalásodat! Az alábbi időpontra rögzítettük:\n\n' +
+                            '• Kezelés: ' + treatment + '\n' +
+                            '• Időpont: ' + date + ' ' + time + '\n' +
+                            '• Helyszín: 1143 Budapest, Hungária körút 35.\n\n' +
+                            'Lemondás vagy módosítás legkésőbb 2–3 órával a kezelés előtt lehetséges telefonon (+36 70 433 5545) vagy e-mailben.\n\n' +
+                            'Várunk szeretettel,\nMo Shoku Therapy'
+                        ).finally(function () {
+                            setTimeout(function () {
+                                sendAutoEmail(
+                                    ADMIN_NOTIFY_EMAIL,
+                                    'Új online foglalás: ' + name + ' (' + date + ' ' + time + ')',
+                                    'Új online foglalás érkezett a weboldalról:\n\n' +
+                                    '• Vendég: ' + name + '\n' +
+                                    '• Telefon: ' + phone + '\n' +
+                                    '• E-mail: ' + email + '\n' +
+                                    '• Kezelés: ' + treatment + '\n' +
+                                    '• Időpont: ' + date + ' ' + time + '\n' +
+                                    (is90Min ? '\n(A következő óra automatikusan blokkolva lett a 90 perc + 30 perc pihenő miatt.)' : '')
+                                );
+                            }, 1200);
+                        });
+
+                        bookingSuccessText.textContent =
+                            'Köszönjük, ' + name + '! A(z) ' + date + ' ' + time +
+                            ' időpontra szóló foglalásodat rögzítettük (' + treatment + ').';
+                        bookingForm.classList.add('hidden');
+                        bookingSuccess.classList.remove('hidden');
+                    } finally {
+                        isSubmitting = false;
+                        if (bookingSubmitBtn) {
+                            bookingSubmitBtn.disabled = false;
+                            bookingSubmitBtn.textContent = 'Foglalás elküldése';
+                        }
                     }
-
-                    populateTimes();
-
-                    sendAutoEmail(
-                        email,
-                        'Mo Shoku Therapy — Foglalás visszaigazolása (' + date + ' ' + time + ')',
-                        'Kedves ' + name + '!\n\n' +
-                        'Köszönjük foglalásodat! Az alábbi időpontra rögzítettük:\n\n' +
-                        '• Kezelés: ' + treatment + '\n' +
-                        '• Időpont: ' + date + ' ' + time + '\n' +
-                        '• Helyszín: 1143 Budapest, Hungária körút 35.\n\n' +
-                        'Lemondás vagy módosítás legkésőbb 2–3 órával a kezelés előtt lehetséges telefonon (+36 70 433 5545) vagy e-mailben.\n\n' +
-                        'Várunk szeretettel,\nMo Shoku Therapy'
-                    ).finally(function () {
-                        setTimeout(function () {
-                            sendAutoEmail(
-                                ADMIN_NOTIFY_EMAIL,
-                                'Új online foglalás: ' + name + ' (' + date + ' ' + time + ')',
-                                'Új online foglalás érkezett a weboldalról:\n\n' +
-                                '• Vendég: ' + name + '\n' +
-                                '• Telefon: ' + phone + '\n' +
-                                '• E-mail: ' + email + '\n' +
-                                '• Kezelés: ' + treatment + '\n' +
-                                '• Időpont: ' + date + ' ' + time + '\n' +
-                                (is90Min ? '\n(A következő óra automatikusan blokkolva lett a 90 perc + 30 perc pihenő miatt.)' : '')
-                            );
-                        }, 1200);
-                    });
-
-                    bookingSuccessText.textContent =
-                        'Köszönjük, ' + name + '! A(z) ' + date + ' ' + time +
-                        ' időpontra szóló foglalásodat rögzítettük (' + treatment + ').';
-                    bookingForm.classList.add('hidden');
-                    bookingSuccess.classList.remove('hidden');
                 });
             }
 
@@ -1777,7 +2260,8 @@
                 newBookingBtn.addEventListener('click', function () {
                     clearBookingAlert();
                     bookingForm.reset();
-                    if (bookDate) bookDate.value = todayStr;
+                    syncDateBounds(false);
+                    updateTreatmentNote();
                     populateTimes();
                     bookingSuccess.classList.add('hidden');
                     bookingForm.classList.remove('hidden');

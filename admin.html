@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Moshoku Therapy — Admin &amp; Időpontkezelő (v2.3)</title>
+    <title>Moshoku Therapy — Admin &amp; Időpontkezelő (v2.3.1)</title>
     <link rel="stylesheet" href="css/admin.css">
 </head>
 <body>
@@ -383,32 +383,22 @@
                 </div>
 
                 <div class="settings-grid" style="margin-bottom:20px;">
-                    <div class="card" style="display:flex;flex-direction:column;gap:14px;">
+                    <div class="card" style="display:flex;flex-direction:column;gap:12px;">
                         <h3 class="window-panel-title" style="margin-bottom:0;">Előlapok (bal oldal)</h3>
-                        <div>
-                            <div style="font-size:0.82rem;color:var(--accent);font-weight:700;margin-bottom:6px;">Névjegykártya előlap (85 × 55 mm)</div>
-                            <div style="border-radius:12px;overflow:hidden;border:1.5px solid var(--accent);background:#090705;">
-                                <canvas id="bizcard-canvas" width="1004" height="650" style="width:100%;height:auto;display:block;"></canvas>
-                            </div>
+                        <div class="form-group" style="margin-bottom:0;">
+                            <label for="frontside-preview-type">Előlap méretaránya</label>
+                            <select id="frontside-preview-type">
+                                <option value="bizcard" selected>Névjegykártya előlap (85 × 55 mm — fekvő)</option>
+                                <option value="pass">Bérlet előlap minta (105 × 148 mm — álló képeslap)</option>
+                                <option value="voucher">Ajándékutalvány előlap minta (148 × 105 mm — fekvő képeslap)</option>
+                            </select>
                         </div>
-                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-                            <div>
-                                <div style="font-size:0.78rem;color:var(--text-muted);margin-bottom:6px;">Bérlet előlap minta (105×148 mm)</div>
-                                <div style="border-radius:10px;overflow:hidden;border:1px solid var(--border-accent);background:#090705;">
-                                    <canvas id="print-pass-preview-canvas" width="1240" height="1748" style="width:100%;height:auto;display:block;"></canvas>
-                                </div>
-                            </div>
-                            <div>
-                                <div style="font-size:0.78rem;color:var(--text-muted);margin-bottom:6px;">Utalvány előlap minta (148×105 mm)</div>
-                                <div style="border-radius:10px;overflow:hidden;border:1px solid var(--border-accent);background:#090705;">
-                                    <canvas id="print-voucher-preview-canvas" width="1748" height="1240" style="width:100%;height:auto;display:block;"></canvas>
-                                </div>
-                            </div>
+                        <div style="border-radius:12px;overflow:hidden;border:1.5px solid var(--accent);background:#090705;display:flex;justify-content:center;">
+                            <canvas id="frontside-preview-canvas" width="1004" height="650" style="max-width:100%;max-height:380px;width:auto;height:auto;display:block;"></canvas>
                         </div>
                         <div style="display:flex;gap:10px;flex-wrap:wrap;">
-                            <button type="button" id="bizcard-download-btn" class="btn btn-primary">Névjegy előlap letöltése (300 DPI PNG)</button>
-                            <button type="button" id="print-pass-sample-btn" class="btn btn-sm">Bérlet előlap minta</button>
-                            <button type="button" id="print-voucher-sample-btn" class="btn btn-sm">Utalvány előlap minta</button>
+                            <button type="button" id="frontside-download-btn" class="btn btn-primary">Előlap letöltése (300 DPI PNG)</button>
+                            <button type="button" id="frontside-refresh-btn" class="btn btn-sm">Minta frissítése</button>
                         </div>
                     </div>
 
@@ -423,12 +413,19 @@
                             </select>
                         </div>
                         <div style="margin-bottom:16px;border-radius:12px;overflow:hidden;border:1.5px solid var(--accent);background:#090705;display:flex;justify-content:center;">
-                            <canvas id="backside-preview-canvas" width="1004" height="650" style="max-width:100%;max-height:360px;width:auto;height:auto;display:block;"></canvas>
+                            <canvas id="backside-preview-canvas" width="1004" height="650" style="max-width:100%;max-height:380px;width:auto;height:auto;display:block;"></canvas>
                         </div>
                         <div style="display:flex;gap:10px;flex-wrap:wrap;">
                             <button type="button" id="backside-download-btn" class="btn btn-primary">Hátlap letöltése (300 DPI PNG)</button>
                         </div>
                     </div>
+                </div>
+
+                <!-- Rejtett 300 DPI munkavásznak a generáláshoz és előnézeti másoláshoz -->
+                <div class="hidden" aria-hidden="true">
+                    <canvas id="bizcard-canvas" width="1004" height="650"></canvas>
+                    <canvas id="print-pass-preview-canvas" width="1240" height="1748"></canvas>
+                    <canvas id="print-voucher-preview-canvas" width="1748" height="1240"></canvas>
                 </div>
 
                 <div class="card">
@@ -530,12 +527,12 @@
         </main>
 
         <footer class="admin-footer">
-            <p>&copy; 2026 Moshoku Therapy — Admin v2.3</p>
+            <p>&copy; 2026 Moshoku Therapy — Admin v2.3.1</p>
         </footer>
     </div>
 
     <!-- Diszkrét verziószám -->
-    <div style="position:fixed;left:10px;bottom:8px;z-index:180;font-size:0.72rem;font-weight:700;letter-spacing:0.06em;color:rgba(227,200,159,0.65);background:rgba(15,17,21,0.82);border:1px solid rgba(200,169,126,0.35);padding:2px 8px;border-radius:999px;pointer-events:none;" aria-label="Admin verziószáma">v2.3</div>
+    <div style="position:fixed;left:10px;bottom:8px;z-index:180;font-size:0.72rem;font-weight:700;letter-spacing:0.06em;color:rgba(227,200,159,0.65);background:rgba(15,17,21,0.82);border:1px solid rgba(200,169,126,0.35);padding:2px 8px;border-radius:999px;pointer-events:none;" aria-label="Admin verziószáma">v2.3.1</div>
 
     <!-- ===== MODÁL: Kézi foglalás ===== -->
     <div id="manual-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="manual-modal-title">

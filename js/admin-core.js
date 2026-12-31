@@ -1,4 +1,4 @@
-/* ===== MOSHOKU THERAPY — ADMIN CORE (Belépés, Fülek, Naptár, Foglalások, Statisztika, Beállítások) v2.3.1 ===== */
+/* ===== MOSHOKU THERAPY — ADMIN CORE (Belépés, Fülek, Naptár, Foglalások, Statisztika, Beállítások) v3.2.2 ===== */
 const ALL_HOURS = Array.from({ length: 24 }, function (_, i) { return String(i).padStart(2, '0') + ':00'; });
 const START_OPTIONS = ALL_HOURS.slice(10, 23);
 const END_OPTIONS = ALL_HOURS.slice(11, 24);
@@ -87,6 +87,23 @@ function isDateBookable(dateStr, todayStr) {
     return diff >= 0 && diff < maxDays;
 }
 
+function isAutoBlockBooking(b) {
+    if (!b) return false;
+    return String(b.notes || '').indexOf('Automatikusan blokkolva') === 0 ||
+        String(b.name || '').indexOf('90p + pihi') !== -1;
+}
+
+function getBookingsForDate(dateStr, includeAutoBlocks) {
+    const result = [];
+    Object.keys(state.bookings || {}).forEach(function (key) {
+        const b = state.bookings[key];
+        if (!b || b.date !== dateStr) return;
+        if (!includeAutoBlocks && isAutoBlockBooking(b)) return;
+        result.push({ key: key, booking: b });
+    });
+    return result;
+}
+
 function refreshSlotsForDate(dateStr) {
     if (!dateStr) return;
     state.slotsByDate = state.slotsByDate || {};
@@ -160,6 +177,7 @@ function loadState() {
 let state = loadState();
 let currentDate = getTodayStr();
 let activeDetailKey = null;
+let pendingDayToggleAction = null;
 
 const brandLogoImg = new Image();
 brandLogoImg.src = 'logo.jpeg';
@@ -191,6 +209,56 @@ function setStatusFeedback(el, ok, message) {
     el.classList.remove('hidden');
 }
 
+function hideDayToggleConfirm() {
+    pendingDayToggleAction = null;
+    const box = document.getElementById('day-toggle-confirm-box');
+    const yesBtn = document.getElementById('day-toggle-confirm-yes');
+    const keepBtn = document.getElementById('day-toggle-keep-btn');
+    const cancelBtn = document.getElementById('day-toggle-cancel-bookings-btn');
+    if (box) box.classList.add('hidden');
+    if (yesBtn) yesBtn.classList.remove('hidden');
+    if (keepBtn) keepBtn.classList.add('hidden');
+    if (cancelBtn) cancelBtn.classList.add('hidden');
+}
+
+function applyDayClose(dateStr, cancelExistingBookings) {
+    const tpl = (state.settings && state.settings.cancelTemplate) || DEFAULT_CANCEL_TEMPLATE;
+    if (cancelExistingBookings) {
+        const allDayItems = getBookingsForDate(dateStr, true);
+        allDayItems.forEach(function (item) {
+            const b = item.booking;
+            if (!isAutoBlockBooking(b) && b && b.email) {
+                const msg = tpl
+                    .replace(/\{NEV\}/g, b.name || 'Vendég')
+                    .replace(/\{DATUM\}/g, b.date || dateStr)
+                    .replace(/\{IDO\}/g, b.time || '')
+                    .replace(/\{KEZELES\}/g, b.treatment || 'masszázs');
+                sendAutoEmail(
+                    b.email,
+                    'Moshoku Therapy — Időpont lemondása (' + (b.date || dateStr) + ' ' + (b.time || '') + ')',
+                    msg
+                );
+            }
+            delete state.bookings[item.key];
+        });
+    }
+    state.closedDates[dateStr] = true;
+    delete state.openDates[dateStr];
+    refreshSlotsForDate(dateStr);
+    hideDayToggleConfirm();
+    saveState();
+    renderAll();
+}
+
+function applyDayOpen(dateStr) {
+    delete state.closedDates[dateStr];
+    state.openDates[dateStr] = true;
+    refreshSlotsForDate(dateStr);
+    hideDayToggleConfirm();
+    saveState();
+    renderAll();
+}
+
 function findPassForBooking(b) {
     if (!b || !b.email) return null;
     const em = String(b.email).trim().toLowerCase();
@@ -203,6 +271,8 @@ function saveState() {
         const slots = {};
         const todayStr = getTodayStr();
         const dateKeys = new Set(Object.keys(state.slotsByDate || {}));
+        Object.keys(state.openDates || {}).forEach(function (dk) { dateKeys.add(dk); });
+        Object.keys(state.customWindows || {}).forEach(function (dk) { dateKeys.add(dk); });
         for (let i = 0; i < 14; i++) {
             dateKeys.add(shiftDate(todayStr, i));
         }
@@ -364,7 +434,11 @@ function renderQuickCalendar() {
             ? '<svg class="cal-day-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="rgba(201,59,59,0.28)" stroke="#f87171" stroke-width="2.2"/><path d="M8.5 8.5l7 7M15.5 8.5l-7 7" stroke="#fee2e2" stroke-width="2.4" stroke-linecap="round"/></svg>'
             : '<svg class="cal-day-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="rgba(45,157,98,0.3)" stroke="#34d399" stroke-width="2.2"/><path d="M7.5 12.5l3 3 6-6.5" fill="none" stroke="#ecfdf5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
         btn.innerHTML = iconSvg + '<span>' + lp[1] + '.' + lp[2] + '.</span><span class="cal-day-sub">' + (!bookable ? 'Zárva' : (hasCustom ? 'Egyedi nyitva' : 'Nyitva')) + '</span>';
-        btn.addEventListener('click', function () { currentDate = dStr; renderAll(); });
+        btn.addEventListener('click', function () {
+            currentDate = dStr;
+            hideDayToggleConfirm();
+            renderAll();
+        });
         quickCalGrid.appendChild(btn);
     }
     const win = getWindowForDate(currentDate);
@@ -442,7 +516,7 @@ function openDetailModal(k) {
 function renderStatsTab() {
     const todayStr = getTodayStr();
     const allBookings = Object.values(state.bookings || {}).filter(function (b) {
-        return b && !(b.notes && String(b.notes).indexOf('Automatikusan blokkolva') === 0);
+        return b && !isAutoBlockBooking(b);
     });
     const todayBookings = allBookings.filter(function (b) { return b.date === todayStr; });
     const upcomingBookings = allBookings.filter(function (b) { return b.date && b.date >= todayStr; });
@@ -648,33 +722,95 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
     const prevDayBtn = document.getElementById('prev-day-btn');
-    if (prevDayBtn) prevDayBtn.addEventListener('click', function () { currentDate = shiftDate(currentDate, -1); renderAll(); });
+    if (prevDayBtn) prevDayBtn.addEventListener('click', function () { currentDate = shiftDate(currentDate, -1); hideDayToggleConfirm(); renderAll(); });
     const nextDayBtn = document.getElementById('next-day-btn');
-    if (nextDayBtn) nextDayBtn.addEventListener('click', function () { currentDate = shiftDate(currentDate, 1); renderAll(); });
+    if (nextDayBtn) nextDayBtn.addEventListener('click', function () { currentDate = shiftDate(currentDate, 1); hideDayToggleConfirm(); renderAll(); });
     const dateInput = document.getElementById('zone-date-input');
-    if (dateInput) dateInput.addEventListener('change', function () { if (dateInput.value) { currentDate = dateInput.value; renderAll(); } });
+    if (dateInput) dateInput.addEventListener('change', function () { if (dateInput.value) { currentDate = dateInput.value; hideDayToggleConfirm(); renderAll(); } });
 
     const dayStatusBtn = document.getElementById('day-editor-status');
-    if (dayStatusBtn) {
+    const toggleBox = document.getElementById('day-toggle-confirm-box');
+    const toggleText = document.getElementById('day-toggle-confirm-text');
+    const toggleYesBtn = document.getElementById('day-toggle-confirm-yes');
+    const toggleKeepBtn = document.getElementById('day-toggle-keep-btn');
+    const toggleCancelBtn = document.getElementById('day-toggle-cancel-bookings-btn');
+    const toggleNoBtn = document.getElementById('day-toggle-confirm-no');
+
+    if (dayStatusBtn && toggleBox) {
         dayStatusBtn.addEventListener('click', function () {
+            const targetDate = currentDate;
             const todayStr = getTodayStr();
-            const bookable = isDateBookable(currentDate, todayStr);
+            const bookable = isDateBookable(targetDate, todayStr);
+            pendingDayToggleAction = { date: targetDate, mode: bookable ? 'close' : 'open' };
+
             if (!bookable) {
-                delete state.closedDates[currentDate];
-                state.openDates[currentDate] = true;
-            } else {
-                state.closedDates[currentDate] = true;
-                delete state.openDates[currentDate];
+                if (toggleText) toggleText.textContent = 'Biztosan meg akarod nyitni a(z) ' + targetDate + ' napot?';
+                if (toggleYesBtn) { toggleYesBtn.textContent = 'Igen, megnyitom'; toggleYesBtn.classList.remove('hidden'); }
+                if (toggleKeepBtn) toggleKeepBtn.classList.add('hidden');
+                if (toggleCancelBtn) toggleCancelBtn.classList.add('hidden');
+                toggleBox.classList.remove('hidden');
+                return;
             }
-            refreshSlotsForDate(currentDate);
-            saveState();
-            renderAll();
+
+            const dayBookings = getBookingsForDate(targetDate, false);
+            if (dayBookings.length > 0) {
+                if (toggleText) {
+                    toggleText.textContent = 'Figyelem: a(z) ' + targetDate + ' napon ' + dayBookings.length + ' meglévő foglalás van. Hogyan zárod le a napot?';
+                }
+                if (toggleYesBtn) toggleYesBtn.classList.add('hidden');
+                if (toggleKeepBtn) toggleKeepBtn.classList.remove('hidden');
+                if (toggleCancelBtn) toggleCancelBtn.classList.remove('hidden');
+                toggleBox.classList.remove('hidden');
+            } else {
+                if (toggleText) toggleText.textContent = 'Biztosan le akarod zárni a(z) ' + targetDate + ' napot?';
+                if (toggleYesBtn) { toggleYesBtn.textContent = 'Igen, lezárom'; toggleYesBtn.classList.remove('hidden'); }
+                if (toggleKeepBtn) toggleKeepBtn.classList.add('hidden');
+                if (toggleCancelBtn) toggleCancelBtn.classList.add('hidden');
+                toggleBox.classList.remove('hidden');
+            }
         });
     }
+
+    if (toggleYesBtn) {
+        toggleYesBtn.addEventListener('click', function () {
+            if (!pendingDayToggleAction) return;
+            if (pendingDayToggleAction.mode === 'open') {
+                applyDayOpen(pendingDayToggleAction.date);
+            } else {
+                applyDayClose(pendingDayToggleAction.date, false);
+            }
+        });
+    }
+    if (toggleKeepBtn) {
+        toggleKeepBtn.addEventListener('click', function () {
+            if (!pendingDayToggleAction) return;
+            applyDayClose(pendingDayToggleAction.date, false);
+        });
+    }
+    if (toggleCancelBtn) {
+        toggleCancelBtn.addEventListener('click', function () {
+            if (!pendingDayToggleAction) return;
+            applyDayClose(pendingDayToggleAction.date, true);
+        });
+    }
+    if (toggleNoBtn) {
+        toggleNoBtn.addEventListener('click', function () {
+            hideDayToggleConfirm();
+        });
+    }
+
     const dayCustomSaveBtn = document.getElementById('day-custom-save-btn');
     if (dayCustomSaveBtn) {
         dayCustomSaveBtn.addEventListener('click', function () {
-            state.customWindows[currentDate] = { start: document.getElementById('day-custom-start').value, end: document.getElementById('day-custom-end').value };
+            const startVal = document.getElementById('day-custom-start').value;
+            const endVal = document.getElementById('day-custom-end').value;
+            const fb = document.getElementById('day-custom-feedback');
+            if (!startVal || !endVal || startVal >= endVal) {
+                setStatusFeedback(fb, false, 'A nyitási időpontnak korábbinak kell lennie a zárásnál!');
+                return;
+            }
+            if (fb) fb.classList.add('hidden');
+            state.customWindows[currentDate] = { start: startVal, end: endVal };
             state.openDates[currentDate] = true;
             delete state.closedDates[currentDate];
             refreshSlotsForDate(currentDate);
@@ -686,6 +822,8 @@ document.addEventListener('DOMContentLoaded', function () {
     if (dayCustomResetBtn) {
         dayCustomResetBtn.addEventListener('click', function () {
             delete state.customWindows[currentDate];
+            const fb = document.getElementById('day-custom-feedback');
+            if (fb) fb.classList.add('hidden');
             refreshSlotsForDate(currentDate);
             saveState();
             renderAll();

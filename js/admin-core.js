@@ -1,4 +1,4 @@
-/* ===== MOSHOKU THERAPY — ADMIN CORE (Belépés, Fülek, Naptár, Foglalások, Statisztika, Beállítások) v2.2 ===== */
+/* ===== MOSHOKU THERAPY — ADMIN CORE (Belépés, Fülek, Naptár, Foglalások, Statisztika, Beállítások) v2.3.1 ===== */
 const ALL_HOURS = Array.from({ length: 24 }, function (_, i) { return String(i).padStart(2, '0') + ':00'; });
 const START_OPTIONS = ALL_HOURS.slice(10, 23);
 const END_OPTIONS = ALL_HOURS.slice(11, 24);
@@ -120,6 +120,7 @@ function createDefaultState() {
         bookings: {},
         passes: [],
         vouchers: [],
+        redemptionLog: {},
         closedDates: {},
         openDates: {},
         customWindows: {},
@@ -149,6 +150,7 @@ function loadState() {
         p.customWindows = p.customWindows || {};
         p.passes = Array.isArray(p.passes) ? p.passes : [];
         p.vouchers = Array.isArray(p.vouchers) ? p.vouchers : [];
+        p.redemptionLog = p.redemptionLog && typeof p.redemptionLog === 'object' ? p.redemptionLog : {};
         return p;
     } catch (e) {
         return createDefaultState();
@@ -162,10 +164,14 @@ let activeDetailKey = null;
 const brandLogoImg = new Image();
 brandLogoImg.src = 'logo.jpeg';
 brandLogoImg.addEventListener('load', function () {
-    if (typeof activePassObj !== 'undefined' && activePassObj && typeof drawPassCardCanvas === 'function') drawPassCardCanvas(activePassObj);
-    if (typeof activeVoucherObj !== 'undefined' && activeVoucherObj && typeof drawVoucherCardCanvas === 'function') drawVoucherCardCanvas(activeVoucherObj);
+    const passModal = document.getElementById('pass-card-modal');
+    const voucherModal = document.getElementById('voucher-card-modal');
+    if (typeof activePassObj !== 'undefined' && activePassObj && passModal && !passModal.classList.contains('hidden') && typeof drawPassCardCanvas === 'function') drawPassCardCanvas(activePassObj);
+    if (typeof activeVoucherObj !== 'undefined' && activeVoucherObj && voucherModal && !voucherModal.classList.contains('hidden') && typeof drawVoucherCardCanvas === 'function') drawVoucherCardCanvas(activeVoucherObj);
     if (typeof drawBizCardCanvas === 'function') drawBizCardCanvas();
     if (typeof drawBacksidePreviewCanvas === 'function') drawBacksidePreviewCanvas();
+    if (typeof drawPassSamplePreviewCanvas === 'function') drawPassSamplePreviewCanvas();
+    if (typeof drawVoucherSamplePreviewCanvas === 'function') drawVoucherSamplePreviewCanvas();
 });
 
 function escapeHtml(str) {
@@ -175,6 +181,14 @@ function escapeHtml(str) {
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#039;');
+}
+
+function setStatusFeedback(el, ok, message) {
+    if (!el) return;
+    el.className = ok ? 'alert alert-success' : 'alert alert-error';
+    const icon = ok ? '✓' : '✕';
+    el.innerHTML = '<span class="alert-icon" aria-hidden="true">' + icon + '</span><span>' + escapeHtml(message) + '</span>';
+    el.classList.remove('hidden');
 }
 
 function findPassForBooking(b) {
@@ -209,7 +223,7 @@ function saveState() {
                 weekendStartHour: state.settings.weekendOpen || '10:00',
                 weekendEndHour: state.settings.weekendClose || '16:00'
             },
-            maxDaysAhead: Number(state.settings.maxDaysAhead) || 7,
+            maxDaysAhead: Math.max(1, Number(state.settings.maxDaysAhead) || 7),
             closedDates: state.closedDates || {},
             openDates: state.openDates || {},
             customWindows: state.customWindows || {},
@@ -219,7 +233,11 @@ function saveState() {
         if (typeof window.__moshokuCloudSave === 'function') {
             window.__moshokuCloudSave(state, syncPayload);
         }
-    } catch (e) {}
+        return true;
+    } catch (e) {
+        console.warn('Mentési hiba:', e);
+        return false;
+    }
 }
 
 function switchAdminTab(targetId) {
@@ -231,6 +249,8 @@ function switchAdminTab(targetId) {
     if (targetId === 'panel-bizcard') {
         if (typeof drawBizCardCanvas === 'function') drawBizCardCanvas();
         if (typeof drawBacksidePreviewCanvas === 'function') drawBacksidePreviewCanvas();
+        if (typeof drawPassSamplePreviewCanvas === 'function') drawPassSamplePreviewCanvas();
+        if (typeof drawVoucherSamplePreviewCanvas === 'function') drawVoucherSamplePreviewCanvas();
     }
 }
 
@@ -264,6 +284,8 @@ function renderAll() {
     if (typeof renderVouchersTab === 'function') renderVouchersTab();
     if (typeof drawBizCardCanvas === 'function') drawBizCardCanvas();
     if (typeof drawBacksidePreviewCanvas === 'function') drawBacksidePreviewCanvas();
+    if (typeof drawPassSamplePreviewCanvas === 'function') drawPassSamplePreviewCanvas();
+    if (typeof drawVoucherSamplePreviewCanvas === 'function') drawVoucherSamplePreviewCanvas();
     renderStatsTab();
     loadSettingsForm();
 }
@@ -276,7 +298,18 @@ function ensureDaySlots(dateStr) {
 }
 
 function applyDailyWindow(wkS, wkE, weS, weE, fb) {
-    if (wkS >= wkE || weS >= weE) return;
+    if (!wkS || !wkE || !weS || !weE) {
+        setStatusFeedback(fb, false, 'Hiányzó nyitvatartási időérték — nem lett mentve.');
+        return;
+    }
+    if (wkS >= wkE) {
+        setStatusFeedback(fb, false, 'A hétköznapi nyitásnak korábbinak kell lennie a zárásnál!');
+        return;
+    }
+    if (weS >= weE) {
+        setStatusFeedback(fb, false, 'A hétvégi nyitásnak korábbinak kell lennie a zárásnál!');
+        return;
+    }
     state.settings.openTime = wkS;
     state.settings.closeTime = wkE;
     state.settings.weekendOpen = weS;
@@ -284,12 +317,12 @@ function applyDailyWindow(wkS, wkE, weS, weE, fb) {
     Object.keys(state.slotsByDate).forEach(function (dk) {
         refreshSlotsForDate(dk);
     });
-    saveState();
+    const ok = saveState();
     renderAll();
-    if (fb) {
-        fb.className = 'alert alert-success';
-        fb.textContent = 'Mentve!';
-        fb.classList.remove('hidden');
+    if (ok) {
+        setStatusFeedback(fb, true, 'Alapértelmezett nyitvatartás elmentve (' + wkS + '–' + wkE + ' / hétvége: ' + weS + '–' + weE + ').');
+    } else {
+        setStatusFeedback(fb, false, 'Nem sikerült elmenteni az alapértelmezett nyitvatartást!');
     }
 }
 
@@ -305,6 +338,11 @@ function renderQuickCalendar() {
     if (!quickCalGrid) return;
     quickCalGrid.innerHTML = '';
     const todayStr = getTodayStr();
+    const maxDays = Math.max(1, Number((state.settings && state.settings.maxDaysAhead) || 7) || 7);
+    const badgeEl = document.querySelector('.cal-badge');
+    if (badgeEl) {
+        badgeEl.textContent = 'Gördülő ' + maxDays + ' napos ablak';
+    }
     const weekdayNames = ['V', 'H', 'K', 'Sze', 'Cs', 'P', 'Szo'];
     const todayParts = todayStr.split('-').map(Number);
     const startDow = new Date(todayParts[0], todayParts[1] - 1, todayParts[2]).getDay();
@@ -493,6 +531,7 @@ window.__moshokuOnCloudState = function (remoteState) {
     remoteState.customWindows = remoteState.customWindows || {};
     remoteState.passes = Array.isArray(remoteState.passes) ? remoteState.passes : [];
     remoteState.vouchers = Array.isArray(remoteState.vouchers) ? remoteState.vouchers : [];
+    remoteState.redemptionLog = remoteState.redemptionLog && typeof remoteState.redemptionLog === 'object' ? remoteState.redemptionLog : {};
     remoteState.bookings = remoteState.bookings || {};
     remoteState.slotsByDate = remoteState.slotsByDate || {};
     remoteState.settings = remoteState.settings || state.settings;
@@ -511,6 +550,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const loginForm = document.getElementById('login-form');
     const loginError = document.getElementById('login-error');
     const logoutBtn = document.getElementById('logout-btn');
+    const manualSyncBtn = document.getElementById('manual-sync-btn');
 
     function setAuthenticated(isAuth, remember) {
         if (loginScreen) loginScreen.classList.toggle('hidden', isAuth);
@@ -523,6 +563,9 @@ document.addEventListener('DOMContentLoaded', function () {
             renderAll();
             handleUrlQrParams();
         } else {
+            if (typeof window.__moshokuResetPassSearch === 'function') {
+                window.__moshokuResetPassSearch();
+            }
             try {
                 sessionStorage.removeItem(AUTH_KEY);
                 localStorage.removeItem(AUTH_KEY);
@@ -549,6 +592,29 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     if (logoutBtn) logoutBtn.addEventListener('click', function () { setAuthenticated(false, false); });
+
+    if (manualSyncBtn) {
+        manualSyncBtn.addEventListener('click', async function () {
+            manualSyncBtn.disabled = true;
+            manualSyncBtn.textContent = 'Frissítés...';
+            try {
+                if (typeof window.__moshokuCloudPull === 'function') {
+                    await window.__moshokuCloudPull();
+                } else {
+                    state = loadState();
+                    renderAll();
+                }
+                manualSyncBtn.textContent = '✓ Frissítve';
+            } catch (err) {
+                console.warn('Kézi szinkron hiba:', err);
+                manualSyncBtn.textContent = '✕ Hiba';
+            }
+            setTimeout(function () {
+                manualSyncBtn.disabled = false;
+                manualSyncBtn.textContent = 'Szinkron frissítése';
+            }, 1400);
+        });
+    }
 
     document.querySelectorAll('.tab-btn').forEach(function (btn) {
         btn.addEventListener('click', function () { switchAdminTab(btn.getAttribute('aria-controls')); });
@@ -680,7 +746,23 @@ document.addEventListener('DOMContentLoaded', function () {
                 sendAutoEmail(booking.email, 'Moshoku Therapy — Időpont lemondása (' + booking.date + ' ' + booking.time + ')', msg);
             }
             delete state.bookings[activeDetailKey];
-            if (booking && booking.date) {
+            if (booking && booking.date && booking.time) {
+                const timeHour = parseInt(String(booking.time).split(':')[0], 10);
+                if (!isNaN(timeHour) && timeHour < 23) {
+                    const nextKey = booking.date + '_' + String(timeHour + 1).padStart(2, '0') + ':00';
+                    const nextBooking = state.bookings[nextKey];
+                    const sameGuest = nextBooking && (
+                        (booking.email && nextBooking.email && String(booking.email).toLowerCase() === String(nextBooking.email).toLowerCase()) ||
+                        (booking.phone && nextBooking.phone && String(booking.phone).trim() === String(nextBooking.phone).trim())
+                    );
+                    const isAutoBlock = nextBooking && (
+                        String(nextBooking.notes || '').indexOf('Automatikusan blokkolva') === 0 ||
+                        (sameGuest && String(nextBooking.name || '').indexOf('90p + pihi') !== -1)
+                    );
+                    if (isAutoBlock) {
+                        delete state.bookings[nextKey];
+                    }
+                }
                 refreshSlotsForDate(booking.date);
             }
             activeDetailKey = null;
@@ -700,12 +782,9 @@ document.addEventListener('DOMContentLoaded', function () {
             state.settings.duration = document.getElementById('set-duration').value;
             state.settings.cancelHours = document.getElementById('set-cancel-hours').value;
             state.settings.cancelTemplate = document.getElementById('set-cancel-template').value.trim();
-            saveState();
+            const ok = saveState();
             const fb = document.getElementById('settings-saved-msg');
-            if (fb) {
-                fb.textContent = 'Beállítások elmentve!';
-                fb.classList.remove('hidden');
-            }
+            setStatusFeedback(fb, ok, ok ? 'Beállítások elmentve!' : 'Nem sikerült elmenteni a beállításokat!');
         });
     }
 

@@ -1,4 +1,4 @@
-/* ===== MOSHOKU THERAPY — NYOMDA & NÉVJEGYKÁRTYA (300 DPI PNG + JSZip) ===== */
+/* ===== MOSHOKU THERAPY — NYOMDA & NÉVJEGYKÁRTYA (300 DPI PNG + JSZip) v2.3.1 ===== */
 
 function drawBizCardCanvas() {
     const bizCardCanvas = document.getElementById('bizcard-canvas');
@@ -63,7 +63,7 @@ function drawBizCardCanvas() {
     ctx.fillText('Csend, egyensúly és valódi figyelem', 198, 152);
 
     const name = (document.getElementById('bc-name') && document.getElementById('bc-name').value) || 'Gábor Attila Csaba';
-    const role = (document.getElementById('bc-role') && document.getElementById('bc-role').value) || 'Masszőr • Shiatsu kezelő';
+    const role = (document.getElementById('bc-role') && document.getElementById('bc-role').value) || 'Masszőr • Shiatsu kezelő • Talpreflexológus';
     const phone = (document.getElementById('bc-phone') && document.getElementById('bc-phone').value) || '+36 70 433 5545';
     const email = (document.getElementById('bc-email') && document.getElementById('bc-email').value) || 'info@moshokutherapy.hu';
     const addr = (document.getElementById('bc-address') && document.getElementById('bc-address').value) || '1143 Budapest, Hungária körút 35.';
@@ -110,6 +110,55 @@ function drawBizCardCanvas() {
     ctx.fillText('moshokutherapy.hu', qrX + qrBox / 2, qrY + qrBox + 74);
 
     ctx.restore();
+}
+
+function drawPassSamplePreviewCanvas() {
+    const canvas = document.getElementById('print-pass-preview-canvas');
+    if (!canvas || typeof drawPassCardCanvas !== 'function') return;
+    const modalCanvas = document.getElementById('pass-card-canvas');
+    const modal = document.getElementById('pass-card-modal');
+    const isModalOpen = modal && !modal.classList.contains('hidden');
+    if (!modalCanvas) return;
+    const prevActive = typeof activePassObj !== 'undefined' ? activePassObj : null;
+    const samplePass = {
+        id: 'pass_minta_001',
+        name: 'Érvényes egy 60 perces masszázsra',
+        email: '',
+        treatment: '60 perces masszázs',
+        total: 5,
+        remaining: 5,
+        createdAt: Date.now()
+    };
+    drawPassCardCanvas(samplePass);
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(modalCanvas, 0, 0, canvas.width, canvas.height);
+    if (isModalOpen && prevActive) drawPassCardCanvas(prevActive);
+}
+
+function drawVoucherSamplePreviewCanvas() {
+    const canvas = document.getElementById('print-voucher-preview-canvas');
+    if (!canvas || typeof drawVoucherCardCanvas !== 'function') return;
+    const modalCanvas = document.getElementById('voucher-card-canvas');
+    const modal = document.getElementById('voucher-card-modal');
+    const isModalOpen = modal && !modal.classList.contains('hidden');
+    if (!modalCanvas) return;
+    const prevActive = typeof activeVoucherObj !== 'undefined' ? activeVoucherObj : null;
+    const sampleVoucher = {
+        id: 'vch_minta_001',
+        code: 'MS-MINTA-60P',
+        name: 'Érvényes egy 60 perces masszázsra',
+        email: '',
+        value: '60 perces masszázs',
+        used: false,
+        usedAt: '',
+        createdAt: Date.now()
+    };
+    drawVoucherCardCanvas(sampleVoucher);
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(modalCanvas, 0, 0, canvas.width, canvas.height);
+    if (isModalOpen && prevActive) drawVoucherCardCanvas(prevActive);
 }
 
 function drawBacksideOnCanvas(canvas, widthPx, heightPx, subtitle) {
@@ -214,6 +263,34 @@ function getSelectedPrintQty(prefix) {
     return Math.max(0, Math.min(200, Number(sel.value) || 0));
 }
 
+function updatePrintPackageSummary() {
+    const summaryEl = document.getElementById('print-package-summary');
+    if (!summaryEl) return;
+    const qPass = getSelectedPrintQty('print-qty-pass');
+    const qVoucher = getSelectedPrintQty('print-qty-voucher');
+    const qBiz = getSelectedPrintQty('print-qty-bizcard');
+    if (!qPass && !qVoucher && !qBiz) {
+        summaryEl.textContent = 'Jelenleg 0 db van kijelölve — válassz darabszámot a ZIP generáláshoz.';
+        return;
+    }
+    const parts = [];
+    if (qPass > 0) parts.push(qPass + ' db bérlet (+ hátlap)');
+    if (qVoucher > 0) parts.push(qVoucher + ' db utalvány (+ hátlap)');
+    if (qBiz > 0) parts.push(qBiz + ' db névjegy (+ hátlap)');
+    summaryEl.textContent = 'Csomag tartalma: ' + parts.join(', ') + ' (300 DPI PNG ZIP).';
+}
+
+function emitPrintFeedback(el, ok, msg) {
+    if (!el) return;
+    if (typeof setStatusFeedback === 'function') {
+        setStatusFeedback(el, ok, msg);
+    } else {
+        el.className = ok ? 'alert alert-success' : 'alert alert-error';
+        el.textContent = (ok ? '✓ ' : '✕ ') + msg;
+        el.classList.remove('hidden');
+    }
+}
+
 document.addEventListener('DOMContentLoaded', function () {
     ['bc-name', 'bc-role', 'bc-phone', 'bc-email', 'bc-address'].forEach(function (id) {
         const el = document.getElementById(id);
@@ -223,13 +300,36 @@ document.addEventListener('DOMContentLoaded', function () {
     ['print-qty-pass', 'print-qty-voucher', 'print-qty-bizcard'].forEach(function (prefix) {
         const sel = document.getElementById(prefix + '-select');
         const cust = document.getElementById(prefix + '-custom');
-        if (sel && cust) {
+        if (sel) {
             sel.addEventListener('change', function () {
-                cust.classList.toggle('hidden', sel.value !== 'custom');
-                if (sel.value === 'custom') cust.focus();
+                if (cust) {
+                    cust.classList.toggle('hidden', sel.value !== 'custom');
+                    if (sel.value === 'custom') cust.focus();
+                }
+                updatePrintPackageSummary();
             });
         }
+        if (cust) {
+            cust.addEventListener('input', updatePrintPackageSummary);
+        }
     });
+    updatePrintPackageSummary();
+
+    const passSampleBtn = document.getElementById('print-pass-sample-btn');
+    if (passSampleBtn) {
+        passSampleBtn.addEventListener('click', function () {
+            drawPassSamplePreviewCanvas();
+            emitPrintFeedback(document.getElementById('print-feedback'), true, 'Bérlet előlap minta (105×148 mm) frissítve.');
+        });
+    }
+
+    const voucherSampleBtn = document.getElementById('print-voucher-sample-btn');
+    if (voucherSampleBtn) {
+        voucherSampleBtn.addEventListener('click', function () {
+            drawVoucherSamplePreviewCanvas();
+            emitPrintFeedback(document.getElementById('print-feedback'), true, 'Utalvány előlap minta (148×105 mm) frissítve.');
+        });
+    }
 
     const backTypeSel = document.getElementById('backside-preview-type');
     if (backTypeSel) {
@@ -285,10 +385,11 @@ document.addEventListener('DOMContentLoaded', function () {
                 '• Cím: ' + document.getElementById('bc-address').value + '\n' +
                 '• Weboldal (QR): https://moshokutherapy.hu';
             sendAutoEmail(to, 'Mo Shoku Therapy — Névjegykártya minta (85×55 mm, 300 DPI)', msg, { pass_image: imgData });
-            document.getElementById('bc-mailto-link').href = 'mailto:' + encodeURIComponent(to) + '?subject=' + encodeURIComponent('Mo Shoku Therapy — Névjegykártya minta') + '&body=' + encodeURIComponent(msg);
-            const fb = document.getElementById('bc-feedback');
-            fb.textContent = 'Minta elküldve a(z) ' + to + ' címre!';
-            fb.classList.remove('hidden');
+            const mailtoEl = document.getElementById('bc-mailto-link');
+            if (mailtoEl) {
+                mailtoEl.href = 'mailto:' + encodeURIComponent(to) + '?subject=' + encodeURIComponent('Mo Shoku Therapy — Névjegykártya minta') + '&body=' + encodeURIComponent(msg);
+            }
+            emitPrintFeedback(document.getElementById('bc-feedback'), true, 'Minta elküldve a(z) ' + to + ' címre!');
         });
     }
 
@@ -302,47 +403,49 @@ document.addEventListener('DOMContentLoaded', function () {
             const fb = document.getElementById('print-feedback');
 
             if (!qtyPass && !qtyVoucher && !qtyBiz) {
-                fb.className = 'alert alert-error';
-                fb.textContent = 'Válassz legalább 1 darabot valamelyikből!';
-                fb.classList.remove('hidden');
+                emitPrintFeedback(fb, false, 'Válassz legalább 1 darabot valamelyikből!');
                 return;
             }
 
             if (typeof window.JSZip !== 'function') {
-                fb.className = 'alert alert-error';
-                fb.textContent = 'A ZIP csomagoló még nem töltődött be — frissítsd az oldalt és próbáld újra!';
-                fb.classList.remove('hidden');
+                emitPrintFeedback(fb, false, 'A ZIP csomagoló még nem töltődött be — frissítsd az oldalt és próbáld újra!');
                 return;
             }
 
             printGenerateAllBtn.disabled = true;
-            fb.className = 'alert alert-success';
-            fb.textContent = 'Nyomdai ZIP csomag generálása folyamatban (300 DPI PNG)... kérlek várj pár másodpercet.';
-            fb.classList.remove('hidden');
+            emitPrintFeedback(fb, true, 'Nyomdai ZIP csomag generálása folyamatban (300 DPI PNG)... kérlek várj pár másodpercet.');
 
             try {
                 const zip = new window.JSZip();
                 let changedState = false;
                 let totalFiles = 0;
+                const batchStamp = Date.now();
+                state.passes = Array.isArray(state.passes) ? state.passes : [];
+                state.vouchers = Array.isArray(state.vouchers) ? state.vouchers : [];
 
                 if (qtyPass > 0) {
                     const passCardCanvas = document.getElementById('pass-card-canvas');
                     const passFolder = zip.folder('berletek-allo-105x148mm');
                     for (let i = 0; i < qtyPass; i++) {
+                        const passId = typeof generateUniquePassId === 'function'
+                            ? generateUniquePassId()
+                            : ('pass_' + batchStamp + '_p' + String(i + 1).padStart(3, '0') + '_' + Math.random().toString(36).slice(2, 6));
                         const np = {
-                            id: 'pass_' + Date.now() + '_p' + i,
+                            id: passId,
                             name: 'Érvényes egy 60 perces masszázsra',
                             email: '',
                             treatment: '60 perces masszázs',
                             total: 5,
                             remaining: 5,
-                            createdAt: Date.now()
+                            createdAt: batchStamp + i
                         };
                         state.passes.push(np);
-                        drawPassCardCanvas(np);
-                        const base64Data = passCardCanvas.toDataURL('image/png').split(',')[1];
-                        passFolder.file('moshoku-berlet-' + String(i + 1).padStart(3, '0') + '-' + np.id + '.png', base64Data, { base64: true });
-                        totalFiles++;
+                        if (typeof drawPassCardCanvas === 'function') drawPassCardCanvas(np);
+                        if (passCardCanvas) {
+                            const base64Data = passCardCanvas.toDataURL('image/png').split(',')[1];
+                            passFolder.file('moshoku-berlet-' + String(i + 1).padStart(3, '0') + '-' + np.id + '.png', base64Data, { base64: true });
+                            totalFiles++;
+                        }
                         changedState = true;
                     }
                 }
@@ -351,21 +454,26 @@ document.addEventListener('DOMContentLoaded', function () {
                     const voucherCardCanvas = document.getElementById('voucher-card-canvas');
                     const voucherFolder = zip.folder('utalvanyok-fekvo-148x105mm');
                     for (let j = 0; j < qtyVoucher; j++) {
+                        const code = typeof generateUniqueVoucherCode === 'function'
+                            ? generateUniqueVoucherCode()
+                            : ('MS-' + batchStamp.toString(36).slice(-4).toUpperCase() + '-' + String(j + 1).padStart(4, '0'));
                         const nv = {
-                            id: 'vch_' + Date.now() + '_v' + j,
-                            code: generateUniqueVoucherCode(),
+                            id: 'vch_' + batchStamp + '_v' + String(j + 1).padStart(3, '0') + '_' + Math.random().toString(36).slice(2, 6),
+                            code: code,
                             name: 'Érvényes egy 60 perces masszázsra',
                             email: '',
                             value: vVal,
                             used: false,
                             usedAt: '',
-                            createdAt: Date.now()
+                            createdAt: batchStamp + j
                         };
                         state.vouchers.unshift(nv);
-                        drawVoucherCardCanvas(nv);
-                        const base64Data = voucherCardCanvas.toDataURL('image/png').split(',')[1];
-                        voucherFolder.file('moshoku-utalvany-' + String(j + 1).padStart(3, '0') + '-' + nv.code + '.png', base64Data, { base64: true });
-                        totalFiles++;
+                        if (typeof drawVoucherCardCanvas === 'function') drawVoucherCardCanvas(nv);
+                        if (voucherCardCanvas) {
+                            const base64Data = voucherCardCanvas.toDataURL('image/png').split(',')[1];
+                            voucherFolder.file('moshoku-utalvany-' + String(j + 1).padStart(3, '0') + '-' + nv.code + '.png', base64Data, { base64: true });
+                            totalFiles++;
+                        }
                         changedState = true;
                     }
                 }
@@ -374,10 +482,12 @@ document.addEventListener('DOMContentLoaded', function () {
                     const bizCardCanvas = document.getElementById('bizcard-canvas');
                     const bizFolder = zip.folder('nevjegykartyak-85x55mm');
                     drawBizCardCanvas();
-                    const bizBase64 = bizCardCanvas.toDataURL('image/png').split(',')[1];
-                    for (let k = 0; k < qtyBiz; k++) {
-                        bizFolder.file('moshoku-nevjegykartya-' + String(k + 1).padStart(3, '0') + '-85x55mm-300dpi.png', bizBase64, { base64: true });
-                        totalFiles++;
+                    if (bizCardCanvas) {
+                        const bizBase64 = bizCardCanvas.toDataURL('image/png').split(',')[1];
+                        for (let k = 0; k < qtyBiz; k++) {
+                            bizFolder.file('moshoku-nevjegykartya-' + String(k + 1).padStart(3, '0') + '-85x55mm-300dpi.png', bizBase64, { base64: true });
+                            totalFiles++;
+                        }
                     }
                 }
 
@@ -399,6 +509,8 @@ document.addEventListener('DOMContentLoaded', function () {
                     saveState();
                     renderAll();
                 }
+                drawPassSamplePreviewCanvas();
+                drawVoucherSamplePreviewCanvas();
 
                 const zipBlob = await zip.generateAsync({ type: 'blob' });
                 const zipUrl = URL.createObjectURL(zipBlob);
@@ -410,15 +522,16 @@ document.addEventListener('DOMContentLoaded', function () {
                 a.remove();
                 setTimeout(function () { URL.revokeObjectURL(zipUrl); }, 5000);
 
-                fb.className = 'alert alert-success';
-                fb.textContent = 'Kész! Letöltődött a moshoku-nyomdai-csomag-' + getTodayStr() + '.zip (' + totalFiles + ' db 300 DPI PNG, külön mappákba rendezve).';
+                emitPrintFeedback(fb, true, 'Kész! Letöltődött a moshoku-nyomdai-csomag-' + getTodayStr() + '.zip (' + totalFiles + ' db 300 DPI PNG, külön mappákba rendezve).');
             } catch (err) {
                 console.warn('ZIP generálási hiba:', err);
-                fb.className = 'alert alert-error';
-                fb.textContent = 'Hiba történt a ZIP csomag készítésekor. Próbáld meg kisebb darabszámmal!';
+                emitPrintFeedback(fb, false, 'Hiba történt a ZIP csomag készítésekor. Próbáld meg kisebb darabszámmal!');
             } finally {
                 printGenerateAllBtn.disabled = false;
             }
         });
     }
+
+    drawPassSamplePreviewCanvas();
+    drawVoucherSamplePreviewCanvas();
 });

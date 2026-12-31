@@ -70,32 +70,32 @@
                 <div class="legend-row">
                     <span class="legend-item legend-green">✓ Nyitva (alap)</span>
                     <span class="legend-item legend-red">✕ Zárva</span>
-                    <span class="legend-item legend-yellow">✓ Egyedi idővel nyitva</span>
+                    <span class="legend-item legend-yellow">★ Egyedi nyitva</span>
                 </div>
 
                 <div class="cal-panel">
                     <div class="cal-header">
                         <h3 class="window-panel-title" style="margin-bottom:0;">Gyors naptár (mindig nyitva) — válassz napot</h3>
-                        <span class="cal-badge">Gördülő 7 napos ablak</span>
+                        <button type="button" id="day-editor-status" class="legend-item legend-green" style="cursor:pointer;" title="Kattints a kiválasztott nap megnyitásához vagy lezárásához">✓ Nyitva</button>
                     </div>
+
+                    <!-- Inline megerősítő sáv a nap nyitásához / zárásához -->
+                    <div id="day-toggle-confirm-box" class="inline-confirm hidden" role="alertdialog" aria-live="polite" style="margin:0 0 12px 0;flex-direction:column;align-items:stretch;gap:10px;">
+                        <span id="day-toggle-confirm-text"></span>
+                        <div class="inline-confirm-btns" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                            <button type="button" id="day-toggle-confirm-yes" class="btn btn-primary btn-sm">Igen</button>
+                            <button type="button" id="day-toggle-keep-btn" class="btn btn-primary btn-sm hidden">Meglévő foglalások megtartása és nap lezárása</button>
+                            <button type="button" id="day-toggle-cancel-bookings-btn" class="btn btn-danger btn-sm hidden">Meglévő foglalások lemondása és nap lezárása</button>
+                            <button type="button" id="day-toggle-confirm-no" class="btn btn-sm">Mégse</button>
+                        </div>
+                    </div>
+
                     <div id="quick-calendar-grid" class="cal-grid" role="group" aria-label="Következő 14 nap"></div>
                 </div>
 
                 <div class="window-panel">
                     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
                         <h3 id="day-editor-title" class="window-panel-title" style="margin-bottom:0;">Kiválasztott nap</h3>
-                        <button type="button" id="day-editor-status" class="legend-item legend-green" style="cursor:pointer;">✓ Nyitva</button>
-                    </div>
-
-                    <div class="form-row-3" style="align-items:end;margin-bottom:12px;">
-                        <div class="form-group" style="margin-bottom:0;">
-                            <label for="zone-date-input">Dátum ugrás</label>
-                            <input type="date" id="zone-date-input">
-                        </div>
-                        <div style="display:flex;gap:8px;">
-                            <button type="button" id="prev-day-btn" class="btn btn-sm" style="flex:1;">← Előző nap</button>
-                            <button type="button" id="next-day-btn" class="btn btn-sm" style="flex:1;">Következő nap →</button>
-                        </div>
                         <button type="button" id="quick-manual-btn" class="btn btn-primary btn-sm">+ Kézi foglalás rögzítése</button>
                     </div>
 
@@ -115,6 +115,7 @@
                                 <button type="button" id="day-custom-reset-btn" class="btn btn-sm hidden">Visszaállítás</button>
                             </div>
                         </div>
+                        <div id="day-custom-feedback" class="alert alert-error hidden" role="status" aria-live="polite" style="margin-top:10px;"></div>
                     </div>
                 </div>
 

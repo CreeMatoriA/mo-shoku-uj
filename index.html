@@ -299,6 +299,43 @@
             color: var(--text-muted);
         }
 
+        /* Feltételes lapozósáv (csak ha >7 napnyi nyitott/egyedi nap van) */
+        .booking-cal-nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .booking-cal-nav-btn {
+            min-height: 34px;
+            padding: 4px 12px;
+            border-radius: 999px;
+            border: 1px solid var(--border-accent);
+            background: rgba(200, 169, 126, 0.1);
+            color: var(--accent-bright);
+            font-size: 0.82rem;
+            font-weight: 700;
+            transition: background-color 0.16s ease, opacity 0.16s ease;
+        }
+
+        .booking-cal-nav-btn:hover:not(:disabled) {
+            background: rgba(200, 169, 126, 0.22);
+        }
+
+        .booking-cal-nav-btn:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+        }
+
+        .booking-cal-range {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-align: center;
+        }
+
         /* Gördülő naptársáv: világító nyitva, tompított zárt */
         .booking-cal-strip {
             display: grid;
@@ -953,18 +990,19 @@
                                     <div id="booking-treatment-note" class="booking-meta-note">60 perces kezelés — a visszaigazolás a kiválasztott órára szól.</div>
                                 </div>
 
-                                <div id="booking-quick-calendar" class="booking-cal-strip" role="group" aria-label="Következő 7 nap állapota"></div>
+                                <div id="booking-cal-nav" class="booking-cal-nav hidden" aria-label="Naptár lapozása">
+                                    <button type="button" id="booking-cal-prev" class="booking-cal-nav-btn" aria-label="Előző 7 nap">←</button>
+                                    <span id="booking-cal-range" class="booking-cal-range"></span>
+                                    <button type="button" id="booking-cal-next" class="booking-cal-nav-btn" aria-label="Következő 7 nap">→</button>
+                                </div>
 
-                                <div class="form-grid">
-                                    <div class="form-group">
-                                        <label for="book-date">Dátum</label>
-                                        <input type="date" id="book-date" class="form-control" required>
-                                    </div>
-                                    <div class="form-group">
-                                        <label for="book-time">Időpont</label>
-                                        <select id="book-time" class="form-control" required></select>
-                                        <div id="booking-time-status" class="booking-meta-note hidden" role="status" aria-live="polite"></div>
-                                    </div>
+                                <div id="booking-quick-calendar" class="booking-cal-strip" role="group" aria-label="Elérhető napok"></div>
+                                <input type="hidden" id="book-date" value="">
+
+                                <div class="form-group">
+                                    <label for="book-time">Időpont</label>
+                                    <select id="book-time" class="form-control" required></select>
+                                    <div id="booking-time-status" class="booking-meta-note hidden" role="status" aria-live="polite"></div>
                                 </div>
 
                                 <div class="form-grid">
@@ -1382,10 +1420,9 @@
             const custom = (syncObj && syncObj.customWindows && syncObj.customWindows[dateStr]) ||
                 (stateObj && stateObj.customWindows && stateObj.customWindows[dateStr]);
             if (custom) {
-                return {
-                    startH: parseHourValue(custom.start, 10),
-                    endH: parseHourValue(custom.end, 19)
-                };
+                const cs = parseHourValue(custom.start, 10);
+                const ce = parseHourValue(custom.end, 19);
+                if (cs < ce) return { startH: cs, endH: ce };
             }
             const isWeekend = isWeekendDateStr(dateStr);
             const win = (syncObj && syncObj.window) || {};
@@ -1525,6 +1562,10 @@
 
                     const syncClosed = (targetSync.closedDates && targetSync.closedDates[date]) || (targetState.closedDates && targetState.closedDates[date]);
                     const syncOpen = (targetSync.openDates && targetSync.openDates[date]) || (targetState.openDates && targetState.openDates[date]);
+                    const hasCustomWin = Boolean(
+                        (targetSync.customWindows && targetSync.customWindows[date]) ||
+                        (targetState.customWindows && targetState.customWindows[date])
+                    );
                     if (syncClosed && !syncOpen) {
                         return { ok: false, reason: "DAY_CLOSED" };
                     }
@@ -1535,7 +1576,7 @@
                     const dUtc = Date.UTC(parts[0], parts[1] - 1, parts[2]);
                     const tUtc = Date.UTC(tParts[0], tParts[1] - 1, tParts[2]);
                     const diffDays = Math.round((dUtc - tUtc) / 86400000);
-                    if (diffDays < 0 || (!syncOpen && diffDays >= maxDays)) {
+                    if (diffDays < 0 || (!syncOpen && !hasCustomWin && diffDays >= maxDays)) {
                         return { ok: false, reason: "DATE_OUT_OF_RANGE" };
                     }
 
@@ -1677,11 +1718,17 @@
             const bookingTreatmentNote = document.getElementById('booking-treatment-note');
             const bookingTimeStatus = document.getElementById('booking-time-status');
             const bookingQuickCal = document.getElementById('booking-quick-calendar');
+            const bookingCalNav = document.getElementById('booking-cal-nav');
+            const bookingCalPrev = document.getElementById('booking-cal-prev');
+            const bookingCalNext = document.getElementById('booking-cal-next');
+            const bookingCalRange = document.getElementById('booking-cal-range');
             const bookingSubmitBtn = document.getElementById('booking-submit-btn');
             const bookingForm = document.getElementById('booking-form');
             const bookingSuccess = document.getElementById('booking-success');
             const bookingSuccessText = document.getElementById('booking-success-text');
             const newBookingBtn = document.getElementById('new-booking-btn');
+
+            let calPage = 0;
 
             function escapeHtml(str) {
                 return String(str == null ? '' : str)
@@ -1731,11 +1778,11 @@
             function getEffectiveWindow(selectedDate, syncData) {
                 const customWindows = (syncData && syncData.customWindows) || {};
                 if (customWindows[selectedDate]) {
-                    return {
-                        startH: parseHourSafe(customWindows[selectedDate].start, 10),
-                        endH: parseHourSafe(customWindows[selectedDate].end, 19),
-                        isCustom: true
-                    };
+                    const cs = parseHourSafe(customWindows[selectedDate].start, 10);
+                    const ce = parseHourSafe(customWindows[selectedDate].end, 19);
+                    if (cs < ce) {
+                        return { startH: cs, endH: ce, isCustom: true };
+                    }
                 }
                 const parts = String(selectedDate).split('-').map(Number);
                 const dObj = new Date(parts[0], parts[1] - 1, parts[2]);
@@ -1748,30 +1795,83 @@
                 };
             }
 
-            function renderQuickCalendar() {
-                if (!bookingQuickCal || !bookDate) return;
-                const now = new Date();
-                const syncData = readSyncData();
+            function getTotalCalendarDays(syncData, todayStr) {
+                const maxDays = Math.max(7, Number((syncData && syncData.maxDaysAhead) || 7) || 7);
+                let furthestOffset = maxDays - 1;
+                const openDates = (syncData && syncData.openDates) || {};
+                const customWindows = (syncData && syncData.customWindows) || {};
+                const closedDates = (syncData && syncData.closedDates) || {};
+
+                Object.keys(openDates).concat(Object.keys(customWindows)).forEach(function (ds) {
+                    if (!openDates[ds] && !customWindows[ds]) return;
+                    if (closedDates[ds] && !openDates[ds]) return;
+                    const diff = diffDaysLocal(ds, todayStr);
+                    if (diff > furthestOffset && diff <= 90) {
+                        furthestOffset = diff;
+                    }
+                });
+
+                return furthestOffset + 1;
+            }
+
+            function isDateBookableClient(ds, syncData, todayStr) {
                 const closedDates = (syncData && syncData.closedDates) || {};
                 const openDates = (syncData && syncData.openDates) || {};
                 const customWindows = (syncData && syncData.customWindows) || {};
+                const maxDays = Math.max(1, Number((syncData && syncData.maxDaysAhead) || 7) || 7);
+                const diff = diffDaysLocal(ds, todayStr);
+                if (diff < 0) return false;
+                if (openDates[ds]) return true;
+                if (closedDates[ds]) return false;
+                if (customWindows[ds]) return true;
+                return diff < maxDays;
+            }
+
+            function renderQuickCalendar() {
+                if (!bookingQuickCal || !bookDate) return;
+                const now = new Date();
+                const todayStr = formatLocalDate(now);
+                const syncData = readSyncData();
+                const openDates = (syncData && syncData.openDates) || {};
+                const customWindows = (syncData && syncData.customWindows) || {};
                 const dayNames = ['V', 'H', 'K', 'Sze', 'Cs', 'P', 'Szo'];
-                const selectedDate = bookDate.value;
+                const selectedDate = bookDate.value || todayStr;
+
+                const totalDays = getTotalCalendarDays(syncData, todayStr);
+                const totalPages = Math.max(1, Math.ceil(totalDays / 7));
+                if (calPage >= totalPages) calPage = totalPages - 1;
+                if (calPage < 0) calPage = 0;
+
+                if (bookingCalNav) {
+                    bookingCalNav.classList.toggle('hidden', totalPages <= 1);
+                }
+
+                const startOffset = calPage * 7;
+                const startD = new Date(now.getFullYear(), now.getMonth(), now.getDate() + startOffset);
+                const endD = new Date(now.getFullYear(), now.getMonth(), now.getDate() + startOffset + 6);
+
+                if (bookingCalPrev) bookingCalPrev.disabled = calPage <= 0;
+                if (bookingCalNext) bookingCalNext.disabled = calPage >= totalPages - 1;
+                if (bookingCalRange) {
+                    bookingCalRange.textContent =
+                        String(startD.getMonth() + 1).padStart(2, '0') + '.' + String(startD.getDate()).padStart(2, '0') + '. – ' +
+                        String(endD.getMonth() + 1).padStart(2, '0') + '.' + String(endD.getDate()).padStart(2, '0') + '.';
+                }
 
                 bookingQuickCal.innerHTML = '';
                 for (let i = 0; i < 7; i++) {
-                    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i);
+                    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + startOffset + i);
                     const ds = formatLocalDate(d);
-                    const isCustomOpen = Boolean(openDates[ds] || customWindows[ds]);
-                    const isClosed = Boolean(closedDates[ds]) && !isCustomOpen;
+                    const bookable = isDateBookableClient(ds, syncData, todayStr);
+                    const isCustomOpen = bookable && Boolean(openDates[ds] || customWindows[ds]);
 
                     const btn = document.createElement('button');
                     btn.type = 'button';
-                    btn.className = 'booking-day-chip ' + (isClosed ? 'is-closed-day' : 'is-open-day') + (isCustomOpen ? ' is-custom-open' : '') + (ds === selectedDate ? ' is-selected' : '');
+                    btn.className = 'booking-day-chip ' + (!bookable ? 'is-closed-day' : 'is-open-day') + (isCustomOpen ? ' is-custom-open' : '') + (ds === selectedDate ? ' is-selected' : '');
                     btn.innerHTML =
                         '<span>' + dayNames[d.getDay()] + '</span>' +
                         '<strong>' + String(d.getMonth() + 1).padStart(2, '0') + '.' + String(d.getDate()).padStart(2, '0') + '.</strong>' +
-                        '<span>' + (isClosed ? 'Zárva' : (isCustomOpen ? 'Egyedi' : 'Nyitva')) + '</span>';
+                        '<span>' + (!bookable ? 'Zárva' : (isCustomOpen ? 'Egyedi' : 'Nyitva')) + '</span>';
                     btn.addEventListener('click', function () {
                         bookDate.value = ds;
                         clearBookingAlert();
@@ -1784,26 +1884,27 @@
             function syncDateBounds(preserveSelection) {
                 if (!bookDate) return;
                 const todayStr = getTodayStr();
-                const now = new Date();
                 const syncData = readSyncData();
-                const maxDays = Math.max(1, Number((syncData && syncData.maxDaysAhead) || 7) || 7);
-                const maxD = new Date(now.getFullYear(), now.getMonth(), now.getDate() + (maxDays - 1));
-                const maxStr = formatLocalDate(maxD);
-
-                bookDate.min = todayStr;
-                bookDate.max = maxStr;
 
                 if (!preserveSelection || !bookDate.value) {
                     bookDate.value = todayStr;
+                    calPage = 0;
+                    return;
+                }
+
+                if (bookDate.value < todayStr) {
+                    bookDate.value = todayStr;
+                    calPage = 0;
                     return;
                 }
 
                 const openDates = (syncData && syncData.openDates) || {};
-                const isExplicitOpen = Boolean(openDates[bookDate.value]);
-                if (bookDate.value < todayStr) {
+                const customWindows = (syncData && syncData.customWindows) || {};
+                const maxDays = Math.max(1, Number((syncData && syncData.maxDaysAhead) || 7) || 7);
+                const diff = diffDaysLocal(bookDate.value, todayStr);
+                if (diff >= maxDays && !openDates[bookDate.value] && !customWindows[bookDate.value]) {
                     bookDate.value = todayStr;
-                } else if (!isExplicitOpen && bookDate.value > maxStr) {
-                    bookDate.value = maxStr;
+                    calPage = 0;
                 }
             }
 
@@ -1884,6 +1985,21 @@
                 menuToggle.addEventListener('click', function () {
                     const hidden = mobileNav.classList.toggle('hidden');
                     menuToggle.setAttribute('aria-expanded', String(!hidden));
+                });
+            }
+
+            if (bookingCalPrev) {
+                bookingCalPrev.addEventListener('click', function () {
+                    if (calPage > 0) {
+                        calPage--;
+                        renderQuickCalendar();
+                    }
+                });
+            }
+            if (bookingCalNext) {
+                bookingCalNext.addEventListener('click', function () {
+                    calPage++;
+                    renderQuickCalendar();
                 });
             }
 
@@ -2057,36 +2173,28 @@
                 const syncData = readSyncData();
                 const maxDays = Math.max(1, Number((syncData && syncData.maxDaysAhead) || 7) || 7);
 
-                const closedDates = (syncData && syncData.closedDates) || {};
-                const openDates = (syncData && syncData.openDates) || {};
                 const slots = (syncData && syncData.slots && syncData.slots[selectedDate]) || {};
-
                 const is90Min = bookTreatment && bookTreatment.value.includes('90 perc');
-                const isExplicitOpen = Boolean(openDates[selectedDate]);
-                const isClosed = Boolean(closedDates[selectedDate]) && !isExplicitOpen;
+                const bookable = isDateBookableClient(selectedDate, syncData, todayStr);
                 const diffDays = diffDaysLocal(selectedDate, todayStr);
 
                 bookTime.innerHTML = '';
 
-                if (diffDays < 0 || (!isExplicitOpen && diffDays >= maxDays)) {
+                if (diffDays < 0 || !bookable) {
+                    const closedDates = (syncData && syncData.closedDates) || {};
+                    const openDates = (syncData && syncData.openDates) || {};
+                    const isClosed = Boolean(closedDates[selectedDate]) && !openDates[selectedDate];
                     const opt = document.createElement('option');
                     opt.value = '';
-                    opt.textContent = 'Ez a nap kívül esik a foglalható időszakon';
+                    opt.textContent = isClosed
+                        ? 'Ez a nap zárva van — válassz másik napot'
+                        : 'Ez a nap kívül esik a foglalható időszakon';
                     opt.disabled = true;
                     opt.selected = true;
                     bookTime.appendChild(opt);
-                    setTimeStatus('A foglalási ablak jelenleg ' + maxDays + ' napra előre érhető el.');
-                    return;
-                }
-
-                if (isClosed) {
-                    const opt = document.createElement('option');
-                    opt.value = '';
-                    opt.textContent = 'Ez a nap zárva van — válassz másik napot';
-                    opt.disabled = true;
-                    opt.selected = true;
-                    bookTime.appendChild(opt);
-                    setTimeStatus('A kiválasztott nap az admin naptárban le van zárva.');
+                    setTimeStatus(isClosed
+                        ? 'A kiválasztott nap az admin naptárban le van zárva.'
+                        : 'A foglalási ablak jelenleg ' + maxDays + ' napra előre érhető el.');
                     return;
                 }
 
@@ -2150,10 +2258,6 @@
                 }
             }
 
-            if (bookDate) bookDate.addEventListener('change', function () {
-                clearBookingAlert();
-                populateTimes();
-            });
             if (bookTreatment) bookTreatment.addEventListener('change', function () {
                 clearBookingAlert();
                 updateTreatmentNote();
@@ -2187,17 +2291,12 @@
                     }
 
                     const syncData = readSyncData();
-                    const maxDays = Math.max(1, Number((syncData && syncData.maxDaysAhead) || 7) || 7);
-                    const openDates = (syncData && syncData.openDates) || {};
-                    const closedDates = (syncData && syncData.closedDates) || {};
-                    const diffDays = diffDaysLocal(date, todayStr);
-                    if (diffDays < 0 || (!openDates[date] && diffDays >= maxDays)) {
-                        showBookingAlert('Ez a nap nem foglalható a jelenlegi naptárbeállítások alapján.');
-                        populateTimes();
-                        return;
-                    }
-                    if (closedDates[date] && !openDates[date]) {
-                        showBookingAlert('Ez a nap zárva van — válassz másik napot.');
+                    if (!isDateBookableClient(date, syncData, todayStr)) {
+                        const closedDates = (syncData && syncData.closedDates) || {};
+                        const openDates = (syncData && syncData.openDates) || {};
+                        showBookingAlert(closedDates[date] && !openDates[date]
+                            ? 'Ez a nap zárva van — válassz másik napot.'
+                            : 'Ez a nap nem foglalható a jelenlegi naptárbeállítások alapján.');
                         populateTimes();
                         return;
                     }

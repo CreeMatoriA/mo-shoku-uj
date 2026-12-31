@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mo Shoku Therapy - Masszázsstúdió Budapest (v2.3.1)</title>
+    <title>Mo Shoku Therapy - Masszázsstúdió Budapest (v3.2.2)</title>
     <style>
         :root {
             --bg-body: #000000;
@@ -240,7 +240,7 @@
         }
 
         .shoji-stage.is-open {
-            max-height: 1600px;
+            max-height: 1800px;
         }
 
         @media (max-width: 600px) {
@@ -249,7 +249,7 @@
                 max-height: 390px;
             }
             .shoji-stage.is-open {
-                max-height: 1800px;
+                max-height: 2000px;
             }
         }
 
@@ -297,6 +297,70 @@
             margin-top: 6px;
             font-size: 0.82rem;
             color: var(--text-muted);
+        }
+
+        /* Gördülő naptársáv: világító nyitva, tompított zárt */
+        .booking-cal-strip {
+            display: grid;
+            grid-template-columns: repeat(7, minmax(0, 1fr));
+            gap: 6px;
+            margin-bottom: 14px;
+        }
+
+        @media (max-width: 560px) {
+            .booking-cal-strip {
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+            }
+        }
+
+        .booking-day-chip {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+            padding: 8px 4px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            background: rgba(14, 14, 17, 0.85);
+            color: var(--text-muted);
+            font-size: 0.74rem;
+            transition: transform 0.14s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+        }
+
+        .booking-day-chip.is-open-day {
+            border-color: rgba(110, 240, 164, 0.65);
+            background: rgba(24, 66, 44, 0.34);
+            color: #e6fff0;
+            box-shadow: 0 0 14px rgba(45, 157, 98, 0.32), inset 0 0 10px rgba(110, 240, 164, 0.14);
+        }
+
+        .booking-day-chip.is-custom-open {
+            border-color: rgba(227, 200, 159, 0.9);
+            box-shadow: 0 0 16px rgba(200, 169, 126, 0.42), inset 0 0 10px rgba(110, 240, 164, 0.18);
+        }
+
+        .booking-day-chip.is-custom-open::after {
+            content: '★';
+            position: absolute;
+            top: 3px;
+            right: 5px;
+            font-size: 0.72rem;
+            color: #ffd875;
+            line-height: 1;
+        }
+
+        .booking-day-chip.is-closed-day {
+            opacity: 0.42;
+            border-color: rgba(255, 255, 255, 0.08);
+            background: rgba(10, 10, 12, 0.6);
+            box-shadow: none;
+        }
+
+        .booking-day-chip.is-selected {
+            outline: 2px solid var(--accent-bright);
+            outline-offset: 1px;
+            transform: translateY(-1px);
         }
 
         .form-grid {
@@ -889,6 +953,8 @@
                                     <div id="booking-treatment-note" class="booking-meta-note">60 perces kezelés — a visszaigazolás a kiválasztott órára szól.</div>
                                 </div>
 
+                                <div id="booking-quick-calendar" class="booking-cal-strip" role="group" aria-label="Következő 7 nap állapota"></div>
+
                                 <div class="form-grid">
                                     <div class="form-group">
                                         <label for="book-date">Dátum</label>
@@ -1275,11 +1341,11 @@
     </main>
 
     <footer class="site-footer">
-        <p>&copy; 2026 Mo Shoku Therapy • 1143 Budapest, Hungária körút 35. • v2.3.1</p>
+        <p>&copy; 2026 Mo Shoku Therapy • 1143 Budapest, Hungária körút 35. • v3.2.2</p>
     </footer>
 
     <!-- Diszkrét verziószám a bal alsó sarokban (gyorsítótár-ellenőrzéshez) -->
-    <div style="position:fixed;left:10px;bottom:8px;z-index:180;font-size:0.72rem;font-weight:700;letter-spacing:0.06em;color:rgba(227,200,159,0.55);background:rgba(12,12,14,0.72);border:1px solid rgba(200,169,126,0.28);padding:2px 8px;border-radius:999px;pointer-events:none;" aria-label="Oldal verziószáma">v2.3.1</div>
+    <div style="position:fixed;left:10px;bottom:8px;z-index:180;font-size:0.72rem;font-weight:700;letter-spacing:0.06em;color:rgba(227,200,159,0.55);background:rgba(12,12,14,0.72);border:1px solid rgba(200,169,126,0.28);padding:2px 8px;border-radius:999px;pointer-events:none;" aria-label="Oldal verziószáma">v3.2.2</div>
 
     <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
     <script type="module">
@@ -1538,7 +1604,7 @@
                             treatment: treatment,
                             phone: phone,
                             email: email,
-                            notes: "Automatikusan blokkolva a 90 perces kezelés és a 30 perc pihenő miatt"
+                            notes: "Automatikusan blokkolva a 90 perces kezelés miatt"
                         };
                     }
 
@@ -1610,6 +1676,7 @@
             const bookTreatment = document.getElementById('book-treatment');
             const bookingTreatmentNote = document.getElementById('booking-treatment-note');
             const bookingTimeStatus = document.getElementById('booking-time-status');
+            const bookingQuickCal = document.getElementById('booking-quick-calendar');
             const bookingSubmitBtn = document.getElementById('booking-submit-btn');
             const bookingForm = document.getElementById('booking-form');
             const bookingSuccess = document.getElementById('booking-success');
@@ -1681,6 +1748,39 @@
                 };
             }
 
+            function renderQuickCalendar() {
+                if (!bookingQuickCal || !bookDate) return;
+                const now = new Date();
+                const syncData = readSyncData();
+                const closedDates = (syncData && syncData.closedDates) || {};
+                const openDates = (syncData && syncData.openDates) || {};
+                const customWindows = (syncData && syncData.customWindows) || {};
+                const dayNames = ['V', 'H', 'K', 'Sze', 'Cs', 'P', 'Szo'];
+                const selectedDate = bookDate.value;
+
+                bookingQuickCal.innerHTML = '';
+                for (let i = 0; i < 7; i++) {
+                    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i);
+                    const ds = formatLocalDate(d);
+                    const isCustomOpen = Boolean(openDates[ds] || customWindows[ds]);
+                    const isClosed = Boolean(closedDates[ds]) && !isCustomOpen;
+
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'booking-day-chip ' + (isClosed ? 'is-closed-day' : 'is-open-day') + (isCustomOpen ? ' is-custom-open' : '') + (ds === selectedDate ? ' is-selected' : '');
+                    btn.innerHTML =
+                        '<span>' + dayNames[d.getDay()] + '</span>' +
+                        '<strong>' + String(d.getMonth() + 1).padStart(2, '0') + '.' + String(d.getDate()).padStart(2, '0') + '.</strong>' +
+                        '<span>' + (isClosed ? 'Zárva' : (isCustomOpen ? 'Egyedi' : 'Nyitva')) + '</span>';
+                    btn.addEventListener('click', function () {
+                        bookDate.value = ds;
+                        clearBookingAlert();
+                        populateTimes();
+                    });
+                    bookingQuickCal.appendChild(btn);
+                }
+            }
+
             function syncDateBounds(preserveSelection) {
                 if (!bookDate) return;
                 const todayStr = getTodayStr();
@@ -1711,7 +1811,7 @@
                 if (!bookingTreatmentNote || !bookTreatment) return;
                 const val = String(bookTreatment.value || '');
                 if (val.includes('90 perc')) {
-                    bookingTreatmentNote.textContent = '90 perces kezelés — a következő óra automatikusan blokkolva lesz (30 perc pihenő).';
+                    bookingTreatmentNote.textContent = '90 perces kezelés — a következő óra automatikusan blokkolva lesz.';
                 } else if (val.includes('45 perc')) {
                     bookingTreatmentNote.textContent = '45 perces kezelés — kérjük, érkezz 5–10 perccel korábban.';
                 } else if (val.includes('30 perc')) {
@@ -1944,11 +2044,13 @@
 
             syncDateBounds(false);
             updateTreatmentNote();
+            renderQuickCalendar();
 
             function populateTimes(opts) {
                 if (!bookTime || !bookDate) return;
                 const previousTime = bookTime.value;
                 syncDateBounds(true);
+                renderQuickCalendar();
 
                 const todayStr = getTodayStr();
                 const selectedDate = bookDate.value || todayStr;
@@ -2014,7 +2116,7 @@
 
                     const opt = document.createElement('option');
                     opt.value = t;
-                    opt.textContent = is90Min ? (t + ' (90 perc + 30p pihi)') : t;
+                    opt.textContent = is90Min ? (t + ' (90 perc)') : t;
                     bookTime.appendChild(opt);
                     added++;
                 }
@@ -2236,7 +2338,7 @@
                                     '• E-mail: ' + email + '\n' +
                                     '• Kezelés: ' + treatment + '\n' +
                                     '• Időpont: ' + date + ' ' + time + '\n' +
-                                    (is90Min ? '\n(A következő óra automatikusan blokkolva lett a 90 perc + 30 perc pihenő miatt.)' : '')
+                                    (is90Min ? '\n(A következő óra automatikusan blokkolva lett a 90 perces kezelés miatt.)' : '')
                                 );
                             }, 1200);
                         });

@@ -362,10 +362,8 @@ function renderQuickCalendar() {
         const lp = dStr.split('-');
         const iconSvg = !bookable
             ? '<svg class="cal-day-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="rgba(201,59,59,0.28)" stroke="#f87171" stroke-width="2.2"/><path d="M8.5 8.5l7 7M15.5 8.5l-7 7" stroke="#fee2e2" stroke-width="2.4" stroke-linecap="round"/></svg>'
-            : (hasCustom
-                ? '<svg class="cal-day-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="rgba(217,165,32,0.3)" stroke="#fbbf24" stroke-width="2.2"/><path d="M7.5 12.5l3 3 6-6.5" fill="none" stroke="#fef3c7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'
-                : '<svg class="cal-day-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="rgba(45,157,98,0.3)" stroke="#34d399" stroke-width="2.2"/><path d="M7.5 12.5l3 3 6-6.5" fill="none" stroke="#ecfdf5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>');
-        btn.innerHTML = iconSvg + '<span>' + lp[1] + '.' + lp[2] + '.</span><span class="cal-day-sub">' + (!bookable ? 'Zárva' : (hasCustom ? 'Egyedi' : 'Nyitva')) + '</span>';
+            : '<svg class="cal-day-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="rgba(45,157,98,0.3)" stroke="#34d399" stroke-width="2.2"/><path d="M7.5 12.5l3 3 6-6.5" fill="none" stroke="#ecfdf5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+        btn.innerHTML = iconSvg + '<span>' + lp[1] + '.' + lp[2] + '.</span><span class="cal-day-sub">' + (!bookable ? 'Zárva' : (hasCustom ? 'Egyedi nyitva' : 'Nyitva')) + '</span>';
         btn.addEventListener('click', function () { currentDate = dStr; renderAll(); });
         quickCalGrid.appendChild(btn);
     }
@@ -379,8 +377,8 @@ function renderQuickCalendar() {
             statusBtn.className = 'legend-item legend-red';
             statusBtn.textContent = '✕ Zárva';
         } else if (win.isCustom) {
-            statusBtn.className = 'legend-item legend-yellow';
-            statusBtn.textContent = '✓ Egyedi nyitva';
+            statusBtn.className = 'legend-item legend-green';
+            statusBtn.textContent = '★ Egyedi nyitva';
         } else {
             statusBtn.className = 'legend-item legend-green';
             statusBtn.textContent = '✓ Nyitva';
@@ -707,9 +705,16 @@ document.addEventListener('DOMContentLoaded', function () {
     if (manualForm && manualModal) {
         manualForm.addEventListener('submit', function (e) {
             e.preventDefault();
-            const d = document.getElementById('man-date').value, t = document.getElementById('man-time').value;
+            const d = document.getElementById('man-date').value;
+            const t = document.getElementById('man-time').value;
+            const slotKey = d + '_' + t;
+            const existing = state.bookings && state.bookings[slotKey];
+            if (existing) {
+                alert('Ez az időpont (' + d + ' ' + t + ') már foglalt! Vendég: ' + (existing.name || 'Ismeretlen') + '. Válassz másik időpontot.');
+                return;
+            }
             ensureDaySlots(d)[t] = 'green';
-            state.bookings[d + '_' + t] = {
+            state.bookings[slotKey] = {
                 date: d,
                 time: t,
                 name: document.getElementById('man-name').value.trim(),

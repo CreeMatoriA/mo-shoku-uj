@@ -483,3 +483,221 @@ function drawVoucherCardCanvas(v) {
     ctx.fillStyle = '#e3c89f'; ctx.font = 'bold 15px system-ui, sans-serif'; ctx.fillText('1143 Budapest, Hungária krt. 35.  •  +36 70 433 5545', 66, 544);
 
     const qrBox = 200, qrX = W - 66 - qrBox, qrY = 170;
+    ctx.fillStyle = '#f8f5ee'; ctx.fillRect(qrX - 10, qrY - 10, qrBox + 20, qrBox + 20);
+    ctx.strokeStyle = '#c8a97e'; ctx.lineWidth = 3; ctx.strokeRect(qrX - 10, qrY - 10, qrBox + 20, qrBox + 20);
+    drawVoucherQRPattern(ctx, qrX, qrY, qrBox, 'https://moshokutherapy.hu/?voucher=' + encodeURIComponent(v.code || ''));
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#c8a97e'; ctx.font = 'bold 13px system-ui, sans-serif'; ctx.fillText('EGYEDI KÓD', qrX + qrBox / 2, qrY + qrBox + 38);
+    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 21px monospace'; ctx.fillText(v.code, qrX + qrBox / 2, qrY + qrBox + 66);
+    ctx.fillStyle = '#b5bac4'; ctx.font = '12px system-ui, sans-serif'; ctx.fillText('moshokutherapy.hu', qrX + qrBox / 2, qrY + qrBox + 92);
+
+    if (v.used) {
+        ctx.save(); ctx.translate(W / 2, H / 2); ctx.rotate(-0.22);
+        ctx.fillStyle = 'rgba(201,59,59,0.88)'; ctx.fillRect(-190, -34, 380, 68);
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3; ctx.strokeRect(-190, -34, 380, 68);
+        ctx.fillStyle = '#ffffff'; ctx.font = 'bold 34px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('FELHASZNÁLVA', 0, 0);
+        ctx.restore();
+    }
+    ctx.restore();
+}
+
+function getVoucherEmailImage(v) {
+    const voucherCardCanvas = document.getElementById('voucher-card-canvas');
+    if (!voucherCardCanvas || !v) return '';
+    try {
+        const prevActive = activeVoucherObj;
+        drawVoucherCardCanvas(v);
+        const off = document.createElement('canvas'); off.width = 437; off.height = 310;
+        off.getContext('2d').drawImage(voucherCardCanvas, 0, 0, off.width, off.height);
+        if (prevActive) drawVoucherCardCanvas(prevActive);
+        return off.toDataURL('image/jpeg', 0.45);
+    } catch (err) { return ''; }
+}
+
+function openVoucherCardModal(v) {
+    activeVoucherObj = v;
+    drawVoucherCardCanvas(v);
+    const emailBody = 'Kedves ' + (v.name || 'Vendég') + '!\n\nElkészült az egyedi Mo Shoku Therapy ajándékutalványod!\n\n• Egyedi kód: ' + v.code + '\n• Beváltás: ' + v.value + '\n• Online időpontfoglalás: https://moshokutherapy.hu/?voucher=' + v.code + '\n\nVárunk szeretettel,\nMo Shoku Therapy';
+    const toEl = document.getElementById('voucher-email-to');
+    const subjEl = document.getElementById('voucher-email-subject');
+    const bodyEl = document.getElementById('voucher-email-body');
+    const mailtoEl = document.getElementById('voucher-email-mailto');
+    const modalEl = document.getElementById('voucher-card-modal');
+    if (toEl) toEl.value = v.email || '';
+    if (subjEl) subjEl.value = 'Mo Shoku Therapy — Ajándékutalvány (' + v.code + ')';
+    if (bodyEl) bodyEl.value = emailBody;
+    if (mailtoEl) mailtoEl.href = 'mailto:' + encodeURIComponent(v.email || '') + '?subject=' + encodeURIComponent('Mo Shoku Therapy — Ajándékutalvány (' + v.code + ')') + '&body=' + encodeURIComponent(emailBody);
+    if (modalEl) modalEl.classList.remove('hidden');
+}
+
+function renderVouchersTab() {
+    const tbody = document.getElementById('vouchers-tbody'), empty = document.getElementById('vouchers-empty');
+    const usedTbody = document.getElementById('vouchers-used-tbody'), usedEmpty = document.getElementById('vouchers-used-empty');
+    const usedCountEl = document.getElementById('vouchers-used-count');
+    if (!tbody || !empty) return;
+    tbody.innerHTML = ''; if (usedTbody) usedTbody.innerHTML = '';
+    const validList = [], usedList = [];
+    (state.vouchers || []).forEach(function (v) { if (v.used) usedList.push(v); else validList.push(v); });
+    if (usedCountEl) usedCountEl.textContent = String(usedList.length);
+
+    function appendRow(target, v) {
+        const tr = document.createElement('tr');
+        const badge = v.used ? '<span class="voucher-badge voucher-badge-used">✕ Felhasználva (' + escapeHtml(v.usedAt || '') + ')</span>' : '<span class="voucher-badge voucher-badge-valid">✓ Érvényes</span>';
+        tr.innerHTML = '<td><strong style="font-family:monospace;letter-spacing:0.06em;">' + escapeHtml(v.code) + '</strong></td><td>' + escapeHtml(v.name || 'Érvényes egy 60 perces masszázsra') + (v.email ? '<br><span style="font-size:0.8rem;color:var(--text-muted);">' + escapeHtml(v.email) + '</span>' : '') + '</td><td>' + escapeHtml(v.value) + '</td><td>' + badge + '</td>';
+        const td = document.createElement('td'); td.className = 'table-actions';
+        const cardBtn = document.createElement('button'); cardBtn.className = 'btn btn-sm'; cardBtn.textContent = 'Kártya & QR'; cardBtn.addEventListener('click', function () { openVoucherCardModal(v); });
+        td.appendChild(cardBtn);
+        if (!v.used) {
+            const checkBtn = document.createElement('button'); checkBtn.className = 'btn btn-sm btn-primary'; checkBtn.textContent = 'Beváltás';
+            checkBtn.addEventListener('click', function () {
+                if (typeof switchAdminTab === 'function') switchAdminTab('panel-qr');
+                if (typeof window.showQrCheckResult === 'function') window.showQrCheckResult(v.code);
+            });
+            td.appendChild(checkBtn);
+        }
+        const delBtn = document.createElement('button'); delBtn.className = 'btn btn-sm btn-danger'; delBtn.textContent = 'Törlés';
+        delBtn.addEventListener('click', function () {
+            const label = v.code || 'ezt az utalványt';
+            if (typeof window.confirm === 'function' && !window.confirm('Biztosan törlöd a(z) ' + label + ' utalványt?')) {
+                return;
+            }
+            const currentIdx = (state.vouchers || []).indexOf(v);
+            if (currentIdx !== -1) {
+                state.vouchers.splice(currentIdx, 1);
+                saveState();
+                renderAll();
+            }
+        });
+        td.appendChild(delBtn); tr.appendChild(td); target.appendChild(tr);
+    }
+
+    if (!validList.length) empty.classList.remove('hidden'); else { empty.classList.add('hidden'); validList.forEach(function (v) { appendRow(tbody, v); }); }
+    if (usedTbody && usedEmpty) { if (!usedList.length) usedEmpty.classList.remove('hidden'); else { usedEmpty.classList.add('hidden'); usedList.forEach(function (v) { appendRow(usedTbody, v); }); } }
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+    const searchInput = document.getElementById('pass-search-input');
+    if (searchInput) {
+        searchInput.addEventListener('input', function () {
+            passSearchQuery = searchInput.value || '';
+            renderPassesTab();
+        });
+    }
+
+    const passForm = document.getElementById('pass-form');
+    if (passForm) {
+        passForm.addEventListener('submit', function (e) {
+            e.preventDefault();
+            const total = 5;
+            const pName = (document.getElementById('pass-name').value || '').trim();
+            const pEmail = (document.getElementById('pass-email').value || '').trim().toLowerCase();
+            const pTreatment = (document.getElementById('pass-treatment').value || '').trim() || '60 perces masszázs';
+            const newPass = {
+                id: generateUniquePassId(),
+                name: pName || 'Érvényes egy 60 perces masszázsra',
+                email: pEmail,
+                treatment: pTreatment,
+                total: total,
+                remaining: total,
+                createdAt: Date.now()
+            };
+            state.passes = Array.isArray(state.passes) ? state.passes : [];
+            state.passes.unshift(newPass);
+            if (pEmail && typeof sendAutoEmail === 'function') {
+                sendAutoEmail(pEmail, 'Mo Shoku Therapy — Bérleted aktiválva (' + total + ' alkalom)', 'Kedves ' + newPass.name + '!\n\nBérletedet sikeresen aktiváltuk a Mo Shoku Therapy stúdióban.\n\n• Kezelés: ' + pTreatment + '\n• Hátralévő alkalmak: ' + total + ' / ' + total + ' alkalom\n\nVárunk szeretettel,\nMo Shoku Therapy', { pass_image: getPassCardEmailImage(newPass) });
+            }
+            const ok = saveState();
+            passForm.reset();
+            renderAll();
+            showPassToast(
+                ok
+                    ? ('Bérlet létrehozva: ' + newPass.name + ' (' + newPass.id + ').')
+                    : 'Bérlet mentve helyben, de a szinkronizálásnál hiba történt.',
+                !ok
+            );
+        });
+    }
+
+    const passDlBtn = document.getElementById('pass-download-png-btn');
+    if (passDlBtn) {
+        passDlBtn.addEventListener('click', function () {
+            const c = document.getElementById('pass-card-canvas');
+            if (!c || !activePassObj) return;
+            const a = document.createElement('a');
+            a.href = c.toDataURL('image/png');
+            a.download = 'moshoku-berlet-105x148mm-300dpi.png';
+            a.click();
+        });
+    }
+
+    const voucherDlBtn = document.getElementById('voucher-download-png-btn');
+    if (voucherDlBtn) {
+        voucherDlBtn.addEventListener('click', function () {
+            const c = document.getElementById('voucher-card-canvas');
+            if (!c || !activeVoucherObj) return;
+            const a = document.createElement('a');
+            a.href = c.toDataURL('image/png');
+            a.download = 'moshoku-utalvany-' + activeVoucherObj.code + '-148x105mm-300dpi.png';
+            a.click();
+        });
+    }
+
+    const voucherCopyBtn = document.getElementById('voucher-email-copy');
+    if (voucherCopyBtn) {
+        voucherCopyBtn.addEventListener('click', function () {
+            const bodyEl = document.getElementById('voucher-email-body');
+            if (navigator.clipboard && bodyEl) navigator.clipboard.writeText(bodyEl.value);
+            const c = document.getElementById('voucher-email-copied');
+            if (c) {
+                c.classList.remove('hidden');
+                setTimeout(function () { c.classList.add('hidden'); }, 2200);
+            }
+        });
+    }
+
+    const voucherForm = document.getElementById('voucher-form');
+    if (voucherForm) {
+        voucherForm.addEventListener('submit', function (e) {
+            e.preventDefault();
+            const vName = (document.getElementById('voucher-name').value || '').trim();
+            const vEmail = (document.getElementById('voucher-email').value || '').trim().toLowerCase();
+            const vValue = document.getElementById('voucher-value').value;
+            const count = Math.max(1, Math.min(50, Number(document.getElementById('voucher-count').value) || 1));
+            state.vouchers = Array.isArray(state.vouchers) ? state.vouchers : [];
+            let firstCreated = null;
+            for (let i = 0; i < count; i++) {
+                const nv = {
+                    id: 'vch_' + Date.now() + '_' + i + '_' + randomVoucherSeg(4).toLowerCase(),
+                    code: generateUniqueVoucherCode(),
+                    name: vName || 'Érvényes egy 60 perces masszázsra',
+                    email: vEmail,
+                    value: vValue,
+                    used: false,
+                    usedAt: '',
+                    createdAt: Date.now() + i
+                };
+                state.vouchers.unshift(nv);
+                if (!firstCreated) firstCreated = nv;
+                if (vEmail && count === 1 && typeof sendAutoEmail === 'function') {
+                    sendAutoEmail(vEmail, 'Mo Shoku Therapy — Ajándékutalvány (' + nv.code + ')', 'Kedves ' + nv.name + '!\n\nElkészült az egyedi Mo Shoku Therapy ajándékutalványod!\n\n• Egyedi kód: ' + nv.code + '\n• Beváltás: ' + nv.value + '\n• Online időpontfoglalás: https://moshokutherapy.hu/?voucher=' + nv.code + '\n\nVárunk szeretettel,\nMo Shoku Therapy', { pass_image: getVoucherEmailImage(nv) });
+                }
+            }
+            const ok = saveState();
+            voucherForm.reset();
+            renderAll();
+            const fb = document.getElementById('voucher-feedback');
+            if (fb && firstCreated) {
+                const msg = count === 1
+                    ? ('Elkészült a(z) ' + firstCreated.code + ' ajándékutalvány' + (vEmail ? ' és elküldtük e-mailben!' : '!'))
+                    : (count + ' db egyedi QR-kódos ajándékutalvány sikeresen legenerálva!');
+                if (typeof setStatusFeedback === 'function') {
+                    setStatusFeedback(fb, ok, msg);
+                } else {
+                    fb.textContent = msg;
+                    fb.classList.remove('hidden');
+                }
+            }
+        });
+    }
+});

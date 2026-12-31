@@ -161,6 +161,61 @@ function drawVoucherSamplePreviewCanvas() {
     if (isModalOpen && prevActive) drawVoucherCardCanvas(prevActive);
 }
 
+function getFrontsideSpec(type) {
+    if (type === 'pass') {
+        return {
+            w: 1240,
+            h: 1748,
+            file: 'moshoku-berlet-elolap-105x148mm-300dpi.png',
+            label: 'Bérlet előlap minta (105×148 mm)'
+        };
+    }
+    if (type === 'voucher') {
+        return {
+            w: 1748,
+            h: 1240,
+            file: 'moshoku-utalvany-elolap-148x105mm-300dpi.png',
+            label: 'Utalvány előlap minta (148×105 mm)'
+        };
+    }
+    return {
+        w: 1004,
+        h: 650,
+        file: 'moshoku-nevjegykartya-85x55mm-300dpi.png',
+        label: 'Névjegykártya előlap (85×55 mm)'
+    };
+}
+
+function drawFrontsidePreviewCanvas() {
+    const canvas = document.getElementById('frontside-preview-canvas');
+    const typeSel = document.getElementById('frontside-preview-type');
+    if (!canvas) return;
+    const type = typeSel ? typeSel.value : 'bizcard';
+    const spec = getFrontsideSpec(type);
+
+    canvas.width = spec.w;
+    canvas.height = spec.h;
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    if (type === 'pass') {
+        drawPassSamplePreviewCanvas();
+        const src = document.getElementById('print-pass-preview-canvas');
+        if (src) ctx.drawImage(src, 0, 0, canvas.width, canvas.height);
+        return;
+    }
+    if (type === 'voucher') {
+        drawVoucherSamplePreviewCanvas();
+        const src = document.getElementById('print-voucher-preview-canvas');
+        if (src) ctx.drawImage(src, 0, 0, canvas.width, canvas.height);
+        return;
+    }
+
+    drawBizCardCanvas();
+    const bizSrc = document.getElementById('bizcard-canvas');
+    if (bizSrc) ctx.drawImage(bizSrc, 0, 0, canvas.width, canvas.height);
+}
+
 function drawBacksideOnCanvas(canvas, widthPx, heightPx, subtitle) {
     if (!canvas) return;
     canvas.width = widthPx;
@@ -294,7 +349,12 @@ function emitPrintFeedback(el, ok, msg) {
 document.addEventListener('DOMContentLoaded', function () {
     ['bc-name', 'bc-role', 'bc-phone', 'bc-email', 'bc-address'].forEach(function (id) {
         const el = document.getElementById(id);
-        if (el) el.addEventListener('input', drawBizCardCanvas);
+        if (el) {
+            el.addEventListener('input', function () {
+                drawBizCardCanvas();
+                drawFrontsidePreviewCanvas();
+            });
+        }
     });
 
     ['print-qty-pass', 'print-qty-voucher', 'print-qty-bizcard'].forEach(function (prefix) {
@@ -315,19 +375,37 @@ document.addEventListener('DOMContentLoaded', function () {
     });
     updatePrintPackageSummary();
 
-    const passSampleBtn = document.getElementById('print-pass-sample-btn');
-    if (passSampleBtn) {
-        passSampleBtn.addEventListener('click', function () {
-            drawPassSamplePreviewCanvas();
-            emitPrintFeedback(document.getElementById('print-feedback'), true, 'Bérlet előlap minta (105×148 mm) frissítve.');
+    const frontTypeSel = document.getElementById('frontside-preview-type');
+    if (frontTypeSel) {
+        frontTypeSel.addEventListener('change', drawFrontsidePreviewCanvas);
+    }
+
+    const frontDownloadBtn = document.getElementById('frontside-download-btn');
+    if (frontDownloadBtn) {
+        frontDownloadBtn.addEventListener('click', function () {
+            const type = frontTypeSel ? frontTypeSel.value : 'bizcard';
+            const spec = getFrontsideSpec(type);
+            drawFrontsidePreviewCanvas();
+            const sourceCanvas = type === 'pass'
+                ? document.getElementById('print-pass-preview-canvas')
+                : (type === 'voucher'
+                    ? document.getElementById('print-voucher-preview-canvas')
+                    : document.getElementById('bizcard-canvas'));
+            if (!sourceCanvas) return;
+            const a = document.createElement('a');
+            a.href = sourceCanvas.toDataURL('image/png');
+            a.download = spec.file;
+            a.click();
         });
     }
 
-    const voucherSampleBtn = document.getElementById('print-voucher-sample-btn');
-    if (voucherSampleBtn) {
-        voucherSampleBtn.addEventListener('click', function () {
-            drawVoucherSamplePreviewCanvas();
-            emitPrintFeedback(document.getElementById('print-feedback'), true, 'Utalvány előlap minta (148×105 mm) frissítve.');
+    const frontRefreshBtn = document.getElementById('frontside-refresh-btn');
+    if (frontRefreshBtn) {
+        frontRefreshBtn.addEventListener('click', function () {
+            const type = frontTypeSel ? frontTypeSel.value : 'bizcard';
+            const spec = getFrontsideSpec(type);
+            drawFrontsidePreviewCanvas();
+            emitPrintFeedback(document.getElementById('print-feedback'), true, spec.label + ' frissítve.');
         });
     }
 
@@ -346,19 +424,6 @@ document.addEventListener('DOMContentLoaded', function () {
             const a = document.createElement('a');
             a.href = canvas.toDataURL('image/png');
             a.download = spec.file;
-            a.click();
-        });
-    }
-
-    const bcDownloadBtn = document.getElementById('bizcard-download-btn');
-    if (bcDownloadBtn) {
-        bcDownloadBtn.addEventListener('click', function () {
-            const bizCardCanvas = document.getElementById('bizcard-canvas');
-            if (!bizCardCanvas) return;
-            drawBizCardCanvas();
-            const a = document.createElement('a');
-            a.href = bizCardCanvas.toDataURL('image/png');
-            a.download = 'moshoku-nevjegykartya-85x55mm-300dpi.png';
             a.click();
         });
     }
@@ -509,8 +574,8 @@ document.addEventListener('DOMContentLoaded', function () {
                     saveState();
                     renderAll();
                 }
-                drawPassSamplePreviewCanvas();
-                drawVoucherSamplePreviewCanvas();
+                drawFrontsidePreviewCanvas();
+                drawBacksidePreviewCanvas();
 
                 const zipBlob = await zip.generateAsync({ type: 'blob' });
                 const zipUrl = URL.createObjectURL(zipBlob);
@@ -532,6 +597,6 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    drawPassSamplePreviewCanvas();
-    drawVoucherSamplePreviewCanvas();
+    drawFrontsidePreviewCanvas();
+    drawBacksidePreviewCanvas();
 });

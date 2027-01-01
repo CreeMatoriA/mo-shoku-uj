@@ -251,12 +251,39 @@ details[open] > summary { margin-bottom: 12px; }
     overflow: hidden;
     box-shadow: 0 2px 14px rgba(0, 0, 0, 0.45);
 }
-.bk-card.is-today {
-    border-color: var(--accent-bright);
-    box-shadow: 0 0 0 2px rgba(227, 200, 159, 0.30), 0 2px 18px rgba(0, 0, 0, 0.5);
+/* Nyitott nap = zold, zart nap = piros, ugyanaz a logika mint a gyorsnaptarban */
+.bk-card.is-open {
+    border-color: rgba(45, 157, 98, 0.60);
+    box-shadow: 0 0 0 1px rgba(45, 157, 98, 0.18), 0 2px 14px rgba(0, 0, 0, 0.45);
 }
-.bk-card.is-closed { opacity: 0.72; }
-.bk-card.is-notyet { border-color: rgba(200, 169, 126, 0.32); }
+.bk-card.is-open .bk-head {
+    background: var(--green-bg);
+    border-bottom-color: rgba(45, 157, 98, 0.55);
+}
+.bk-card.is-open .bk-foot { border-top-color: rgba(45, 157, 98, 0.40); }
+.bk-card.is-open .bk-hours { color: #86d9ab; border-color: rgba(45, 157, 98, 0.70); }
+
+.bk-card.is-closed {
+    border-color: rgba(201, 59, 59, 0.60);
+    box-shadow: 0 0 0 1px rgba(201, 59, 59, 0.18), 0 2px 14px rgba(0, 0, 0, 0.45);
+}
+.bk-card.is-closed .bk-head {
+    background: var(--red-bg);
+    border-bottom-color: rgba(201, 59, 59, 0.55);
+}
+.bk-card.is-closed .bk-foot { border-top-color: rgba(201, 59, 59, 0.40); }
+.bk-card.is-closed .bk-hours { color: #f0a0a0; border-color: rgba(201, 59, 59, 0.70); }
+.bk-card.is-closed .bk-note { color: #f0a0a0; }
+
+/* A foglalhato ablakon tuli nap: meg zold, de visszafogottabban */
+.bk-card.is-notyet { border-color: rgba(45, 157, 98, 0.30); }
+.bk-card.is-notyet .bk-head { background: rgba(45, 157, 98, 0.07); }
+
+/* A mai nap arany gyuruje a szin fole kerul, igy mindketto latszik */
+.bk-card.is-today {
+    box-shadow: 0 0 0 2px var(--accent-bright), 0 2px 18px rgba(0, 0, 0, 0.55);
+}
+.bk-card.is-today .bk-date { color: var(--accent-bright); }
 
 .bk-head {
     display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;

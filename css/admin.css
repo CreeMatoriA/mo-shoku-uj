@@ -321,3 +321,15 @@ details[open] > summary { margin-bottom: 12px; }
     border-color: rgba(201, 59, 59, 0.55);
 }
 .bk-slot.is-outside .bk-who small:last-child { color: var(--red); font-weight: 700; font-style: normal; }
+
+/* 90 perces kezelés: egyetlen, két órát átfogó blokk */
+.bk-slot.is-long { align-items: stretch; padding-top: 9px; padding-bottom: 9px; }
+.bk-slot.is-long .bk-time {
+    display: flex; flex-direction: column; align-items: flex-start; gap: 1px;
+    padding-right: 9px; border-right: 2px solid rgba(45, 157, 98, 0.55);
+}
+.bk-slot.is-long .bk-time em {
+    font-style: normal; font-weight: 700; font-size: 0.78rem; color: var(--text-muted);
+}
+/* a ket orat atfogo blokknal a magyarazo szoveg torhessen, ne vagodjon le */
+.bk-slot.is-long .bk-who small { white-space: normal; }

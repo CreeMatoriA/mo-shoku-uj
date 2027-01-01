@@ -3,7 +3,34 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mo Shoku Therapy - Masszázsstúdió Budapest (v2.3.3)</title>
+    <title>Mo Shoku Therapy – Masszázsstúdió Budapest, Zugló</title>
+    <meta name="description" content="Svédmasszázs, trigger pont, shiatsu és talpreflexológia Budapesten, Zuglóban. Online időpontfoglalás, gyors visszaigazolás.">
+    <link rel="canonical" href="https://moshokutherapy.hu/">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="hu_HU">
+    <meta property="og:site_name" content="Mo Shoku Therapy">
+    <meta property="og:title" content="Mo Shoku Therapy – Masszázsstúdió Budapest, Zugló">
+    <meta property="og:description" content="Svédmasszázs, trigger pont, shiatsu és talpreflexológia. Online időpontfoglalás.">
+    <meta property="og:url" content="https://moshokutherapy.hu/">
+    <script type="application/ld+json">
+    {
+    "@context": "https://schema.org",
+    "@type": "HealthAndBeautyBusiness",
+    "name": "Mo Shoku Therapy",
+    "url": "https://moshokutherapy.hu/",
+    "telephone": "+36704335545",
+    "email": "info@moshokutherapy.hu",
+    "description": "Svédmasszázs, trigger pont masszázs, shiatsu, talpreflexológia és székes masszázs Budapesten, Zuglóban.",
+    "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "Hungária körút 35.",
+        "postalCode": "1143",
+        "addressLocality": "Budapest",
+        "addressCountry": "HU"
+    },
+    "areaServed": "Budapest"
+}
+    </script>
     <style>
         :root {
             --bg-body: #000000;
@@ -293,6 +320,27 @@
             margin-bottom: 16px;
         }
 
+        .consent-group { margin-top: 4px; }
+        .todo { background: #ffe066; color: #000; padding: 0 4px; border-radius: 4px; font-weight: 700; }
+        .footer-links a { color: var(--accent-bright); text-decoration: underline; }
+        .consent-label {
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+            font-size: 0.88rem;
+            line-height: 1.45;
+            color: var(--text-muted);
+            cursor: pointer;
+        }
+        .consent-label input[type="checkbox"] {
+            margin-top: 3px;
+            width: 16px;
+            height: 16px;
+            flex-shrink: 0;
+            accent-color: var(--accent);
+        }
+        .consent-label a { color: var(--accent-bright); text-decoration: underline; }
+
         .booking-meta-note {
             margin-top: 6px;
             font-size: 0.82rem;
@@ -577,6 +625,63 @@
         .shoji-hint {
             font-size: 0.82rem;
             color: var(--text-muted);
+        }
+
+
+        /* ===== Shoji jelenet: árnyék-séta és masszázs-sziluett ===== */
+        .walker-move { animation: walkAcross 44s linear infinite; }
+        .walker-bob { animation: walkBob 0.9s ease-in-out infinite; }
+        .hand-arm { transform-box: fill-box; transform-origin: 100% 0%; animation: handMove 3.2s ease-in-out infinite; }
+        .hand { animation: handPress 3.2s ease-in-out infinite; }
+        .massage-pair { transform-box: fill-box; transform-origin: 50% 100%; animation: breathe 5s ease-in-out infinite; }
+        .moon-glow { animation: moonGlow 10s ease-in-out infinite; }
+
+        @keyframes walkAcross {
+            0%   { transform: translateX(-70px); }
+            100% { transform: translateX(870px); }
+        }
+        @keyframes walkBob {
+            0%, 100% { transform: translateY(0); }
+            50%      { transform: translateY(-2.5px); }
+        }
+        @keyframes handMove {
+            0%, 100% { transform: rotate(0deg); }
+            50%      { transform: rotate(-4deg); }
+        }
+        @keyframes handPress {
+            0%, 100% { transform: translate(0, 0); }
+            50%      { transform: translate(-3px, 2px); }
+        }
+        @keyframes breathe {
+            0%, 100% { transform: scaleY(1); }
+            50%      { transform: scaleY(1.012); }
+        }
+        @keyframes moonGlow {
+            0%, 100% { opacity: 0.12; }
+            50%      { opacity: 0.2; }
+        }
+
+        .shoji-scene {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 1.6s ease 0.45s;
+        }
+        .shoji-stage.is-open .shoji-scene { opacity: 0.42; }
+        /* Nyitva a zárt ajtó rétegei (gyertyafény-animáció is) teljesen eltűnnek */
+        .shoji-stage.is-open .shoji-doors > .candle-flicker-layer {
+            animation: none;
+            opacity: 0;
+            transition: opacity 0.9s ease;
+        }
+        .scene-figures { filter: drop-shadow(0 0 3px rgba(150, 130, 255, 0.45)); }
+
+        @media (prefers-reduced-motion: reduce) {
+            .walker-move, .walker-bob, .hand-arm, .hand, .massage-pair, .moon-glow { animation: none !important; }
         }
 
         .booking-success {
@@ -951,6 +1056,34 @@
                 </div>
 
                 <div id="shoji-stage" class="shoji-stage">
+                <svg class="shoji-scene" viewBox="0 0 800 460" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                    <defs>
+                    <linearGradient id="sceneSky" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#1a1640"/>
+                        <stop offset="60%" stop-color="#0e0b22"/>
+                        <stop offset="100%" stop-color="#0a0708"/>
+                    </linearGradient>
+                </defs>
+                    <rect x="0" y="0" width="800" height="460" fill="url(#sceneSky)"/>
+                    <circle class="moon-glow" cx="664" cy="110" r="42" fill="#d9d2ff"/>
+                    <g class="scene-figures">
+                            <g class="walker-move-wrap" transform="translate(0,300)"><g class="walker-move"><g class="walker-bob" fill="#0a0818">
+                                <circle cx="0" cy="-156" r="16"/>
+                                <path d="M-22,-136 C-22,-142 22,-142 22,-136 L26,-64 L18,-44 L-18,-44 L-26,-64 Z"/>
+                                <path d="M-22,-132 L-38,-74 L-31,-71 L-16,-110 Z"/>
+                                <path d="M22,-132 L38,-74 L31,-71 L16,-110 Z"/>
+                                <path d="M-17,-48 L-22,0 L-9,0 L-2,-34 L2,-34 L9,0 L22,0 L17,-48 Z"/>
+                            </g></g></g>
+                            <g class="massage-pair" fill="#0a0818">
+                                <path d="M110,292 C170,280 262,278 330,283 C402,288 470,280 532,288 C566,293 570,320 540,324 C470,333 400,332 330,330 C262,332 176,328 128,322 C100,318 96,298 110,292 Z"/>
+                                <circle cx="96" cy="298" r="19"/>
+                                <circle cx="628" cy="212" r="18"/>
+                                <path d="M600,236 C612,228 646,228 656,238 L662,330 L594,330 Z"/>
+                                <path d="M598,328 L592,420 L608,420 L618,340 L628,340 L640,420 L656,420 L660,328 Z"/>
+                                <g class="hand-arm"><path d="M604,246 L568,276 L560,268 L594,240 Z"/><circle class="hand" cx="552" cy="286" r="9"/></g>
+                            </g>
+                    </g>
+                </svg>
                     <div class="shoji-interior">
                         <div class="booking-card">
                             <form id="booking-form">
@@ -1006,6 +1139,10 @@
                                     <input type="email" id="book-email" class="form-control" placeholder="anna@pelda.hu" required>
                                 </div>
 
+<div class="form-group consent-group">
+                                    <label class="consent-label"><input type="checkbox" id="book-consent" required> Elolvastam és elfogadom az <a href="#tab-adatvedelem" data-tab="adatvedelem">adatkezelési tájékoztatóban</a> foglalt feltételeket.</label>
+                                </div>
+
                                 <button type="submit" id="booking-submit-btn" class="btn btn-primary" style="width: 100%; margin-top: 6px;">Foglalás elküldése</button>
                             </form>
 
@@ -1041,6 +1178,21 @@
                                 <path d="M402,146 C382,158 372,190 366,232 L348,284 C344,296 364,302 372,290 L398,242 L416,294 L468,294 L484,234 C490,205 478,164 456,146 Z"/>
                                 <path d="M394,166 C362,198 342,238 338,280 L358,286 C366,248 386,214 410,186 Z"/>
                                 <path d="M460,168 C478,204 468,248 442,282 L424,274 C446,244 454,208 442,182 Z"/>
+                            </g>
+                            <g class="walker-move-wrap" transform="translate(0,300)"><g class="walker-move"><g class="walker-bob" fill="#1a0d06">
+                                <circle cx="0" cy="-156" r="16"/>
+                                <path d="M-22,-136 C-22,-142 22,-142 22,-136 L26,-64 L18,-44 L-18,-44 L-26,-64 Z"/>
+                                <path d="M-22,-132 L-38,-74 L-31,-71 L-16,-110 Z"/>
+                                <path d="M22,-132 L38,-74 L31,-71 L16,-110 Z"/>
+                                <path d="M-17,-48 L-22,0 L-9,0 L-2,-34 L2,-34 L9,0 L22,0 L17,-48 Z"/>
+                            </g></g></g>
+                            <g class="massage-pair" fill="#1a0d06">
+                                <path d="M110,292 C170,280 262,278 330,283 C402,288 470,280 532,288 C566,293 570,320 540,324 C470,333 400,332 330,330 C262,332 176,328 128,322 C100,318 96,298 110,292 Z"/>
+                                <circle cx="96" cy="298" r="19"/>
+                                <circle cx="628" cy="212" r="18"/>
+                                <path d="M600,236 C612,228 646,228 656,238 L662,330 L594,330 Z"/>
+                                <path d="M598,328 L592,420 L608,420 L618,340 L628,340 L640,420 L656,420 L660,328 Z"/>
+                                <g class="hand-arm"><path d="M604,246 L568,276 L560,268 L594,240 Z"/><circle class="hand" cx="552" cy="286" r="9"/></g>
                             </g>
                         </svg>
 
@@ -1305,6 +1457,9 @@
                             <label for="review-text">Vélemény</label>
                             <textarea id="review-text" class="form-control" placeholder="Milyen volt a kezelés, a nyugalom és a figyelem?" maxlength="600" required></textarea>
                         </div>
+                        <div class="form-group consent-group">
+                            <label class="consent-label"><input type="checkbox" id="review-consent" required> Elfogadom az <a href="#tab-adatvedelem" data-tab="adatvedelem">adatkezelési tájékoztatót</a>, és hozzájárulok, hogy a nevem és a véleményem a honlapon megjelenjen.</label>
+                        </div>
                         <button type="submit" id="review-submit-btn" class="btn btn-primary" style="width:100%;">Értékelés beküldése</button>
                         <div id="review-feedback" class="review-feedback hidden" role="status" aria-live="polite" style="margin-top:10px;"></div>
                     </form>
@@ -1319,13 +1474,26 @@
                     <p><strong>Érkezés:</strong> Kérjük, érkezz 5–10 perccel a lefoglalt időpont előtt, hogy nyugodtan ráhangolódhass a kezelésre.</p>
                 </div>
                 <div class="gold-surface">
-                    <p><strong>Lemondási szabályzat:</strong> Díjmentes lemondás vagy módosítás legkésőbb <strong>2–3 órával</strong> a kezelés előtt lehetséges telefonon vagy e-mailben.</p>
+                    <p><strong>Lemondási szabályzat:</strong> Díjmentes lemondás vagy módosítás legkésőbb <strong>3 órával</strong> a kezelés előtt lehetséges telefonon vagy e-mailben.</p>
                 </div>
                 <div class="gold-surface">
                     <p><strong>Higiénia &amp; nyugalom:</strong> A stúdióban tiszta, nyugodt környezet vár. Kérjük, kezelés előtt kapcsold le a telefonod csengőhangját.</p>
                 </div>
                 <div class="gold-surface">
-                    <p><strong>Ellenjavallatok:</strong> Láz, akut gyulladás vagy fertőző betegség esetén kérjük, halasszuk el az időpontot.</p>
+                    <p><strong>Ellenjavallatok:</strong> Az alábbi esetekben kérjük, ne foglalj időpontot, vagy előtte egyeztess velem:</p>
+                    <ul style="margin:8px 0 0 18px;color:var(--text-muted);line-height:1.6;">
+                        <li>láz, akut gyulladás vagy fertőző betegség</li>
+                        <li>bőrfertőzés, nyílt seb vagy sérülés a kezelendő területen</li>
+                        <li>vérzékenység, véralvadásgátló (pl. warfarin) kezelés</li>
+                        <li>mélyvénás trombózis, akut visszérgyulladás</li>
+                        <li>terhesség (a kezelés típusát előtte orvossal egyeztesd)</li>
+                        <li>friss műtét, törés vagy súlyos sérülés utáni állapot</li>
+                        <li>aktív daganatos betegség vagy kezelése (orvosi engedéllyel lehet)</li>
+                        <li>instabil szívbetegség vagy nem kezelt, magas vérnyomás</li>
+                        <li>epilepszia vagy rohamokkal járó állapot</li>
+                        <li>alkohol vagy kábítószer hatása alatt álló állapot</li>
+                    </ul>
+                    <p style="margin-top:8px;color:var(--text-muted);font-size:0.9rem;">Ha nem vagy biztos benne, hogy a kezelés alkalmas-e neked, kérdezd meg orvosodat, mielőtt foglalsz.</p>
                 </div>
             </div>
         </section>
@@ -1361,10 +1529,41 @@
                 </iframe>
             </div>
         </section>
+        <section id="tab-adatvedelem" class="page-section hidden">
+            <h2 class="section-title">Impresszum &amp; adatkezelés</h2>
+
+            <div class="gold-rules-grid">
+                <div class="gold-surface">
+                    <h3 class="card-title" style="color:var(--accent-bright);">Impresszum</h3>
+                    <p><strong>Szolgáltató:</strong> Gábor Attila Csaba</p>
+                    <p><strong>Székhely / vállalkozás címe:</strong> 1143 Budapest, Hungária körút 35.</p>
+                    <p><strong>Vállalkozói azonosító / adószám:</strong> <mark class="todo">[kitöltendő: adószám vagy vállalkozói igazolvány száma]</mark></p>
+                    <p><strong>Kapcsolat:</strong> <a href="mailto:info@moshokutherapy.hu" style="color:var(--accent-bright);">info@moshokutherapy.hu</a>, <a href="tel:+36704335545" style="color:var(--accent-bright);">+36 70 433 5545</a></p>
+                    <p><strong>Tárhely-szolgáltató:</strong> <mark class="todo">[kitöltendő: a weboldalt üzemeltető szolgáltató neve és címe]</mark></p>
+                </div>
+
+                <div class="gold-surface">
+                    <h3 class="card-title" style="color:var(--accent-bright);">Adatkezelési tájékoztató</h3>
+                    <p><strong>Adatkezelő:</strong> Gábor Attila Csaba (a fenti elérhetőségeken).</p>
+                    <p><strong>Kezelt adatok:</strong></p>
+                    <p>• <strong>Foglalás:</strong> név, telefonszám, e-mail cím, kiválasztott kezelés és időpont.</p>
+                    <p>• <strong>Értékelés:</strong> név vagy keresztnév, csillagozás, szöveges vélemény.</p>
+                    <p>• <strong>Technikai adatok:</strong> a weboldal működéséhez szükséges adatok. Statisztikai vagy hirdetési célú követést az oldal nem használ.</p>
+                    <p><strong>Az adatkezelés célja és jogalapja:</strong></p>
+                    <p>• A foglalás és a kezelés lebonyolítása, a kapcsolattartás: a szerződés teljesítése.</p>
+                    <p>• Az értékelés közzététele: az erre vonatkozó külön hozzájárulásod.</p>
+                    <p><strong>Megőrzési idő:</strong> <mark class="todo">[kitöltendő: pl. a foglalási adatok megőrzési ideje]</mark></p>
+                    <p><strong>Adatfeldolgozók:</strong> a foglalások tárolásához Google Firebase, a visszaigazoló e-mailekhez EmailJS, a térképhez Google Térkép szolgáltatás kapcsolódik.</p>
+                    <p><strong>Az érintett jogai:</strong> hozzáférés, helyesbítés, törlés, korlátozás, tiltakozás, adathordozhatóság, a hozzájárulás visszavonása. A jogaidat az elérhetőségeinken gyakorolhatod.</p>
+                    <p><strong>Panasz:</strong> a Nemzeti Adatvédelmi és Információszabadság Hatóságnál (naih.hu) tehetsz bejelentést.</p>
+                </div>
+            </div>
+        </section>
     </main>
 
     <footer class="site-footer">
-        <p>&copy; 2026 Mo Shoku Therapy • 1143 Budapest, Hungária körút 35. • v2.3.3</p>
+        <p class="footer-links"><a href="#tab-adatvedelem" data-tab="adatvedelem">Impresszum &amp; adatkezelés</a></p>
+        <p>&copy; 2026 Mo Shoku Therapy • 1143 Budapest, Hungária körút 35.</p>
     </footer>
 
     <!-- Diszkrét verziószám a bal alsó sarokban (gyorsítótár-ellenőrzéshez) -->
@@ -1381,8 +1580,7 @@
             projectId: "moshoku-therapy",
             storageBucket: "moshoku-therapy.firebasestorage.app",
             messagingSenderId: "152850925363",
-            appId: "1:152850925363:web:997a18317689c46f0a6046",
-            measurementId: "G-LT5DP7S0CR"
+            appId: "1:152850925363:web:997a18317689c46f0a6046"
         };
 
         const clientId = "web_" + Math.random().toString(36).slice(2, 10);
@@ -2219,7 +2417,7 @@
                             '• Kezelés: ' + treatment + '\n' +
                             '• Időpont: ' + date + ' ' + time + '\n' +
                             '• Helyszín: 1143 Budapest, Hungária körút 35.\n\n' +
-                            'Lemondás vagy módosítás legkésőbb 2–3 órával a kezelés előtt lehetséges telefonon (+36 70 433 5545) vagy e-mailben.\n\n' +
+                            'Lemondás vagy módosítás legkésőbb 3 órával a kezelés előtt lehetséges telefonon (+36 70 433 5545) vagy e-mailben.\n\n' +
                             'Várunk szeretettel,\nMo Shoku Therapy'
                         ).finally(function () {
                             setTimeout(function () {

@@ -607,6 +607,7 @@
             opacity: 0; transition: opacity 0.28s ease;
         }
         .shoji-door-vid.is-visible { opacity: 1; }
+        .shoji-door-vid.instant { transition: none; }
         .shoji-door-vid.door-closed  { z-index: 1; }
         .shoji-door-vid.door-opening { z-index: 2; }
         .shoji-door-vid.door-closing { z-index: 3; }
@@ -1533,7 +1534,7 @@
     </footer>
 
     <!-- Diszkrét verziószám a bal alsó sarokban (gyorsítótár-ellenőrzéshez) -->
-    <div style="position:fixed;left:10px;bottom:8px;z-index:180;font-size:0.72rem;font-weight:700;letter-spacing:0.06em;color:rgba(227,200,159,0.55);background:rgba(12,12,14,0.72);border:1px solid rgba(200,169,126,0.28);padding:2px 8px;border-radius:999px;pointer-events:none;" aria-label="Oldal verziószáma">v2.7.4</div>
+    <div style="position:fixed;left:10px;bottom:8px;z-index:180;font-size:0.72rem;font-weight:700;letter-spacing:0.06em;color:rgba(227,200,159,0.55);background:rgba(12,12,14,0.72);border:1px solid rgba(200,169,126,0.28);padding:2px 8px;border-radius:999px;pointer-events:none;" aria-label="Oldal verziószáma">v2.7.5</div>
 
     <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
     <script type="module">
@@ -1952,13 +1953,27 @@
 
             /* A zart hurok koszinusz-idozitesu: a ciklus felezopontjan van az a poz,
                amivel a csukodas video veget er. Oda ugorva nincs rangas. */
-            function resumeClosedLoopAtMatchingPose() {
+            /* A zart hurok koszinusz-idozitesu: a ciklus felezopontjan all az a poz,
+               amivel a csukodas video veget er, es onnan visszafele indul a mozgas.
+               A csukodas INDULASAKOR odaallitjuk megallitva, hogy a video vegen
+               egyetlen kockanyi elcsuszas nelkul lehessen atvaltani ra. */
+            function parkClosedLoopAtHandoffPose() {
                 if (!doorClosedVid) return;
                 var d = doorClosedVid.duration;
                 var t = (isFinite(d) && d > 0) ? d / 2 : 0;
+                doorClosedVid.pause();
                 try { doorClosedVid.currentTime = t; } catch (e) {}
-                var pr = doorClosedVid.play();
-                if (pr && pr.catch) pr.catch(function () {});
+            }
+
+            /* Atusztatas nelkuli elrejtes: a ket kep ugyanaz, igy az azonnali
+               valtas folytonos -- az atusztatas alatt a hurok elfutna. */
+            function hideInstantly(el) {
+                if (!el) return;
+                el.classList.add('instant');
+                el.classList.remove('is-visible');
+                requestAnimationFrame(function () {
+                    requestAnimationFrame(function () { el.classList.remove('instant'); });
+                });
             }
 
             function finishOpening() {
@@ -1975,9 +1990,13 @@
                 if (doorState !== 'closing') return;
                 clearTimeout(doorFallbackTimer);
                 doorState = 'closed';
-                if (doorClosedVid) { showDoorLayer(doorClosedVid, true); resumeClosedLoopAtMatchingPose(); }
-                showDoorLayer(doorOpeningVid, false);
-                setTimeout(function () { showDoorLayer(doorClosingVid, false); }, 280);
+                if (doorClosedVid) {
+                    parkClosedLoopAtHandoffPose();   // biztos, ami biztos
+                    var pr = doorClosedVid.play();
+                    if (pr && pr.catch) pr.catch(function () {});
+                }
+                hideInstantly(doorClosingVid);
+                hideInstantly(doorOpeningVid);
             }
 
             if (doorOpeningVid) doorOpeningVid.addEventListener('ended', finishOpening);
@@ -1998,6 +2017,9 @@
                 } else if (!isOpen && doorState === 'open') {
                     doorState = 'closing';
                     shojiStage.classList.remove('is-open');
+                    // a hurok mar most a vegso pozba all, takarva a csukodas reteg alatt
+                    showDoorLayer(doorClosedVid, true);
+                    parkClosedLoopAtHandoffPose();
                     if (shojiToggleBtn) shojiToggleBtn.textContent = 'Időpontfoglalás';
                     showDoorLayer(doorClosingVid, true);
                     playFromStart(doorClosingVid);

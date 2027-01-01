@@ -483,18 +483,19 @@ function buildBookingDayCard(dateStr, todayStr) {
     const byTime = {};
     entries.forEach(function (e) { if (e.booking && e.booking.time) byTime[e.booking.time] = e; });
 
-    /* 90 perces kezeles = 90 perc + 30 perc pihi, vagyis ket ora.
-       A kovetkezo orat akkor is foglaltnak jeloljuk, ha nincs hozza
-       kulon automatikus blokkolo bejegyzes a rendszerben. */
-    const derivedCont = {};
+    /* 90 perces kezeles = 90 perc + 30 perc pihi, vagyis ket teljes ora.
+       Nem ket kulon sorkent jelenik meg, hanem egyetlen 15:00 - 17:00 blokkent,
+       a masodik orat pedig kihagyjuk a listabol. */
+    const spanTwoHours = {};   // a 90 perces foglalás kezdo oraja
+    const swallowed = {};      // az altala elnyelt kovetkezo ora
     Object.keys(byTime).forEach(function (t) {
         const b = byTime[t].booking;
         if (!b || isAutoBlockBooking(b)) return;
         if (!/90\s*perc/i.test(String(b.treatment || ''))) return;
         const h = parseInt(String(t).slice(0, 2), 10);
         if (!isFinite(h)) return;
-        const nextT = String(h + 1).padStart(2, '0') + ':00';
-        if (!byTime[nextT]) derivedCont[nextT] = true;
+        spanTwoHours[t] = String(h + 2).padStart(2, '0') + ':00';
+        swallowed[String(h + 1).padStart(2, '0') + ':00'] = true;
     });
 
     const closed = Boolean(state.closedDates && state.closedDates[dateStr]) &&
@@ -518,7 +519,7 @@ function buildBookingDayCard(dateStr, todayStr) {
            nyomtalanul eltunne a kartyarol. */
         const hours = [];
         for (let h = startH; h < endH; h++) hours.push(h);
-        Object.keys(byTime).concat(Object.keys(derivedCont)).forEach(function (t) {
+        Object.keys(byTime).forEach(function (t) {
             const bh = parseInt(String(t).slice(0, 2), 10);
             if (isFinite(bh) && hours.indexOf(bh) === -1) hours.push(bh);
         });
@@ -527,22 +528,29 @@ function buildBookingDayCard(dateStr, todayStr) {
         hours.forEach(function (h) {
             const t = String(h).padStart(2, '0') + ':00';
             const outside = (h < startH || h >= endH);
-            const e = byTime[t];
+
+            // a 90 perces foglalás masodik oraja nem kap sajat sort
+            if (swallowed[t]) {
+                if (!outside) { totalSlots++; takenCount++; }
+                return;
+            }
+
             if (!outside) totalSlots++;
+            const e = byTime[t];
+
             if (e) {
                 if (!outside) takenCount++;
                 const lab = bkSlotLabelFor(e);
+                const until = spanTwoHours[t];
                 rowsHtml += '<button type="button" class="bk-slot ' + lab.cls +
-                    (outside ? ' is-outside' : '') + '" data-key="' + escapeHtml(e.key) + '">' +
-                    '<span class="bk-time">' + t + '</span>' +
+                    (until ? ' is-long' : '') + (outside ? ' is-outside' : '') +
+                    '" data-key="' + escapeHtml(e.key) + '">' +
+                    '<span class="bk-time">' + t + (until ? '<em>&ndash;' + until + '</em>' : '') + '</span>' +
                     '<span class="bk-who">' + escapeHtml(lab.who) +
                     (lab.what ? '<small>' + escapeHtml(lab.what) + '</small>' : '') +
+                    (until ? '<small>90 perc + 30 perc pihenő — két órát foglal</small>' : '') +
                     (outside ? '<small>nyitvatartáson kívül</small>' : '') +
                     '</span></button>';
-            } else if (derivedCont[t]) {
-                if (!outside) takenCount++;
-                rowsHtml += '<div class="bk-slot is-cont"><span class="bk-time">' + t + '</span>' +
-                    '<span class="bk-who">a 90 perces kezelés folytatása</span></div>';
             } else {
                 rowsHtml += '<div class="bk-slot is-free"><span class="bk-time">' + t + '</span>' +
                     '<span class="bk-who">szabad</span></div>';

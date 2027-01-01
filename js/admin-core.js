@@ -5,7 +5,7 @@ const END_OPTIONS = ALL_HOURS.slice(11, 24);
 const STORAGE_KEY = 'moshoku_admin_state_v1';
 const SYNC_KEY = 'moshoku_sync_v1';
 const AUTH_KEY = 'moshoku_admin_auth_v1'; // régi jelző, csak törlésre
-const DEFAULT_CANCEL_TEMPLATE = 'Kedves {NEV}!\n\nA(z) {DATUM} {IDO} időpontra foglalt {KEZELES} kezelésedet le kellett mondanunk.\n\nÜdvözlettel,\nMoshoku Therapy';
+const DEFAULT_CANCEL_TEMPLATE = 'Kedves {NEV}!\n\nA(z) {DATUM} {IDO} időpontra foglalt {KEZELES} kezelésedet le kellett mondanunk.\n\nÜdvözlettel,\nMo Shoku Therapy';
 
 const EMAILJS_SERVICE_ID = 'service_b585yuj';
 const EMAILJS_TEMPLATE_ID = 'template_pvaa41g';
@@ -108,14 +108,15 @@ function refreshSlotsForDate(dateStr) {
     if (!dateStr) return;
     state.slotsByDate = state.slotsByDate || {};
     const daySlots = state.slotsByDate[dateStr] || {};
-    const todayStr = getTodayStr();
-    const bookable = isDateBookable(dateStr, todayStr);
+    // Csak a kézi lezárást tároljuk; a gördülő ablakot a megjelenítés számolja
+    const closedByHand = Boolean(state.closedDates && state.closedDates[dateStr]) &&
+        !(state.openDates && state.openDates[dateStr]);
     const w = getWindowForDate(dateStr);
 
     ALL_HOURS.forEach(function (h) {
         if (state.bookings && state.bookings[dateStr + '_' + h]) {
             daySlots[h] = 'green';
-        } else if (!bookable) {
+        } else if (closedByHand) {
             daySlots[h] = 'red';
         } else {
             daySlots[h] = isInsideWindow(h, w.start, w.end) ? 'yellow' : 'red';
@@ -235,7 +236,7 @@ function applyDayClose(dateStr, cancelExistingBookings) {
                     .replace(/\{KEZELES\}/g, b.treatment || 'masszázs');
                 sendAutoEmail(
                     b.email,
-                    'Moshoku Therapy — Időpont lemondása (' + (b.date || dateStr) + ' ' + (b.time || '') + ')',
+                    'Mo Shoku Therapy — Időpont lemondása (' + (b.date || dateStr) + ' ' + (b.time || '') + ')',
                     msg
                 );
             }
@@ -917,7 +918,7 @@ document.addEventListener('DOMContentLoaded', function () {
             if (booking && sendCancelEmail && booking.email) {
                 const tpl = (state.settings && state.settings.cancelTemplate) || DEFAULT_CANCEL_TEMPLATE;
                 const msg = tpl.replace(/\{NEV\}/g, booking.name || 'Vendég').replace(/\{DATUM\}/g, booking.date || '').replace(/\{IDO\}/g, booking.time || '').replace(/\{KEZELES\}/g, booking.treatment || 'masszázs');
-                sendAutoEmail(booking.email, 'Moshoku Therapy — Időpont lemondása (' + booking.date + ' ' + booking.time + ')', msg);
+                sendAutoEmail(booking.email, 'Mo Shoku Therapy — Időpont lemondása (' + booking.date + ' ' + booking.time + ')', msg);
             }
             delete state.bookings[activeDetailKey];
             if (booking && booking.date && booking.time) {

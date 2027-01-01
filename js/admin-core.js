@@ -504,7 +504,7 @@ function buildBookingDayCard(dateStr, todayStr) {
     const card = document.createElement('article');
     card.className = 'bk-card';
     if (dateStr === todayStr) card.classList.add('is-today');
-    if (closed) card.classList.add('is-closed');
+    card.classList.add(closed ? 'is-closed' : 'is-open');
 
     let takenCount = 0, totalSlots = 0;
     let rowsHtml = '';

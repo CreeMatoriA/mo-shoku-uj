@@ -1373,7 +1373,7 @@
     <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getFirestore, doc, runTransaction, onSnapshot, collection, addDoc, query, orderBy, limit, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getFirestore, doc, runTransaction, onSnapshot, collection, addDoc, query, where, limit, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyD623vDePsRHrAHmNoAzrTmJU7Mw68cG5g",
@@ -1388,46 +1388,9 @@
         const clientId = "web_" + Math.random().toString(36).slice(2, 10);
         let lastAppliedSyncUpdatedAt = 0;
 
-        function parseHourValue(val, fallback) {
-            const num = parseInt(String(val == null ? "" : val).split(":")[0], 10);
-            if (isNaN(num) || num < 0 || num > 23) return fallback;
-            return num;
-        }
-
-        function isWeekendDateStr(dateStr) {
-            const p = String(dateStr || "").split("-").map(Number);
-            if (p.length !== 3) return false;
-            const d = new Date(p[0], p[1] - 1, p[2]);
-            return d.getDay() === 0 || d.getDay() === 6;
-        }
-
-        function getWindowHoursForDate(dateStr, syncObj, stateObj) {
-            const custom = (syncObj && syncObj.customWindows && syncObj.customWindows[dateStr]) ||
-                (stateObj && stateObj.customWindows && stateObj.customWindows[dateStr]);
-            if (custom) {
-                const cs = parseHourValue(custom.start, 10);
-                const ce = parseHourValue(custom.end, 19);
-                if (cs < ce) return { startH: cs, endH: ce };
-            }
-            const isWeekend = isWeekendDateStr(dateStr);
-            const win = (syncObj && syncObj.window) || {};
-            const settings = (stateObj && stateObj.settings) || {};
-            if (isWeekend) {
-                return {
-                    startH: parseHourValue(win.weekendStartHour || settings.weekendOpen, 10),
-                    endH: parseHourValue(win.weekendEndHour || settings.weekendClose, 16)
-                };
-            }
-            return {
-                startH: parseHourValue(win.startHour || settings.openTime, 10),
-                endH: parseHourValue(win.endHour || settings.closeTime, 19)
-            };
-        }
-
         try {
             const app = initializeApp(firebaseConfig);
             const db = getFirestore(app);
-            const stateRef = doc(db, "moshoku", "admin_state");
             const syncRef = doc(db, "moshoku", "sync_state");
             const reviewsCacheRef = doc(db, "moshoku", "reviews_cache");
             const reviewsCol = collection(db, "moshoku_reviews");
@@ -1443,6 +1406,7 @@
                     const slotsChanged = prevJson !== data.json;
                     localStorage.setItem("moshoku_sync_v1", data.json);
                     lastAppliedSyncUpdatedAt = Math.max(lastAppliedSyncUpdatedAt, remoteUpdatedAt || Date.now());
+                    window.__moshokuSyncReady = true;
                     if (typeof window.__moshokuSyncDateBounds === "function") {
                         window.__moshokuSyncDateBounds();
                     }
@@ -1456,7 +1420,7 @@
                 console.warn("Firebase figyelési hiba:", err);
             });
 
-            const reviewsQuery = query(reviewsCol, orderBy("createdAt", "desc"), limit(30));
+            const reviewsQuery = query(reviewsCol, where("approved", "==", true), limit(100));
             onSnapshot(reviewsQuery, function (snap) {
                 const approved = [];
                 snap.forEach(function (d) {
@@ -1471,6 +1435,8 @@
                         });
                     }
                 });
+                approved.sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
+                approved.splice(30);
                 if (typeof window.__moshokuRenderReviews === "function") {
                     window.__moshokuRenderReviews(approved);
                 }
@@ -1499,171 +1465,48 @@
                 });
             };
 
-            window.__moshokuCommitBooking = async function (bookingMeta) {
-                const {
-                    date,
-                    time,
-                    nextTime,
-                    is90Min,
-                    name,
-                    phone,
-                    email,
-                    normalizedEmail,
-                    todayStr,
-                    treatment,
-                    fallbackState,
-                    fallbackSync
-                } = bookingMeta;
+            /* Foglalt időpontok listája: csak dátum és óra, személyes adat nélkül */
+            onSnapshot(collection(db, "public_slots"), function (snap) {
+                window.__moshokuPublicSlots = snap.docs.map(function (d) { return d.data() || {}; });
+                if (typeof window.__moshokuRefreshTimes === "function") {
+                    window.__moshokuRefreshTimes({ fromRemoteSync: true });
+                }
+            }, function (err) {
+                console.warn("Foglaltság figyelési hiba:", err);
+            });
+
+            window.__moshokuCommitBooking = async function (meta) {
+                const entries = [{
+                    date: meta.date, time: meta.time, name: meta.name,
+                    notes: "Online foglalás a weboldalról"
+                }];
+                if (meta.is90Min && meta.nextTime) {
+                    entries.push({
+                        date: meta.date, time: meta.nextTime, name: meta.name + " (90p + pihi)",
+                        notes: "Automatikusan blokkolva a 90 perces kezelés miatt"
+                    });
+                }
 
                 return await runTransaction(db, async function (tx) {
-                    const stateSnap = await tx.get(stateRef);
-                    const syncSnap = await tx.get(syncRef);
-
-                    let remoteState = null;
-                    let currentUpdatedAt = 0;
-                    if (stateSnap.exists()) {
-                        const sData = stateSnap.data() || {};
-                        currentUpdatedAt = Number(sData.updatedAt) || 0;
-                        if (sData.json) {
-                            try { remoteState = JSON.parse(sData.json); } catch (e) {}
-                        }
+                    for (const e of entries) {
+                        const snap = await tx.get(doc(db, "public_slots", e.date + "_" + e.time));
+                        if (snap.exists()) return { ok: false, reason: "SLOT_TAKEN" };
                     }
-
-                    const targetState = remoteState && typeof remoteState === "object"
-                        ? remoteState
-                        : JSON.parse(JSON.stringify(fallbackState));
-
-                    targetState.bookings = targetState.bookings || {};
-                    targetState.slotsByDate = targetState.slotsByDate || {};
-                    targetState.slotsByDate[date] = targetState.slotsByDate[date] || {};
-
-                    let remoteSync = null;
-                    if (syncSnap.exists() && syncSnap.data() && syncSnap.data().json) {
-                        try { remoteSync = JSON.parse(syncSnap.data().json); } catch (e) {}
-                    }
-                    const targetSync = remoteSync && typeof remoteSync === "object"
-                        ? remoteSync
-                        : JSON.parse(JSON.stringify(fallbackSync));
-
-                    const syncClosed = (targetSync.closedDates && targetSync.closedDates[date]) || (targetState.closedDates && targetState.closedDates[date]);
-                    const syncOpen = (targetSync.openDates && targetSync.openDates[date]) || (targetState.openDates && targetState.openDates[date]);
-                    const hasCustomWin = Boolean(
-                        (targetSync.customWindows && targetSync.customWindows[date]) ||
-                        (targetState.customWindows && targetState.customWindows[date])
-                    );
-                    if (syncClosed && !syncOpen) {
-                        return { ok: false, reason: "DAY_CLOSED" };
-                    }
-
-                    const maxDays = Math.max(1, Number((targetSync && targetSync.maxDaysAhead) || (targetState.settings && targetState.settings.maxDaysAhead) || 7) || 7);
-                    const parts = String(date).split("-").map(Number);
-                    const tParts = String(todayStr).split("-").map(Number);
-                    const dUtc = Date.UTC(parts[0], parts[1] - 1, parts[2]);
-                    const tUtc = Date.UTC(tParts[0], tParts[1] - 1, tParts[2]);
-                    const diffDays = Math.round((dUtc - tUtc) / 86400000);
-                    if (diffDays < 0 || (!syncOpen && !hasCustomWin && diffDays >= maxDays)) {
-                        return { ok: false, reason: "DATE_OUT_OF_RANGE" };
-                    }
-
-                    const winHours = getWindowHoursForDate(date, targetSync, targetState);
-                    const slotMatch = String(time || "").match(/^(\d{2}):00$/);
-                    const slotHour = slotMatch ? parseInt(slotMatch[1], 10) : NaN;
-                    if (isNaN(slotHour) || slotHour < winHours.startH || slotHour >= winHours.endH) {
-                        return { ok: false, reason: "OUT_OF_WINDOW" };
-                    }
-
-                    const syncDaySlots = (targetSync.slots && targetSync.slots[date]) || {};
-                    const stateDaySlots = targetState.slotsByDate[date] || {};
-                    if (syncDaySlots[time] === "closed" || syncDaySlots[time] === "booked" || stateDaySlots[time] === "red" || stateDaySlots[time] === "green") {
-                        return { ok: false, reason: "SLOT_TAKEN" };
-                    }
-
-                    if (is90Min) {
-                        if (!nextTime || slotHour + 1 >= winHours.endH) {
-                            return { ok: false, reason: "OUT_OF_WINDOW" };
-                        }
-                        const nextKey = date + "_" + nextTime;
-                        if (
-                            targetState.bookings[nextKey] ||
-                            stateDaySlots[nextTime] === "green" ||
-                            stateDaySlots[nextTime] === "red" ||
-                            syncDaySlots[nextTime] === "booked" ||
-                            syncDaySlots[nextTime] === "closed"
-                        ) {
-                            return { ok: false, reason: "SLOT_TAKEN" };
-                        }
-                    }
-
-                    const activeForEmail = Object.values(targetState.bookings).filter(function (b) {
-                        if (!b || !b.email) return false;
-                        if (String(b.email).trim().toLowerCase() !== normalizedEmail) return false;
-                        if (b.date && b.date < todayStr) return false;
-                        if (b.notes && String(b.notes).indexOf("Automatikusan blokkolva") === 0) return false;
-                        return true;
+                    entries.forEach(function (e) {
+                        const key = e.date + "_" + e.time;
+                        tx.set(doc(db, "bookings", key), {
+                            date: e.date,
+                            time: e.time,
+                            name: e.name,
+                            treatment: meta.treatment,
+                            phone: meta.phone,
+                            email: meta.email,
+                            notes: e.notes,
+                            createdAt: serverTimestamp()
+                        });
+                        tx.set(doc(db, "public_slots", key), { date: e.date, time: e.time });
                     });
-                    if (activeForEmail.length >= 2) {
-                        return { ok: false, reason: "EMAIL_LIMIT" };
-                    }
-
-                    const slotKey = date + "_" + time;
-                    if (targetState.bookings[slotKey]) {
-                        return { ok: false, reason: "SLOT_TAKEN" };
-                    }
-
-                    targetState.slotsByDate[date][time] = "green";
-                    targetState.bookings[slotKey] = {
-                        date: date,
-                        time: time,
-                        name: name,
-                        treatment: treatment,
-                        phone: phone,
-                        email: email,
-                        notes: "Online foglalás a weboldalról"
-                    };
-
-                    if (is90Min && nextTime) {
-                        targetState.slotsByDate[date][nextTime] = "green";
-                        targetState.bookings[date + "_" + nextTime] = {
-                            date: date,
-                            time: nextTime,
-                            name: name + " (90p + pihi)",
-                            treatment: treatment,
-                            phone: phone,
-                            email: email,
-                            notes: "Automatikusan blokkolva a 90 perces kezelés miatt"
-                        };
-                    }
-
-                    targetSync.slots = targetSync.slots || {};
-                    targetSync.slots[date] = targetSync.slots[date] || {};
-                    targetSync.slots[date][time] = "booked";
-                    if (is90Min && nextTime) {
-                        targetSync.slots[date][nextTime] = "booked";
-                    }
-
-                    const nextUpdatedAt = Math.max(Date.now(), currentUpdatedAt + 1);
-                    const serializedState = JSON.stringify(targetState);
-                    const serializedSync = JSON.stringify(targetSync);
-
-                    tx.set(stateRef, {
-                        json: serializedState,
-                        updatedAt: nextUpdatedAt,
-                        updatedBy: clientId
-                    }, { merge: true });
-
-                    tx.set(syncRef, {
-                        json: serializedSync,
-                        updatedAt: nextUpdatedAt,
-                        updatedBy: clientId
-                    }, { merge: true });
-
-                    lastAppliedSyncUpdatedAt = Math.max(lastAppliedSyncUpdatedAt, nextUpdatedAt);
-                    return {
-                        ok: true,
-                        stateJson: serializedState,
-                        syncJson: serializedSync,
-                        updatedAt: nextUpdatedAt
-                    };
+                    return { ok: true };
                 });
             };
         } catch (err) {
@@ -1673,7 +1516,9 @@
     <script>
         (function () {
             const SYNC_KEY = 'moshoku_sync_v1';
-            const ADMIN_KEY = 'moshoku_admin_state_v1';
+            const MY_BOOKINGS_KEY = 'moshoku_my_bookings_v1';
+            // Régebbi verzió által a látogató gépén hagyott admin adatok törlése
+            try { localStorage.removeItem('moshoku_admin_state_v1'); } catch (e) {}
             const LEAD_BUFFER_MINUTES = 60;
             const EMAILJS_SERVICE_ID = 'service_b585yuj';
             const EMAILJS_TEMPLATE_ID = 'template_pvaa41g';
@@ -1744,14 +1589,20 @@
             }
 
             function readSyncData() {
+                let data = null;
                 try {
-                    const raw = localStorage.getItem(SYNC_KEY);
-                    if (!raw) return null;
-                    const parsed = JSON.parse(raw);
-                    return parsed && typeof parsed === 'object' ? parsed : null;
-                } catch (err) {
-                    return null;
-                }
+                    const parsed = JSON.parse(localStorage.getItem(SYNC_KEY) || 'null');
+                    if (parsed && typeof parsed === 'object') data = parsed;
+                } catch (err) {}
+                const taken = window.__moshokuPublicSlots || [];
+                if (!data && !taken.length) return null;
+                data = data || {};
+                data.slots = data.slots || {};
+                taken.forEach(function (s) {
+                    data.slots[s.date] = data.slots[s.date] || {};
+                    data.slots[s.date][s.time] = 'booked';
+                });
+                return data;
             }
 
             function parseHourSafe(val, fallback) {
@@ -2316,33 +2167,17 @@
                     }
 
                     try {
-                        let adminState = { slotsByDate: {}, bookings: {}, passes: [], settings: {} };
-                        try {
-                            const raw = localStorage.getItem(ADMIN_KEY);
-                            if (raw) {
-                                const parsed = JSON.parse(raw);
-                                if (parsed && typeof parsed === 'object') adminState = parsed;
-                            }
-                        } catch (err) {}
-                        adminState.bookings = adminState.bookings || {};
-                        adminState.slotsByDate = adminState.slotsByDate || {};
-
-                        let localSync = syncData || { slots: {} };
-                        localSync.slots = localSync.slots || {};
-
-                        const localActiveForEmail = Object.values(adminState.bookings).filter(function (b) {
-                            if (!b || !b.email) return false;
-                            if (String(b.email).trim().toLowerCase() !== normalizedEmail) return false;
-                            if (b.date && b.date < todayStr) return false;
-                            if (b.notes && String(b.notes).indexOf('Automatikusan blokkolva') === 0) return false;
-                            return true;
+                        let myBookings = [];
+                        try { myBookings = JSON.parse(localStorage.getItem(MY_BOOKINGS_KEY) || '[]'); } catch (err) {}
+                        myBookings = (Array.isArray(myBookings) ? myBookings : []).filter(function (b) {
+                            return b && b.date >= todayStr;
                         });
-                        if (localActiveForEmail.length >= 2) {
+                        if (myBookings.filter(function (b) { return b.email === normalizedEmail; }).length >= 2) {
                             showBookingAlert('Erről az e-mail címről jelenleg már van 2 aktív foglalásod. Kérjük, válassz másik e-mail címet, vagy vedd fel velünk a kapcsolatot telefonon (+36 70 433 5545)!');
                             return;
                         }
 
-                        if (typeof window.__moshokuCommitBooking !== 'function') {
+                        if (typeof window.__moshokuCommitBooking !== 'function' || !window.__moshokuSyncReady || !window.__moshokuPublicSlots) {
                             showBookingAlert('A felhős foglalási szinkronizálás jelenleg nem elérhető — kérjük, próbáld újra később.');
                             return;
                         }
@@ -2357,11 +2192,7 @@
                                 name: name,
                                 phone: phone,
                                 email: email,
-                                normalizedEmail: normalizedEmail,
-                                todayStr: todayStr,
-                                treatment: treatment,
-                                fallbackState: adminState,
-                                fallbackSync: localSync
+                                treatment: treatment
                             });
                         } catch (txErr) {
                             console.warn('Firebase tranzakció sikertelen:', txErr);
@@ -2370,31 +2201,13 @@
                         }
 
                         if (txResult && txResult.ok === false) {
-                            if (txResult.reason === 'EMAIL_LIMIT') {
-                                showBookingAlert('Erről az e-mail címről jelenleg már van 2 aktív foglalásod. Kérjük, válassz másik e-mail címet, vagy vedd fel velünk a kapcsolatot telefonon (+36 70 433 5545)!');
-                            } else if (txResult.reason === 'DAY_CLOSED') {
-                                showBookingAlert('Ez a nap közben le lett zárva — válassz másik napot!');
-                                populateTimes();
-                            } else if (txResult.reason === 'DATE_OUT_OF_RANGE') {
-                                showBookingAlert('Ez a nap kívül esik a foglalható időszakon — frissítettük a naptárat.');
-                                syncDateBounds(false);
-                                populateTimes();
-                            } else if (txResult.reason === 'OUT_OF_WINDOW') {
-                                showBookingAlert('A kiválasztott időpont nem esik az adminban beállított nyitvatartási sávba.');
-                                populateTimes();
-                            } else {
-                                showBookingAlert('Ez az időpont közben foglalt lett. Frissítettük a listát — kérjük, válassz másik időpontot!');
-                                populateTimes();
-                            }
+                            showBookingAlert('Ez az időpont közben foglalt lett. Frissítettük a listát — kérjük, válassz másik időpontot!');
+                            populateTimes();
                             return;
                         }
 
-                        if (txResult && txResult.stateJson) {
-                            localStorage.setItem(ADMIN_KEY, txResult.stateJson);
-                        }
-                        if (txResult && txResult.syncJson) {
-                            localStorage.setItem(SYNC_KEY, txResult.syncJson);
-                        }
+                        myBookings.push({ date: date, time: time, email: normalizedEmail });
+                        try { localStorage.setItem(MY_BOOKINGS_KEY, JSON.stringify(myBookings)); } catch (err) {}
 
                         populateTimes();
 

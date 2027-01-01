@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mo Shoku Therapy - Masszázsstúdió Budapest (v3.2.2)</title>
+    <title>Mo Shoku Therapy - Masszázsstúdió Budapest (v2.3.3)</title>
     <style>
         :root {
             --bg-body: #000000;
@@ -336,7 +336,7 @@
             text-align: center;
         }
 
-        /* Gördülő naptársáv: világító nyitva, tompított zárt */
+        /* Gördülő naptársáv: egységes világító nyitva, tompított zárt */
         .booking-cal-strip {
             display: grid;
             grid-template-columns: repeat(7, minmax(0, 1fr));
@@ -370,21 +370,6 @@
             background: rgba(24, 66, 44, 0.34);
             color: #e6fff0;
             box-shadow: 0 0 14px rgba(45, 157, 98, 0.32), inset 0 0 10px rgba(110, 240, 164, 0.14);
-        }
-
-        .booking-day-chip.is-custom-open {
-            border-color: rgba(227, 200, 159, 0.9);
-            box-shadow: 0 0 16px rgba(200, 169, 126, 0.42), inset 0 0 10px rgba(110, 240, 164, 0.18);
-        }
-
-        .booking-day-chip.is-custom-open::after {
-            content: '★';
-            position: absolute;
-            top: 3px;
-            right: 5px;
-            font-size: 0.72rem;
-            color: #ffd875;
-            line-height: 1;
         }
 
         .booking-day-chip.is-closed-day {
@@ -1379,11 +1364,11 @@
     </main>
 
     <footer class="site-footer">
-        <p>&copy; 2026 Mo Shoku Therapy • 1143 Budapest, Hungária körút 35. • v3.2.2</p>
+        <p>&copy; 2026 Mo Shoku Therapy • 1143 Budapest, Hungária körút 35. • v2.3.3</p>
     </footer>
 
     <!-- Diszkrét verziószám a bal alsó sarokban (gyorsítótár-ellenőrzéshez) -->
-    <div style="position:fixed;left:10px;bottom:8px;z-index:180;font-size:0.72rem;font-weight:700;letter-spacing:0.06em;color:rgba(227,200,159,0.55);background:rgba(12,12,14,0.72);border:1px solid rgba(200,169,126,0.28);padding:2px 8px;border-radius:999px;pointer-events:none;" aria-label="Oldal verziószáma">v3.2.2</div>
+    <div style="position:fixed;left:10px;bottom:8px;z-index:180;font-size:0.72rem;font-weight:700;letter-spacing:0.06em;color:rgba(227,200,159,0.55);background:rgba(12,12,14,0.72);border:1px solid rgba(200,169,126,0.28);padding:2px 8px;border-radius:999px;pointer-events:none;" aria-label="Oldal verziószáma">v2.3.3</div>
 
     <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
     <script type="module">
@@ -1832,8 +1817,6 @@
                 const now = new Date();
                 const todayStr = formatLocalDate(now);
                 const syncData = readSyncData();
-                const openDates = (syncData && syncData.openDates) || {};
-                const customWindows = (syncData && syncData.customWindows) || {};
                 const dayNames = ['V', 'H', 'K', 'Sze', 'Cs', 'P', 'Szo'];
                 const selectedDate = bookDate.value || todayStr;
 
@@ -1863,15 +1846,14 @@
                     const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + startOffset + i);
                     const ds = formatLocalDate(d);
                     const bookable = isDateBookableClient(ds, syncData, todayStr);
-                    const isCustomOpen = bookable && Boolean(openDates[ds] || customWindows[ds]);
 
                     const btn = document.createElement('button');
                     btn.type = 'button';
-                    btn.className = 'booking-day-chip ' + (!bookable ? 'is-closed-day' : 'is-open-day') + (isCustomOpen ? ' is-custom-open' : '') + (ds === selectedDate ? ' is-selected' : '');
+                    btn.className = 'booking-day-chip ' + (!bookable ? 'is-closed-day' : 'is-open-day') + (ds === selectedDate ? ' is-selected' : '');
                     btn.innerHTML =
                         '<span>' + dayNames[d.getDay()] + '</span>' +
                         '<strong>' + String(d.getMonth() + 1).padStart(2, '0') + '.' + String(d.getDate()).padStart(2, '0') + '.</strong>' +
-                        '<span>' + (!bookable ? 'Zárva' : (isCustomOpen ? 'Egyedi' : 'Nyitva')) + '</span>';
+                        '<span>' + (!bookable ? 'Zárva' : 'Nyitva') + '</span>';
                     btn.addEventListener('click', function () {
                         bookDate.value = ds;
                         clearBookingAlert();

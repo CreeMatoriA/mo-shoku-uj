@@ -1,4 +1,4 @@
-/* ===== MOSHOKU THERAPY — NYOMDA & NÉVJEGYKÁRTYA (300 DPI PNG + JSZip) v2.3.1 ===== */
+/* ===== MOSHOKU THERAPY — NYOMDA & NÉVJEGYKÁRTYA (300 DPI PNG + JSZip) v2.3.3 ===== */
 
 function drawBizCardCanvas() {
     const bizCardCanvas = document.getElementById('bizcard-canvas');
@@ -122,9 +122,9 @@ function drawPassSamplePreviewCanvas() {
     const prevActive = typeof activePassObj !== 'undefined' ? activePassObj : null;
     const samplePass = {
         id: 'pass_minta_001',
-        name: 'Érvényes egy 60 perces masszázsra',
+        name: '',
         email: '',
-        treatment: '60 perces masszázs',
+        treatment: 'Érvényes egy 60 perces masszázsra',
         total: 5,
         remaining: 5,
         createdAt: Date.now()
@@ -147,7 +147,7 @@ function drawVoucherSamplePreviewCanvas() {
     const sampleVoucher = {
         id: 'vch_minta_001',
         code: 'MS-MINTA-60P',
-        name: 'Érvényes egy 60 perces masszázsra',
+        name: '',
         email: '',
         value: '60 perces masszázs',
         used: false,
@@ -497,7 +497,7 @@ document.addEventListener('DOMContentLoaded', function () {
                             : ('pass_' + batchStamp + '_p' + String(i + 1).padStart(3, '0') + '_' + Math.random().toString(36).slice(2, 6));
                         const np = {
                             id: passId,
-                            name: 'Érvényes egy 60 perces masszázsra',
+                            name: '',
                             email: '',
                             treatment: '60 perces masszázs',
                             total: 5,
@@ -525,7 +525,7 @@ document.addEventListener('DOMContentLoaded', function () {
                         const nv = {
                             id: 'vch_' + batchStamp + '_v' + String(j + 1).padStart(3, '0') + '_' + Math.random().toString(36).slice(2, 6),
                             code: code,
-                            name: 'Érvényes egy 60 perces masszázsra',
+                            name: '',
                             email: '',
                             value: vVal,
                             used: false,

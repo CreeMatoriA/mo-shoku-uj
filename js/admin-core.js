@@ -1,4 +1,4 @@
-/* ===== MOSHOKU THERAPY — ADMIN CORE (Belépés, Fülek, Naptár, Foglalások, Statisztika, Beállítások) v3.2.2 ===== */
+/* ===== MOSHOKU THERAPY — ADMIN CORE (Belépés, Fülek, Naptár, Foglalások, Statisztika, Beállítások) v2.3.3 ===== */
 const ALL_HOURS = Array.from({ length: 24 }, function (_, i) { return String(i).padStart(2, '0') + ':00'; });
 const START_OPTIONS = ALL_HOURS.slice(10, 23);
 const END_OPTIONS = ALL_HOURS.slice(11, 24);

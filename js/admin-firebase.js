@@ -1,4 +1,4 @@
-/* ===== MOSHOKU THERAPY — ADMIN FIREBASE SZINKRON v2.3.1 ===== */
+/* ===== MOSHOKU THERAPY — ADMIN FIREBASE SZINKRON v2.3.3 ===== */
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
 import { getFirestore, doc, getDoc, runTransaction, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
@@ -25,12 +25,20 @@ let lastLocalWrite = { updatedAt: 0, clientId: "" };
 function buildSyncPayloadFromState(adminState) {
     const settings = (adminState && adminState.settings) || {};
     const slotsByDate = (adminState && adminState.slotsByDate) || {};
+    const closedDates = (adminState && adminState.closedDates) || {};
+    const openDates = (adminState && adminState.openDates) || {};
+    const customWindows = (adminState && adminState.customWindows) || {};
     const slots = {};
 
-    Object.keys(slotsByDate).forEach(function (dk) {
+    const dateKeys = new Set(Object.keys(slotsByDate));
+    Object.keys(openDates).forEach(function (dk) { dateKeys.add(dk); });
+    Object.keys(customWindows).forEach(function (dk) { dateKeys.add(dk); });
+
+    dateKeys.forEach(function (dk) {
         slots[dk] = {};
+        const dayMap = slotsByDate[dk] || {};
         ALL_HOURS.forEach(function (h) {
-            const v = slotsByDate[dk] && slotsByDate[dk][h];
+            const v = dayMap[h];
             if (v === "green") slots[dk][h] = "booked";
             else if (v === "red") slots[dk][h] = "closed";
             else slots[dk][h] = "open";
@@ -45,9 +53,9 @@ function buildSyncPayloadFromState(adminState) {
             weekendEndHour: settings.weekendClose || "16:00"
         },
         maxDaysAhead: Math.max(1, Number(settings.maxDaysAhead) || 7),
-        closedDates: (adminState && adminState.closedDates) || {},
-        openDates: (adminState && adminState.openDates) || {},
-        customWindows: (adminState && adminState.customWindows) || {},
+        closedDates: closedDates,
+        openDates: openDates,
+        customWindows: customWindows,
         slots: slots
     };
 }
@@ -274,3 +282,6 @@ try {
 } catch (err) {
     console.warn("Firebase inicializálási hiba:", err);
 }
+```[cite: 16]
+
+Ezzel a teljes **v2.3.3**-as csomag (`index.html`, `admin.html`, `css/admin.css`, `js/admin-core.js`, `js/admin-passes.js`, `js/admin-qr.js`, `js/admin-print.js`, `js/admin-firebase.js`) egy kézben van. Feltöltés előtt érdemes még egy gyors füsttesztet futtatni a QR-beváltásra és a naplezárás-megerősítőre.

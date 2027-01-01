@@ -1,4 +1,4 @@
-/* ===== MOSHOKU THERAPY — QR-KÓD ELLENŐRZÉS (Kamera + Kézi kódbeírás) v2.3.1 ===== */
+/* ===== MOSHOKU THERAPY — QR-KÓD ELLENŐRZÉS (Kamera + Kézi kódbeírás) v2.3.3 ===== */
 let qrScannerInstance = null;
 let qrScannerRunning = false;
 const qrRedeemInFlight = new Set();
@@ -14,10 +14,13 @@ function extractQrTarget(rawText) {
     const trimmed = String(rawText || '').trim();
     if (!trimmed) return null;
 
-    // 1. Ha URL-t olvastunk be (pl. https://moshokutherapy.hu/?voucher=MS-XXXX-XXXX vagy ?pass=pass_...)
+    // 1. Ha URL-t vagy query-paramétert olvastunk be (pl. ?voucher=MS-XXXX-XXXX, ?pass=pass_..., vagy pass=pass_...)
     try {
-        if (trimmed.indexOf('http') === 0 || trimmed.indexOf('?') !== -1) {
-            const urlObj = new URL(trimmed.indexOf('http') === 0 ? trimmed : ('https://moshokutherapy.hu/' + trimmed.replace(/^\//, '')));
+        if (trimmed.indexOf('http') === 0 || trimmed.indexOf('?') !== -1 || /^(pass|voucher)=/i.test(trimmed)) {
+            const normalized = trimmed.indexOf('http') === 0
+                ? trimmed
+                : ('https://moshokutherapy.hu/' + (trimmed.indexOf('?') !== -1 ? trimmed.replace(/^\//, '') : ('?' + trimmed)));
+            const urlObj = new URL(normalized);
             const vParam = urlObj.searchParams.get('voucher');
             const pParam = urlObj.searchParams.get('pass');
             if (vParam) return { type: 'voucher', code: vParam.trim().toUpperCase() };
@@ -106,7 +109,7 @@ function showQrActionMessage(resultEl, cssClass, htmlContent) {
     resultEl.innerHTML = htmlContent;
 }
 
-function showQrCheckResult(rawInput) {
+function showQrCheckResult(rawInput, successBanner) {
     const inputEl = document.getElementById('qr-manual-input');
     const resultEl = document.getElementById('qr-scan-result');
     if (!resultEl) return;
@@ -117,6 +120,10 @@ function showQrCheckResult(rawInput) {
     if (inputEl) {
         inputEl.value = target.type === 'pass' ? target.id : target.code;
     }
+
+    const bannerHtml = successBanner
+        ? '<div style="margin-bottom:10px;padding:8px 12px;border-radius:8px;background:rgba(45,157,98,0.28);border:1px solid #34d399;color:#e6fff0;font-weight:800;">✓ ' + escapeHtml(successBanner) + '</div>'
+        : '';
 
     resultEl.classList.remove('hidden', 'is-valid', 'is-used', 'is-missing');
 
@@ -131,16 +138,18 @@ function showQrCheckResult(rawInput) {
         const rem = Math.max(0, Number(foundPass.remaining) || 0);
         const tot = Math.max(1, Number(foundPass.total) || 5);
         if (rem <= 0) {
-            resultEl.classList.add('is-used');
+            resultEl.classList.add(successBanner ? 'is-valid' : 'is-used');
             resultEl.innerHTML =
-                '<div style="font-weight:800;font-size:1.05rem;margin-bottom:4px;">✕ ELHASZNÁLT BÉRLET — 0 / ' + tot + ' alkalom maradt!</div>' +
-                '<div style="font-size:0.9rem;">Tulajdonos: <strong>' + escapeHtml(foundPass.name || 'Érvényes egy 60 perces masszázsra') + '</strong> • Kezelés: ' + escapeHtml(foundPass.treatment || '60 perces masszázs') + '</div>';
+                bannerHtml +
+                '<div style="font-weight:800;font-size:1.05rem;margin-bottom:4px;">' + (successBanner ? '✓ Az utolsó alkalom is levonva — ' : '✕ ELHASZNÁLT BÉRLET — ') + '0 / ' + tot + ' alkalom maradt.</div>' +
+                '<div style="font-size:0.9rem;">Tulajdonos: <strong>' + escapeHtml(foundPass.name || 'Névtelen bérlet') + '</strong> • Kezelés: ' + escapeHtml(foundPass.treatment || '60 perces masszázs') + '</div>';
             return;
         }
         resultEl.classList.add('is-valid');
         resultEl.innerHTML =
+            bannerHtml +
             '<div style="font-weight:800;font-size:1.05rem;margin-bottom:4px;">✓ ÉRVÉNYES BÉRLET — ' + rem + ' / ' + tot + ' alkalom maradt!</div>' +
-            '<div style="font-size:0.9rem;margin-bottom:12px;">Tulajdonos: <strong>' + escapeHtml(foundPass.name || 'Érvényes egy 60 perces masszázsra') + '</strong> • Kezelés: <strong>' + escapeHtml(foundPass.treatment || '60 perces masszázs') + '</strong></div>' +
+            '<div style="font-size:0.9rem;margin-bottom:12px;">Tulajdonos: <strong>' + escapeHtml(foundPass.name || 'Névtelen bérlet') + '</strong> • Kezelés: <strong>' + escapeHtml(foundPass.treatment || '60 perces masszázs') + '</strong></div>' +
             '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
                 '<button type="button" id="qr-p-ask-deduct" class="btn btn-primary btn-sm">−1 alkalom levonása</button>' +
                 '<button type="button" id="qr-p-open-card" class="btn btn-sm">Bérletkártya megtekintése</button>' +
@@ -210,7 +219,7 @@ function showQrCheckResult(rawInput) {
                             { pass_image: typeof getPassCardEmailImage === 'function' ? getPassCardEmailImage(updatedPass) : '' }
                         );
                     }
-                    showQrCheckResult('pass=' + updatedPass.id);
+                    showQrCheckResult('?pass=' + updatedPass.id, 'Sikeres levonás! Hátralévő alkalmak: ' + updatedPass.remaining + ' / ' + updatedPass.total + '.');
                     return;
                 }
 
@@ -221,13 +230,13 @@ function showQrCheckResult(rawInput) {
                         sendAutoEmail(
                             foundPass.email,
                             'Mo Shoku Therapy — Bérlet egyenleg frissítve (' + foundPass.remaining + '/' + foundPass.total + ')',
-                            'Kedves ' + foundPass.name + '!\n\nLevontunk 1 alkalmat a(z) ' + foundPass.treatment + ' bérletedből.\n\n• Hátralévő alkalmak száma: ' + foundPass.remaining + ' / ' + foundPass.total + '.\n\nKöszönjük, hogy minket választottál!\nMo Shoku Therapy',
+                            'Kedves ' + foundPass.name + '!\n\nLevontunk 1 alkalmat a(z) ' + foundPass.treatment + ' bérletedből.\n\n• Hátralévő alkalmak száma: ' + foundPass.remaining + ' / ' + updatedPass.total + '.\n\nKöszönjük, hogy minket választottál!\nMo Shoku Therapy',
                             { pass_image: typeof getPassCardEmailImage === 'function' ? getPassCardEmailImage(foundPass) : '' }
                         );
                     }
                     saveState();
                     renderAll();
-                    showQrCheckResult('pass=' + foundPass.id);
+                    showQrCheckResult('?pass=' + foundPass.id, 'Sikeres levonás! Hátralévő alkalmak: ' + foundPass.remaining + ' / ' + foundPass.total + '.');
                 }
             } finally {
                 qrRedeemInFlight.delete(lockKey);
@@ -246,17 +255,19 @@ function showQrCheckResult(rawInput) {
         return;
     }
     if (foundVoucher.used) {
-        resultEl.classList.add('is-used');
+        resultEl.classList.add(successBanner ? 'is-valid' : 'is-used');
         resultEl.innerHTML =
-            '<div style="font-weight:800;font-size:1.05rem;margin-bottom:4px;">✕ ÉRVÉNYTELEN UTALVÁNY — Már felhasználták!</div>' +
-            '<div style="font-size:0.9rem;">Kód: <strong style="font-family:monospace;">' + escapeHtml(foundVoucher.code) + '</strong> • Beváltva: <strong>' + escapeHtml(foundVoucher.usedAt || 'korábban') + '</strong> • Tulajdonos: ' + escapeHtml(foundVoucher.name || 'Érvényes egy 60 perces masszázsra') + '</div>';
+            bannerHtml +
+            '<div style="font-weight:800;font-size:1.05rem;margin-bottom:4px;">' + (successBanner ? '✓ UTALVÁNY BEVÁLTVA' : '✕ ÉRVÉNYTELEN UTALVÁNY — Már felhasználták!') + '</div>' +
+            '<div style="font-size:0.9rem;">Kód: <strong style="font-family:monospace;">' + escapeHtml(foundVoucher.code) + '</strong> • Beváltva: <strong>' + escapeHtml(foundVoucher.usedAt || 'korábban') + '</strong> • Tulajdonos: ' + escapeHtml(foundVoucher.name || 'Névtelen utalvány') + '</div>';
         return;
     }
 
     resultEl.classList.add('is-valid');
     resultEl.innerHTML =
+        bannerHtml +
         '<div style="font-weight:800;font-size:1.05rem;margin-bottom:4px;">✓ ÉRVÉNYES AJÁNDÉKUTALVÁNY — Még nem használták fel!</div>' +
-        '<div style="font-size:0.9rem;margin-bottom:12px;">Kód: <strong style="font-family:monospace;">' + escapeHtml(foundVoucher.code) + '</strong> • Tulajdonos: <strong>' + escapeHtml(foundVoucher.name || 'Érvényes egy 60 perces masszázsra') + '</strong> • Érték: <strong>' + escapeHtml(foundVoucher.value) + '</strong></div>' +
+        '<div style="font-size:0.9rem;margin-bottom:12px;">Kód: <strong style="font-family:monospace;">' + escapeHtml(foundVoucher.code) + '</strong> • Tulajdonos: <strong>' + escapeHtml(foundVoucher.name || 'Névtelen utalvány') + '</strong> • Érték: <strong>' + escapeHtml(foundVoucher.value) + '</strong></div>' +
         '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
             '<button type="button" id="qr-v-ask-redeem" class="btn btn-primary btn-sm">✓ Felhasználás (beváltás)</button>' +
             '<button type="button" id="qr-v-open-card" class="btn btn-sm">Utalvány megtekintése</button>' +
@@ -315,7 +326,7 @@ function showQrCheckResult(rawInput) {
                 if (txRes.state && typeof window.__moshokuOnCloudState === 'function') {
                     window.__moshokuOnCloudState(txRes.state);
                 }
-                showQrCheckResult(foundVoucher.code);
+                showQrCheckResult(foundVoucher.code, 'Sikeres beváltás! A(z) ' + foundVoucher.code + ' utalvány felhasználva.');
                 return;
             }
 
@@ -323,7 +334,7 @@ function showQrCheckResult(rawInput) {
             foundVoucher.usedAt = getTodayStr();
             saveState();
             renderAll();
-            showQrCheckResult(foundVoucher.code);
+            showQrCheckResult(foundVoucher.code, 'Sikeres beváltás! A(z) ' + foundVoucher.code + ' utalvány felhasználva.');
         } finally {
             qrRedeemInFlight.delete(lockKey);
         }

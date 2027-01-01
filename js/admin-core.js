@@ -465,27 +465,139 @@ function renderQuickCalendar() {
     if (resetBtn) resetBtn.classList.toggle('hidden', !win.isCustom);
 }
 
-function renderBookingsTab() {
-    const tbody = document.getElementById('bookings-tbody'), empty = document.getElementById('bookings-empty');
-    if (!tbody || !empty) return;
-    tbody.innerHTML = '';
-    const keys = Object.keys(state.bookings || {}).sort();
-    if (!keys.length) { empty.classList.remove('hidden'); return; }
-    empty.classList.add('hidden');
-    keys.forEach(function (k) {
-        const b = state.bookings[k];
-        if (!b) return;
-        const tr = document.createElement('tr');
-        tr.innerHTML = '<td><strong>' + escapeHtml(b.date) + '</strong><br>' + escapeHtml(b.time) + '</td><td>' + escapeHtml(b.name) + '</td><td>' + escapeHtml(b.treatment) + '</td><td>' + escapeHtml(b.phone || '-') + '</td>';
-        const td = document.createElement('td');
-        const btn = document.createElement('button');
-        btn.className = 'btn btn-sm';
-        btn.textContent = 'Részletek';
-        btn.addEventListener('click', function () { openDetailModal(k); });
-        td.appendChild(btn);
-        tr.appendChild(td);
-        tbody.appendChild(tr);
+const BK_WEEKDAYS = ['Vasárnap', 'Hétfő', 'Kedd', 'Szerda', 'Csütörtök', 'Péntek', 'Szombat'];
+
+/* A 90 perces kezeles masodik oraja kulon foglaláskent van eltarolva.
+   A kartyan nem onallo vendegkent, hanem a folytatasakent jelenjen meg. */
+function bkSlotLabelFor(entry) {
+    const b = entry.booking;
+    if (isAutoBlockBooking(b)) return { cls: 'is-cont', who: 'a 90 perces kezelés folytatása', what: '' };
+    return { cls: 'is-booked', who: b.name || '(névtelen)', what: b.treatment || '' };
+}
+
+function buildBookingDayCard(dateStr, todayStr) {
+    const win = getWindowForDate(dateStr);
+    const startH = parseInt(String(win.start).slice(0, 2), 10);
+    const endH = parseInt(String(win.end).slice(0, 2), 10);
+    const entries = getBookingsForDate(dateStr, true);
+    const byTime = {};
+    entries.forEach(function (e) { if (e.booking && e.booking.time) byTime[e.booking.time] = e; });
+
+    const closed = Boolean(state.closedDates && state.closedDates[dateStr]) &&
+                   !(state.openDates && state.openDates[dateStr]);
+    const d = parseLocalDate(dateStr);
+    const card = document.createElement('article');
+    card.className = 'bk-card';
+    if (dateStr === todayStr) card.classList.add('is-today');
+    if (closed) card.classList.add('is-closed');
+
+    let takenCount = 0, totalSlots = 0;
+    let rowsHtml = '';
+
+    if (closed) {
+        rowsHtml = '<p class="bk-note">Ez a nap le van zárva.</p>';
+    } else if (!isFinite(startH) || !isFinite(endH) || endH <= startH) {
+        rowsHtml = '<p class="bk-note">Nincs érvényes nyitvatartás erre a napra.</p>';
+    } else {
+        /* A nyitvatartas ES a tenylegesen lefoglalt orak unioja.
+           Ha a nyitvatartast utolag szukitettek, a regi foglalás kulonben
+           nyomtalanul eltunne a kartyarol. */
+        const hours = [];
+        for (let h = startH; h < endH; h++) hours.push(h);
+        Object.keys(byTime).forEach(function (t) {
+            const bh = parseInt(String(t).slice(0, 2), 10);
+            if (isFinite(bh) && hours.indexOf(bh) === -1) hours.push(bh);
+        });
+        hours.sort(function (a, b) { return a - b; });
+
+        hours.forEach(function (h) {
+            const t = String(h).padStart(2, '0') + ':00';
+            const outside = (h < startH || h >= endH);
+            const e = byTime[t];
+            if (!outside) totalSlots++;
+            if (e) {
+                if (!outside) takenCount++;
+                const lab = bkSlotLabelFor(e);
+                rowsHtml += '<button type="button" class="bk-slot ' + lab.cls +
+                    (outside ? ' is-outside' : '') + '" data-key="' + escapeHtml(e.key) + '">' +
+                    '<span class="bk-time">' + t + '</span>' +
+                    '<span class="bk-who">' + escapeHtml(lab.who) +
+                    (lab.what ? '<small>' + escapeHtml(lab.what) + '</small>' : '') +
+                    (outside ? '<small>nyitvatartáson kívül</small>' : '') +
+                    '</span></button>';
+            } else {
+                rowsHtml += '<div class="bk-slot is-free"><span class="bk-time">' + t + '</span>' +
+                    '<span class="bk-who">szabad</span></div>';
+            }
+        });
+    }
+
+    const hoursLabel = closed ? 'zárva' : (win.start + ' – ' + win.end + (win.isCustom ? ' (egyedi)' : ''));
+    card.innerHTML =
+        '<header class="bk-head">' +
+            '<div><h3 class="bk-date">' + escapeHtml(dateStr) + '</h3>' +
+            '<p class="bk-day">' + BK_WEEKDAYS[d.getDay()] + (dateStr === todayStr ? ' · ma' : '') + '</p></div>' +
+            '<span class="bk-hours">' + escapeHtml(hoursLabel) + '</span>' +
+        '</header>' +
+        '<div class="bk-slots">' + rowsHtml + '</div>' +
+        (totalSlots ? '<footer class="bk-foot">' + takenCount + ' / ' + totalSlots + ' óra foglalt</footer>' : '');
+
+    card.querySelectorAll('.bk-slot[data-key]').forEach(function (btn) {
+        btn.addEventListener('click', function () { openDetailModal(btn.getAttribute('data-key')); });
     });
+    return card;
+}
+
+function renderBookingsTab() {
+    const wrap = document.getElementById('bookings-cal');
+    const empty = document.getElementById('bookings-empty');
+    const pastWrap = document.getElementById('bookings-past-wrap');
+    const pastBox = document.getElementById('bookings-past');
+    const pastCount = document.getElementById('bookings-past-count');
+    if (!wrap || !empty) return;
+
+    wrap.innerHTML = '';
+    if (pastBox) pastBox.innerHTML = '';
+
+    const todayStr = getTodayStr();
+    const maxDays = Math.max(1, Number((state.settings && state.settings.maxDaysAhead) || 7) || 7);
+
+    // A foglalhato idoszak napjai: matol a 7 napos ablak vegeig
+    const windowDates = [];
+    for (let i = 0; i < maxDays; i++) windowDates.push(shiftDate(todayStr, i));
+
+    // Minden mas nap, amin van foglalás (jellemzoen a mult) - kulon, lenyithatoan
+    const otherDates = [];
+    const seen = {};
+    Object.keys(state.bookings || {}).forEach(function (k) {
+        const b = state.bookings[k];
+        if (!b || !b.date) return;
+        if (windowDates.indexOf(b.date) !== -1) return;
+        if (seen[b.date]) return;
+        seen[b.date] = true;
+        otherDates.push(b.date);
+    });
+    otherDates.sort().reverse();
+
+    const anyBooking = Object.keys(state.bookings || {}).length > 0;
+    if (!anyBooking && !windowDates.length) {
+        empty.classList.remove('hidden');
+        if (pastWrap) pastWrap.classList.add('hidden');
+        return;
+    }
+    empty.classList.add('hidden');
+
+    windowDates.forEach(function (ds) { wrap.appendChild(buildBookingDayCard(ds, todayStr)); });
+
+    if (pastWrap && pastBox) {
+        if (otherDates.length) {
+            otherDates.forEach(function (ds) { pastBox.appendChild(buildBookingDayCard(ds, todayStr)); });
+            if (pastCount) pastCount.textContent = String(otherDates.length);
+            pastWrap.classList.remove('hidden');
+        } else {
+            pastWrap.classList.add('hidden');
+        }
+    }
 }
 
 function openDetailModal(k) {

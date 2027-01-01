@@ -11,7 +11,7 @@
     <div id="login-screen" class="login-screen">
         <div class="login-card">
             <div class="login-brand">
-                <img src="logo.jpeg" alt="Mo Shoku Therapy logó" class="login-logo" onerror="this.style.display='none'">
+                <img src="logogif.gif" alt="Mo Shoku Therapy logó" class="login-logo" onerror="this.style.display='none'">
                 <h1 class="login-title">Mo Shoku Therapy — Admin</h1>
                 <p class="login-sub">Jelentkezz be az időpontok, bérletek és utalványok kezeléséhez.</p>
             </div>
@@ -25,7 +25,7 @@
         <header class="admin-header">
             <div class="header-inner">
                 <div class="brand">
-                    <img src="logo.jpeg" alt="Mo Shoku Therapy logó" class="brand-logo" onerror="this.style.display='none'">
+                    <img src="logogif.gif" alt="Mo Shoku Therapy logó" class="brand-logo" onerror="this.style.display='none'">
                     <div class="brand-title">MOSHOKU THERAPY — ADMIN</div>
                 </div>
                 <div class="header-actions">
@@ -80,6 +80,31 @@
                 </div>
 
                 <div class="window-panel">
+                    <h3 class="window-panel-title">Alapértelmezett nyitvatartás (hétköznap &amp; hétvége)</h3>
+                    <div class="form-row-2">
+                        <div class="form-group">
+                            <label for="win-weekday-start">Hétköznap nyitás</label>
+                            <select id="win-weekday-start"></select>
+                        </div>
+                        <div class="form-group">
+                            <label for="win-weekday-end">Hétköznap zárás</label>
+                            <select id="win-weekday-end"></select>
+                        </div>
+                    </div>
+                    <div class="form-row-2">
+                        <div class="form-group">
+                            <label for="win-weekend-start">Hétvége nyitás</label>
+                            <select id="win-weekend-start"></select>
+                        </div>
+                        <div class="form-group">
+                            <label for="win-weekend-end">Hétvége zárás</label>
+                            <select id="win-weekend-end"></select>
+                        </div>
+                    </div>
+                    <button type="button" id="apply-window-btn" class="btn btn-primary">Alapértelmezett nyitvatartás mentése</button>
+                    <div id="window-feedback" class="alert alert-success hidden" role="status" aria-live="polite"></div>
+                </div>
+                <div class="window-panel">
                     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
                         <h3 id="day-editor-title" class="window-panel-title" style="margin-bottom:0;">Kiválasztott nap</h3>
                         <button type="button" id="quick-manual-btn" class="btn btn-primary btn-sm">+ Kézi foglalás rögzítése</button>
@@ -105,31 +130,6 @@
                     </div>
                 </div>
 
-                <div class="window-panel">
-                    <h3 class="window-panel-title">Alapértelmezett nyitvatartás (hétköznap &amp; hétvége)</h3>
-                    <div class="form-row-2">
-                        <div class="form-group">
-                            <label for="win-weekday-start">Hétköznap nyitás</label>
-                            <select id="win-weekday-start"></select>
-                        </div>
-                        <div class="form-group">
-                            <label for="win-weekday-end">Hétköznap zárás</label>
-                            <select id="win-weekday-end"></select>
-                        </div>
-                    </div>
-                    <div class="form-row-2">
-                        <div class="form-group">
-                            <label for="win-weekend-start">Hétvége nyitás</label>
-                            <select id="win-weekend-start"></select>
-                        </div>
-                        <div class="form-group">
-                            <label for="win-weekend-end">Hétvége zárás</label>
-                            <select id="win-weekend-end"></select>
-                        </div>
-                    </div>
-                    <button type="button" id="apply-window-btn" class="btn btn-primary">Alapértelmezett nyitvatartás mentése</button>
-                    <div id="window-feedback" class="alert alert-success hidden" role="status" aria-live="polite"></div>
-                </div>
             </section>
 
             <!-- ===== 2. FOGLALÁSOK ===== -->
@@ -349,16 +349,12 @@
                             <input type="number" id="print-qty-voucher-custom" class="hidden" value="1" min="1" max="200" placeholder="Add meg a darabszámot" style="margin-top:8px;">
                         </div>
                         <div class="form-group" style="margin-bottom:0;">
-                            <label for="print-qty-bizcard-select">Névjegykártya (85×55 mm)</label>
-                            <select id="print-qty-bizcard-select">
-                                <option value="0" selected>0 db</option>
-                                <option value="5">5 db</option>
-                                <option value="10">10 db</option>
-                                <option value="20">20 db</option>
-                                <option value="100">100 db</option>
-                                <option value="custom">Egyedi darabszám...</option>
-                            </select>
-                            <input type="number" id="print-qty-bizcard-custom" class="hidden" value="1" min="1" max="200" placeholder="Add meg a darabszámot" style="margin-top:8px;">
+                            <label>Névjegykártya (85×55 mm)</label>
+                            <label for="print-include-bizcard" style="display:flex;align-items:center;gap:9px;cursor:pointer;font-weight:400;margin-top:4px;">
+                                <input type="checkbox" id="print-include-bizcard" style="width:18px;height:18px;flex-shrink:0;cursor:pointer;">
+                                <span>Névjegykártya elő- és hátlap a csomagba</span>
+                            </label>
+                            <p style="font-size:0.78rem;color:var(--text-muted);margin-top:6px;line-height:1.45;">A névjegyen nincs egyedi azonosító, ezért egyetlen fájl kerül a ZIP-be — a példányszámot a nyomdánál add meg.</p>
                         </div>
                     </div>
                     <p style="font-size:0.82rem;color:var(--accent);margin-top:10px;">Minden nyomtatásra generált bérlet és ajándékutalvány egységesen <strong>Érvényes egy 60 perces masszázsra</strong> felirattal készül, és automatikusan bekerül a Bérletek / Ajándékutalványok fülbe.</p>

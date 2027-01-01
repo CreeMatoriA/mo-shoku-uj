@@ -1,10 +1,10 @@
-/* ===== MOSHOKU THERAPY — ADMIN CORE (Belépés, Fülek, Naptár, Foglalások, Statisztika, Beállítások) v2.3.3 ===== */
+/* ===== MOSHOKU THERAPY — ADMIN CORE (Belépés, Fülek, Naptár, Foglalások, Statisztika, Beállítások) v2.4.0 ===== */
 const ALL_HOURS = Array.from({ length: 24 }, function (_, i) { return String(i).padStart(2, '0') + ':00'; });
 const START_OPTIONS = ALL_HOURS.slice(10, 23);
 const END_OPTIONS = ALL_HOURS.slice(11, 24);
 const STORAGE_KEY = 'moshoku_admin_state_v1';
 const SYNC_KEY = 'moshoku_sync_v1';
-const AUTH_KEY = 'moshoku_admin_auth_v1';
+const AUTH_KEY = 'moshoku_admin_auth_v1'; // régi jelző, csak törlésre
 const DEFAULT_CANCEL_TEMPLATE = 'Kedves {NEV}!\n\nA(z) {DATUM} {IDO} időpontra foglalt {KEZELES} kezelésedet le kellett mondanunk.\n\nÜdvözlettel,\nMoshoku Therapy';
 
 const EMAILJS_SERVICE_ID = 'service_b585yuj';
@@ -619,51 +619,82 @@ window.__moshokuOnCloudState = function (remoteState) {
 document.addEventListener('DOMContentLoaded', function () {
     const loginScreen = document.getElementById('login-screen');
     const adminApp = document.getElementById('admin-app');
-    const loginForm = document.getElementById('login-form');
     const loginError = document.getElementById('login-error');
+    const loginBtn = document.getElementById('google-login-btn');
     const logoutBtn = document.getElementById('logout-btn');
     const manualSyncBtn = document.getElementById('manual-sync-btn');
 
-    function setAuthenticated(isAuth, remember) {
-        if (loginScreen) loginScreen.classList.toggle('hidden', isAuth);
-        if (adminApp) adminApp.classList.toggle('hidden', !isAuth);
-        if (isAuth) {
-            try {
-                sessionStorage.setItem(AUTH_KEY, '1');
-                if (remember) localStorage.setItem(AUTH_KEY, '1');
-            } catch (e) {}
-            renderAll();
-            handleUrlQrParams();
-        } else {
-            if (typeof window.__moshokuResetPassSearch === 'function') {
-                window.__moshokuResetPassSearch();
-            }
-            try {
-                sessionStorage.removeItem(AUTH_KEY);
-                localStorage.removeItem(AUTH_KEY);
-            } catch (e) {}
-        }
+    function showLoginError(message) {
+        if (!loginError) return;
+        loginError.textContent = message;
+        loginError.classList.remove('hidden');
     }
 
-    if (loginForm) {
-        loginForm.addEventListener('submit', function (e) {
-            e.preventDefault();
-            const emailEl = document.getElementById('login-email');
-            const passEl = document.getElementById('login-password');
-            const remEl = document.getElementById('login-remember');
-            const email = ((emailEl && emailEl.value) || '').trim().toLowerCase();
-            const pass = (passEl && passEl.value) || '';
-            const remember = Boolean(remEl && remEl.checked);
-            if (email === 'admin@moshokutherapy.hu' && pass === 'moshoku2026') {
-                if (loginError) loginError.classList.add('hidden');
-                setAuthenticated(true, remember);
-            } else {
-                if (loginError) loginError.classList.remove('hidden');
+    function showAdmin(visible) {
+        if (loginScreen) loginScreen.classList.toggle('hidden', visible);
+        if (adminApp) adminApp.classList.toggle('hidden', !visible);
+    }
+
+    function clearLocalData() {
+        try {
+            [STORAGE_KEY, SYNC_KEY, AUTH_KEY].forEach(function (k) { localStorage.removeItem(k); });
+            sessionStorage.removeItem(AUTH_KEY);
+        } catch (e) {}
+        state = createDefaultState();
+        activeDetailKey = null;
+        if (typeof window.__moshokuResetPassSearch === 'function') window.__moshokuResetPassSearch();
+        document.querySelectorAll('.modal-backdrop').forEach(function (m) { m.classList.add('hidden'); });
+    }
+
+    /* Az admin felület csak akkor nyílik meg, ha a felhő ténylegesen kiadja az adatokat */
+    async function handleAuth(user) {
+        if (!user) {
+            showAdmin(false);
+            clearLocalData();
+            return;
+        }
+        try {
+            await window.__moshokuCloudPull();
+        } catch (err) {
+            console.warn('Belépés utáni betöltési hiba:', err);
+            showLoginError(err && err.code === 'permission-denied'
+                ? 'Ennek a Google-fióknak nincs admin jogosultsága.'
+                : 'Nem sikerült betölteni az adatokat. Ellenőrizd a kapcsolatot, és próbáld újra.');
+            await window.__moshokuLogout();
+            return;
+        }
+        if (loginError) loginError.classList.add('hidden');
+        showAdmin(true);
+        renderAll();
+        handleUrlQrParams();
+    }
+
+    window.addEventListener('moshoku-auth', function (e) { handleAuth(e.detail.user); });
+    if (window.__moshokuUser !== undefined) handleAuth(window.__moshokuUser);
+
+    if (loginBtn) {
+        loginBtn.addEventListener('click', function () {
+            if (loginError) loginError.classList.add('hidden');
+            if (typeof window.__moshokuLogin !== 'function') {
+                showLoginError('A bejelentkezés nem töltődött be. Frissítsd az oldalt!');
+                return;
             }
+            window.__moshokuLogin().catch(function (err) {
+                const code = (err && err.code) || '';
+                console.warn('Bejelentkezési hiba:', err);
+                if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') return;
+                if (code === 'auth/popup-blocked') showLoginError('A böngésző letiltotta a felugró ablakot. Engedélyezd, és próbáld újra!');
+                else if (code === 'auth/unauthorized-domain') showLoginError('Ez a domain nincs engedélyezve a Firebase-ben (Authorized domains).');
+                else showLoginError('Sikertelen bejelentkezés (' + (code || 'ismeretlen hiba') + ').');
+            });
         });
     }
 
-    if (logoutBtn) logoutBtn.addEventListener('click', function () { setAuthenticated(false, false); });
+    if (logoutBtn) logoutBtn.addEventListener('click', function () {
+        showAdmin(false);
+        clearLocalData();
+        if (typeof window.__moshokuLogout === 'function') window.__moshokuLogout();
+    });
 
     if (manualSyncBtn) {
         manualSyncBtn.addEventListener('click', async function () {
@@ -930,10 +961,4 @@ document.addEventListener('DOMContentLoaded', function () {
             setStatusFeedback(fb, ok, ok ? 'Beállítások elmentve!' : 'Nem sikerült elmenteni a beállításokat!');
         });
     }
-
-    try {
-        if (sessionStorage.getItem(AUTH_KEY) === '1' || localStorage.getItem(AUTH_KEY) === '1') {
-            setAuthenticated(true, localStorage.getItem(AUTH_KEY) === '1');
-        }
-    } catch (e) {}
 });

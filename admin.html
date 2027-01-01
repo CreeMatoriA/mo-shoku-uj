@@ -80,6 +80,31 @@
                 </div>
 
                 <div class="window-panel">
+                    <h3 class="window-panel-title">Alapértelmezett nyitvatartás (hétköznap &amp; hétvége)</h3>
+                    <div class="form-row-2">
+                        <div class="form-group">
+                            <label for="win-weekday-start">Hétköznap nyitás</label>
+                            <select id="win-weekday-start"></select>
+                        </div>
+                        <div class="form-group">
+                            <label for="win-weekday-end">Hétköznap zárás</label>
+                            <select id="win-weekday-end"></select>
+                        </div>
+                    </div>
+                    <div class="form-row-2">
+                        <div class="form-group">
+                            <label for="win-weekend-start">Hétvége nyitás</label>
+                            <select id="win-weekend-start"></select>
+                        </div>
+                        <div class="form-group">
+                            <label for="win-weekend-end">Hétvége zárás</label>
+                            <select id="win-weekend-end"></select>
+                        </div>
+                    </div>
+                    <button type="button" id="apply-window-btn" class="btn btn-primary">Alapértelmezett nyitvatartás mentése</button>
+                    <div id="window-feedback" class="alert alert-success hidden" role="status" aria-live="polite"></div>
+                </div>
+                <div class="window-panel">
                     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
                         <h3 id="day-editor-title" class="window-panel-title" style="margin-bottom:0;">Kiválasztott nap</h3>
                         <button type="button" id="quick-manual-btn" class="btn btn-primary btn-sm">+ Kézi foglalás rögzítése</button>
@@ -105,52 +130,19 @@
                     </div>
                 </div>
 
-                <div class="window-panel">
-                    <h3 class="window-panel-title">Alapértelmezett nyitvatartás (hétköznap &amp; hétvége)</h3>
-                    <div class="form-row-2">
-                        <div class="form-group">
-                            <label for="win-weekday-start">Hétköznap nyitás</label>
-                            <select id="win-weekday-start"></select>
-                        </div>
-                        <div class="form-group">
-                            <label for="win-weekday-end">Hétköznap zárás</label>
-                            <select id="win-weekday-end"></select>
-                        </div>
-                    </div>
-                    <div class="form-row-2">
-                        <div class="form-group">
-                            <label for="win-weekend-start">Hétvége nyitás</label>
-                            <select id="win-weekend-start"></select>
-                        </div>
-                        <div class="form-group">
-                            <label for="win-weekend-end">Hétvége zárás</label>
-                            <select id="win-weekend-end"></select>
-                        </div>
-                    </div>
-                    <button type="button" id="apply-window-btn" class="btn btn-primary">Alapértelmezett nyitvatartás mentése</button>
-                    <div id="window-feedback" class="alert alert-success hidden" role="status" aria-live="polite"></div>
-                </div>
             </section>
 
             <!-- ===== 2. FOGLALÁSOK ===== -->
             <section id="panel-bookings" role="tabpanel" aria-labelledby="tab-btn-bookings" class="hidden">
                 <h2 class="section-heading">Foglalások</h2>
                 <p class="section-desc">Az online és kézzel rögzített időpontok listája.</p>
-                <div class="table-wrap">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Időpont</th>
-                                <th>Vendég</th>
-                                <th>Kezelés</th>
-                                <th>Telefon</th>
-                                <th>Művelet</th>
-                            </tr>
-                        </thead>
-                        <tbody id="bookings-tbody"></tbody>
-                    </table>
-                    <div id="bookings-empty" class="empty-state hidden">Még nincs rögzített foglalás.</div>
-                </div>
+                <div id="bookings-cal" class="bk-grid"></div>
+                <div id="bookings-empty" class="empty-state hidden">Még nincs rögzített foglalás.</div>
+
+                <details id="bookings-past-wrap" class="bk-past hidden">
+                    <summary>Korábbi foglalások (<span id="bookings-past-count">0</span>)</summary>
+                    <div id="bookings-past" class="bk-grid" style="margin-top:12px;"></div>
+                </details>
             </section>
 
             <!-- ===== 3. BÉRLETEK ===== -->

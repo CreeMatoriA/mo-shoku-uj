@@ -402,7 +402,8 @@
 
         @media (max-width: 560px) {
             .booking-cal-strip {
-                grid-template-columns: repeat(4, minmax(0, 1fr));
+                grid-template-columns: repeat(7, minmax(0, 1fr));
+                gap: 3px;
             }
         }
 
@@ -439,6 +440,24 @@
             outline: 2px solid var(--accent-bright);
             outline-offset: 1px;
             transform: translateY(-1px);
+        }
+
+        /* Mobil: mind a 7 nap egy sorban, csonka sor nelkul.
+           Ez a blokk szandekosan a .booking-day-chip szabalyok UTAN all,
+           kulonben az alapszabaly felulirna. */
+        @media (max-width: 560px) {
+            .booking-day-chip {
+                padding: 7px 1px;
+                gap: 1px;
+                border-radius: 8px;
+                font-size: clamp(0.40rem, 1.75vw, 0.58rem);
+                letter-spacing: -0.02em;
+            }
+            .booking-day-chip strong {
+                font-size: clamp(0.56rem, 2.4vw, 0.74rem);
+                letter-spacing: -0.02em;
+            }
+            .booking-day-chip .chip-mon { display: none; }
         }
 
         .form-grid {
@@ -1508,7 +1527,7 @@
     </footer>
 
     <!-- Diszkrét verziószám a bal alsó sarokban (gyorsítótár-ellenőrzéshez) -->
-    <div style="position:fixed;left:10px;bottom:8px;z-index:180;font-size:0.72rem;font-weight:700;letter-spacing:0.06em;color:rgba(227,200,159,0.55);background:rgba(12,12,14,0.72);border:1px solid rgba(200,169,126,0.28);padding:2px 8px;border-radius:999px;pointer-events:none;" aria-label="Oldal verziószáma">v2.6.0</div>
+    <div style="position:fixed;left:10px;bottom:8px;z-index:180;font-size:0.72rem;font-weight:700;letter-spacing:0.06em;color:rgba(227,200,159,0.55);background:rgba(12,12,14,0.72);border:1px solid rgba(200,169,126,0.28);padding:2px 8px;border-radius:999px;pointer-events:none;" aria-label="Oldal verziószáma">v2.6.1</div>
 
     <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
     <script type="module">
@@ -1842,7 +1861,7 @@
                     btn.className = 'booking-day-chip ' + (!bookable ? 'is-closed-day' : 'is-open-day') + (ds === selectedDate ? ' is-selected' : '');
                     btn.innerHTML =
                         '<span>' + dayNames[d.getDay()] + '</span>' +
-                        '<strong>' + String(d.getMonth() + 1).padStart(2, '0') + '.' + String(d.getDate()).padStart(2, '0') + '.</strong>' +
+                        '<strong><span class="chip-mon">' + String(d.getMonth() + 1).padStart(2, '0') + '.</span>' + String(d.getDate()).padStart(2, '0') + '.</strong>' +
                         '<span>' + (!bookable ? 'Zárva' : 'Nyitva') + '</span>';
                     btn.addEventListener('click', function () {
                         bookDate.value = ds;

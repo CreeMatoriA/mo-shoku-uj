@@ -618,7 +618,6 @@
             0%   { transform: scale(1) translateY(0); }
             100% { transform: scale(1.07) translateY(-1.6%); }
         }
-        }
 
         .shoji-cta-row {
             display: flex;
@@ -887,10 +886,9 @@
         .card-option-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; border-radius: 10px; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08); }
         .card-option-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
         .card-option-label { font-size: 0.84rem; font-weight: 700; color: var(--text-main); }
-        .card-option-prices { display: flex; align-items: baseline; gap: 6px; }
+        .card-option-prices { display: flex; align-items: baseline; gap: 6px; flex-shrink: 0; }
         .card-option-prices .price-new { font-size: 1rem; }
         .card-price { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.2; }
-        .price-old { font-size: 0.86rem; color: var(--text-muted); text-decoration: line-through; white-space: nowrap; }
         .price-new { font-size: 1.28rem; font-weight: 800; color: var(--text-main); white-space: nowrap; }
 
         .promo-strip { margin-top: 28px; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
@@ -1135,17 +1133,17 @@
                                 <div class="form-group">
                                     <label for="book-treatment">Kezelés típusa</label>
                                     <select id="book-treatment" class="form-control" required>
-                                        <option value="Svédmasszázs – Hát / nyak / váll (30 perc) – 6 500 Ft">Svédmasszázs – Hát / nyak / váll (30 perc) — 7 500 Ft → 6 500 Ft</option>
-                                        <option value="Svédmasszázs – Teljes test (60 perc) – 11 500 Ft" selected>Svédmasszázs – Teljes test (60 perc) — 13 500 Ft → 11 500 Ft</option>
-                                        <option value="Svédmasszázs – Teljes test (90 perc) – 16 500 Ft">Svédmasszázs – Teljes test (90 perc) — 19 000 Ft → 16 500 Ft</option>
-                                        <option value="Trigger pont masszázs (30 perc) – 6 500 Ft">Trigger pont masszázs (30 perc) — 7 500 Ft → 6 500 Ft</option>
-                                        <option value="Trigger pont masszázs (60 perc) – 11 500 Ft">Trigger pont masszázs (60 perc) — 13 500 Ft → 11 500 Ft</option>
-                                        <option value="Trigger pont masszázs (90 perc) – 16 500 Ft">Trigger pont masszázs (90 perc) — 19 000 Ft → 16 500 Ft</option>
-                                        <option value="Talpreflexológia (45 perc) – 9 500 Ft">Talpreflexológia (45 perc) — 11 500 Ft → 9 500 Ft</option>
-                                        <option value="Manager / Irodai / Székes masszázs (30 perc) – 6 000 Ft">Manager / Irodai / Székes masszázs (30 perc) — 7 000 Ft → 6 000 Ft</option>
-                                        <option value="Champi – Fej- és hátmasszázs (60 perc) – 12 000 Ft">Champi – Fej- és hátmasszázs (60 perc) — 14 000 Ft → 12 000 Ft</option>
-                                        <option value="Shiatsu kezelés (60 perc) – 12 500 Ft">Shiatsu kezelés (60 perc) — 15 000 Ft → 12 500 Ft</option>
-                                        <option value="Shiatsu kezelés (90 perc) – 17 500 Ft">Shiatsu kezelés (90 perc) — 20 500 Ft → 17 500 Ft</option>
+                                        <option value="Svédmasszázs – Hát / nyak / váll (30 perc) – 6 500 Ft">Svédmasszázs – Hát / nyak / váll (30 perc) — 6 500 Ft</option>
+                                        <option value="Svédmasszázs – Teljes test (60 perc) – 11 500 Ft" selected>Svédmasszázs – Teljes test (60 perc) — 11 500 Ft</option>
+                                        <option value="Svédmasszázs – Teljes test (90 perc) – 16 500 Ft">Svédmasszázs – Teljes test (90 perc) — 16 500 Ft</option>
+                                        <option value="Trigger pont masszázs (30 perc) – 6 500 Ft">Trigger pont masszázs (30 perc) — 6 500 Ft</option>
+                                        <option value="Trigger pont masszázs (60 perc) – 11 500 Ft">Trigger pont masszázs (60 perc) — 11 500 Ft</option>
+                                        <option value="Trigger pont masszázs (90 perc) – 16 500 Ft">Trigger pont masszázs (90 perc) — 16 500 Ft</option>
+                                        <option value="Talpreflexológia (45 perc) – 9 500 Ft">Talpreflexológia (45 perc) — 9 500 Ft</option>
+                                        <option value="Manager / Irodai / Székes masszázs (30 perc) – 6 000 Ft">Manager / Irodai / Székes masszázs (30 perc) — 6 000 Ft</option>
+                                        <option value="Champi – Fej- és hátmasszázs (60 perc) – 12 000 Ft">Champi – Fej- és hátmasszázs (60 perc) — 12 000 Ft</option>
+                                        <option value="Shiatsu kezelés (60 perc) – 12 500 Ft">Shiatsu kezelés (60 perc) — 12 500 Ft</option>
+                                        <option value="Shiatsu kezelés (90 perc) – 17 500 Ft">Shiatsu kezelés (90 perc) — 17 500 Ft</option>
                                     </select>
                                     <div id="booking-treatment-note" class="booking-meta-note">60 perces kezelés — a visszaigazolás a kiválasztott órára szól.</div>
                                 </div>
@@ -1230,15 +1228,15 @@
                         <p class="card-desc">Átfogó, keringést serkentő és izomlazító kezelés a feszültség oldására, a test felfrissítésére és a teljes megújulásért.</p>
                         <div class="card-options">
                             <div class="card-option-row">
-                                <div class="card-option-info"><span class="card-option-label">Hát / nyak / váll (30 perc)</span><div class="card-option-prices"><span class="price-old">7 500 Ft</span><span class="price-new">6 500 Ft</span></div></div>
+                                <div class="card-option-info"><span class="card-option-label">Hát / nyak / váll (30 perc)</span><div class="card-option-prices"><span class="price-new">6 500 Ft</span></div></div>
                                 <button type="button" class="btn btn-lilac" data-book="Svédmasszázs – Hát / nyak / váll (30 perc) – 6 500 Ft">Foglalás</button>
                             </div>
                             <div class="card-option-row">
-                                <div class="card-option-info"><span class="card-option-label">Teljes test (60 perc)</span><div class="card-option-prices"><span class="price-old">13 500 Ft</span><span class="price-new">11 500 Ft</span></div></div>
+                                <div class="card-option-info"><span class="card-option-label">Teljes test (60 perc)</span><div class="card-option-prices"><span class="price-new">11 500 Ft</span></div></div>
                                 <button type="button" class="btn btn-lilac" data-book="Svédmasszázs – Teljes test (60 perc) – 11 500 Ft">Foglalás</button>
                             </div>
                             <div class="card-option-row">
-                                <div class="card-option-info"><span class="card-option-label">Teljes test (90 perc)</span><div class="card-option-prices"><span class="price-old">19 000 Ft</span><span class="price-new">16 500 Ft</span></div></div>
+                                <div class="card-option-info"><span class="card-option-label">Teljes test (90 perc)</span><div class="card-option-prices"><span class="price-new">16 500 Ft</span></div></div>
                                 <button type="button" class="btn btn-lilac" data-book="Svédmasszázs – Teljes test (90 perc) – 16 500 Ft">Foglalás</button>
                             </div>
                         </div>
@@ -1257,15 +1255,15 @@
                         <p class="card-desc">A feszült izomcsomók célzott oldása, hogy csökkenjen a fájdalom és helyreálljon az izmok harmóniája.</p>
                         <div class="card-options">
                             <div class="card-option-row">
-                                <div class="card-option-info"><span class="card-option-label">30 perc</span><div class="card-option-prices"><span class="price-old">7 500 Ft</span><span class="price-new">6 500 Ft</span></div></div>
+                                <div class="card-option-info"><span class="card-option-label">30 perc</span><div class="card-option-prices"><span class="price-new">6 500 Ft</span></div></div>
                                 <button type="button" class="btn btn-lilac" data-book="Trigger pont masszázs (30 perc) – 6 500 Ft">Foglalás</button>
                             </div>
                             <div class="card-option-row">
-                                <div class="card-option-info"><span class="card-option-label">60 perc</span><div class="card-option-prices"><span class="price-old">13 500 Ft</span><span class="price-new">11 500 Ft</span></div></div>
+                                <div class="card-option-info"><span class="card-option-label">60 perc</span><div class="card-option-prices"><span class="price-new">11 500 Ft</span></div></div>
                                 <button type="button" class="btn btn-lilac" data-book="Trigger pont masszázs (60 perc) – 11 500 Ft">Foglalás</button>
                             </div>
                             <div class="card-option-row">
-                                <div class="card-option-info"><span class="card-option-label">90 perc</span><div class="card-option-prices"><span class="price-old">19 000 Ft</span><span class="price-new">16 500 Ft</span></div></div>
+                                <div class="card-option-info"><span class="card-option-label">90 perc</span><div class="card-option-prices"><span class="price-new">16 500 Ft</span></div></div>
                                 <button type="button" class="btn btn-lilac" data-book="Trigger pont masszázs (90 perc) – 16 500 Ft">Foglalás</button>
                             </div>
                         </div>
@@ -1284,11 +1282,11 @@
                         <p class="card-desc">Hagyományos japán ujjnyomásos kezelés az energiaáramlás harmonizálásáért és a stressz oldásáért.</p>
                         <div class="card-options">
                             <div class="card-option-row">
-                                <div class="card-option-info"><span class="card-option-label">60 perc (alap)</span><div class="card-option-prices"><span class="price-old">15 000 Ft</span><span class="price-new">12 500 Ft</span></div></div>
+                                <div class="card-option-info"><span class="card-option-label">60 perc (alap)</span><div class="card-option-prices"><span class="price-new">12 500 Ft</span></div></div>
                                 <button type="button" class="btn btn-lilac" data-book="Shiatsu kezelés (60 perc) – 12 500 Ft">Foglalás</button>
                             </div>
                             <div class="card-option-row">
-                                <div class="card-option-info"><span class="card-option-label">90 perc (mély)</span><div class="card-option-prices"><span class="price-old">20 500 Ft</span><span class="price-new">17 500 Ft</span></div></div>
+                                <div class="card-option-info"><span class="card-option-label">90 perc (mély)</span><div class="card-option-prices"><span class="price-new">17 500 Ft</span></div></div>
                                 <button type="button" class="btn btn-lilac" data-book="Shiatsu kezelés (90 perc) – 17 500 Ft">Foglalás</button>
                             </div>
                         </div>
@@ -1306,7 +1304,7 @@
                         <h3 class="card-title">Talpreflexológia</h3>
                         <p class="card-desc">Ősi masszázsfajta, amely a talpon található reflexzónák stimulálásával segít helyreállítani a test egyensúlyát.</p>
                         <div class="card-footer">
-                            <div class="card-price"><span class="price-old">11 500 Ft</span><span class="price-new">9 500 Ft</span></div>
+                            <div class="card-price"><span class="price-new">9 500 Ft</span></div>
                             <button type="button" class="btn btn-lilac" data-book="Talpreflexológia (45 perc) – 9 500 Ft">Foglalás</button>
                         </div>
                     </div>
@@ -1323,7 +1321,7 @@
                         <h3 class="card-title">Manager / Irodai / Székes masszázs</h3>
                         <p class="card-desc">Ülőmunka okozta hát-, nyak- és vállfájdalmakra kidolgozott, gyors és hatékony megoldás.</p>
                         <div class="card-footer">
-                            <div class="card-price"><span class="price-old">7 000 Ft</span><span class="price-new">6 000 Ft</span></div>
+                            <div class="card-price"><span class="price-new">6 000 Ft</span></div>
                             <button type="button" class="btn btn-lilac" data-book="Manager / Irodai / Székes masszázs (30 perc) – 6 000 Ft">Foglalás</button>
                         </div>
                     </div>
@@ -1340,7 +1338,7 @@
                         <h3 class="card-title">Champi – Fej- és hátmasszázs</h3>
                         <p class="card-desc">Az ayurvéda ősi hagyományaira épülő, mélyreható fej- és hátmasszázs a feszültség oldására.</p>
                         <div class="card-footer">
-                            <div class="card-price"><span class="price-old">14 000 Ft</span><span class="price-new">12 000 Ft</span></div>
+                            <div class="card-price"><span class="price-new">12 000 Ft</span></div>
                             <button type="button" class="btn btn-lilac" data-book="Champi – Fej- és hátmasszázs (60 perc) – 12 000 Ft">Foglalás</button>
                         </div>
                     </div>
@@ -1535,7 +1533,7 @@
     </footer>
 
     <!-- Diszkrét verziószám a bal alsó sarokban (gyorsítótár-ellenőrzéshez) -->
-    <div style="position:fixed;left:10px;bottom:8px;z-index:180;font-size:0.72rem;font-weight:700;letter-spacing:0.06em;color:rgba(227,200,159,0.55);background:rgba(12,12,14,0.72);border:1px solid rgba(200,169,126,0.28);padding:2px 8px;border-radius:999px;pointer-events:none;" aria-label="Oldal verziószáma">v2.7.0</div>
+    <div style="position:fixed;left:10px;bottom:8px;z-index:180;font-size:0.72rem;font-weight:700;letter-spacing:0.06em;color:rgba(227,200,159,0.55);background:rgba(12,12,14,0.72);border:1px solid rgba(200,169,126,0.28);padding:2px 8px;border-radius:999px;pointer-events:none;" aria-label="Oldal verziószáma">v2.7.4</div>
 
     <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
     <script type="module">
@@ -1938,7 +1936,7 @@
             var doorOpeningVid = document.getElementById('door-opening');
             var doorClosingVid = document.getElementById('door-closing');
             var doorFallbackTimer = null;
-            var DOOR_FALLBACK_MS = 3200; // csak ha az 'ended' esemeny elmaradna
+            var DOOR_FALLBACK_MS = 3400; // csak ha az 'ended' esemeny elmaradna (klip 2,58 mp)
 
             function showDoorLayer(el, on) {
                 if (!el) return;
@@ -1949,6 +1947,17 @@
                 if (!vid) return;
                 try { vid.currentTime = 0; } catch (e) {}
                 var pr = vid.play();
+                if (pr && pr.catch) pr.catch(function () {});
+            }
+
+            /* A zart hurok koszinusz-idozitesu: a ciklus felezopontjan van az a poz,
+               amivel a csukodas video veget er. Oda ugorva nincs rangas. */
+            function resumeClosedLoopAtMatchingPose() {
+                if (!doorClosedVid) return;
+                var d = doorClosedVid.duration;
+                var t = (isFinite(d) && d > 0) ? d / 2 : 0;
+                try { doorClosedVid.currentTime = t; } catch (e) {}
+                var pr = doorClosedVid.play();
                 if (pr && pr.catch) pr.catch(function () {});
             }
 
@@ -1966,7 +1975,7 @@
                 if (doorState !== 'closing') return;
                 clearTimeout(doorFallbackTimer);
                 doorState = 'closed';
-                if (doorClosedVid) { showDoorLayer(doorClosedVid, true); playFromStart(doorClosedVid); }
+                if (doorClosedVid) { showDoorLayer(doorClosedVid, true); resumeClosedLoopAtMatchingPose(); }
                 showDoorLayer(doorOpeningVid, false);
                 setTimeout(function () { showDoorLayer(doorClosingVid, false); }, 280);
             }
@@ -2243,6 +2252,10 @@
             updateTreatmentNote();
             renderQuickCalendar();
 
+            /* Melyik datumra toltottuk fel utoljara az idopontokat.
+               Datumvaltaskor nem szabad atvinni a korabbi oravalasztast. */
+            let lastPopulatedDate = null;
+
             function populateTimes(opts) {
                 if (!bookTime || !bookDate) return;
                 const previousTime = bookTime.value;
@@ -2251,6 +2264,8 @@
 
                 const todayStr = getTodayStr();
                 const selectedDate = bookDate.value || todayStr;
+                const dateChanged = (lastPopulatedDate !== null && lastPopulatedDate !== selectedDate);
+                lastPopulatedDate = selectedDate;
                 const syncData = readSyncData();
                 const maxDays = Math.max(1, Number((syncData && syncData.maxDaysAhead) || 7) || 7);
 
@@ -2325,7 +2340,9 @@
                         setTimeStatus('Minden időpont elkelt vagy le van zárva ezen a napon.');
                     }
                 } else {
-                    const stillAvailable = Array.from(bookTime.options).some(function (o) { return o.value === previousTime; });
+                    // Datumvaltaskor a legkorabbi szabad ora legyen a kivalasztott (ez az elso opcio).
+                    const stillAvailable = !dateChanged && previousTime !== ''
+                        && Array.from(bookTime.options).some(function (o) { return o.value === previousTime; });
                     if (stillAvailable) {
                         bookTime.value = previousTime;
                     }

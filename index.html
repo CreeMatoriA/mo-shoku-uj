@@ -1071,6 +1071,73 @@
         }
 
 
+
+        /* ---- GYIK kereso-chat (teljesen bongeszo-oldali, nincs API hivas) ---- */
+        .faq-ask {
+            border: 1.5px solid var(--accent);
+            border-radius: var(--radius);
+            background: linear-gradient(160deg, #171309 0%, #0e0c08 60%, #080706 100%);
+            padding: 20px;
+            margin-bottom: 22px;
+        }
+        .faq-ask-head { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 14px; }
+        .faq-ask-head strong { color: var(--accent-bright); font-family: var(--font-serif); font-size: 1.08rem; }
+        .faq-ask-head p { margin: 3px 0 0; font-size: 0.9rem; color: var(--text-muted); }
+        .faq-ask-dot {
+            flex: 0 0 auto; width: 10px; height: 10px; margin-top: 7px;
+            border-radius: 50%; background: var(--accent-bright);
+            box-shadow: 0 0 0 4px rgba(227, 200, 159, 0.16);
+        }
+        .faq-chat {
+            max-height: 340px; overflow-y: auto; margin-bottom: 12px;
+            display: flex; flex-direction: column; gap: 10px;
+        }
+        .faq-chat:empty { display: none; }
+        .faq-bubble { max-width: 88%; padding: 11px 14px; border-radius: 14px; line-height: 1.65; font-size: 0.95rem; }
+        .faq-bubble.is-user {
+            align-self: flex-end; background: rgba(200, 169, 126, 0.18);
+            border: 1px solid var(--border-accent); color: var(--text-main);
+            border-bottom-right-radius: 4px;
+        }
+        .faq-bubble.is-bot {
+            align-self: flex-start; background: rgba(255, 255, 255, 0.045);
+            border: 1px solid var(--border); color: var(--text-muted);
+            border-bottom-left-radius: 4px;
+        }
+        .faq-bubble.is-bot .faq-bubble-q {
+            display: block; color: var(--accent-bright); font-family: var(--font-serif);
+            font-size: 1rem; margin-bottom: 7px;
+        }
+        .faq-bubble p { margin: 0 0 9px; }
+        .faq-bubble p:last-child { margin-bottom: 0; }
+        .faq-bubble ul { margin: 0 0 9px; padding-left: 19px; }
+        .faq-bubble li { margin-bottom: 6px; }
+        .faq-bubble a { color: var(--accent-bright); }
+        .faq-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+        .faq-chip {
+            background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border-accent);
+            color: var(--text-muted); border-radius: 999px; padding: 7px 13px;
+            font-size: 0.84rem; cursor: pointer; font-family: inherit;
+            transition: color 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
+        }
+        .faq-chip:hover { color: var(--accent-bright); border-color: var(--accent); background: rgba(200, 169, 126, 0.12); }
+        .faq-chip:focus-visible { outline: 2px solid var(--accent-bright); outline-offset: 2px; }
+        .faq-ask-form { display: flex; gap: 9px; }
+        .faq-ask-form input {
+            flex: 1 1 auto; min-width: 0; background: var(--bg-input);
+            border: 1px solid var(--border); border-radius: var(--radius-sm);
+            padding: 11px 13px; color: var(--text-main); font-family: inherit; font-size: 0.95rem;
+        }
+        .faq-ask-form input:focus { outline: none; border-color: var(--accent); }
+        .faq-ask-form button { flex: 0 0 auto; }
+        .faq-ask-note { margin: 11px 0 0; font-size: 0.8rem; color: var(--text-muted); opacity: 0.75; }
+        @media (max-width: 560px) {
+            .faq-ask { padding: 16px; }
+            .faq-bubble { max-width: 94%; font-size: 0.92rem; }
+            .faq-ask-form { flex-wrap: wrap; }
+            .faq-ask-form button { width: 100%; }
+        }
+
         /* ---- GYIK: lenyilo kerdesblokkok (native details/summary, nincs hozza JS) ---- */
         .faq-item { border-bottom: 1px solid var(--border-accent); }
         .faq-item:last-child { border-bottom: none; }
@@ -1616,10 +1683,28 @@
             <h2 class="section-title">Gyakran ismételt kérdések</h2>
             <p class="section-lead">Amit a vendégek a leggyakrabban kérdeznek — az első alkalomtól a fizetésig. Ha olyasmire keresel választ, ami nincs itt, írj bátran.</p>
 
+            <div class="faq-ask" id="faq-ask">
+                <div class="faq-ask-head">
+                    <span class="faq-ask-dot" aria-hidden="true"></span>
+                    <div>
+                        <strong>Kérdezz gyorsan</strong>
+                        <p>Írd be a kérdésed a saját szavaiddal, és kikeresem a választ. Ha nem találom, megadom az elérhetőségeimet.</p>
+                    </div>
+                </div>
+                <div class="faq-chat" id="faq-chat" role="log" aria-live="polite" aria-label="Kérdések és válaszok"></div>
+                <div class="faq-chips" id="faq-chips"></div>
+                <form class="faq-ask-form" id="faq-ask-form" autocomplete="off">
+                    <input type="text" id="faq-ask-input" placeholder="Pl. le kell vetkőznöm?" aria-label="Írd be a kérdésed">
+                    <button type="submit" class="btn btn-primary">Kérdezem</button>
+                </form>
+                <p class="faq-ask-note">Ez nem mesterséges intelligencia: a lenti kérdések közül keresi ki a leginkább illőt, így minden válasz pontosan az, ami itt olvasható. Egészségügyi kérdésben kérdezd az orvosodat.</p>
+            </div>
+
+
             <div class="gold-surface" style="margin-bottom:18px;">
                 <h3 class="card-title" style="color:var(--accent-bright);">Az első alkalom</h3>
 
-                <details class="faq-item">
+                <details class="faq-item" data-kw="első alkalom kezdő újonc félek izgulok tartok tőle menet folyamat zajlik várható ismerkedem próba bemutatkozás">
                     <summary>Még sosem voltam masszázson. Mire számítsak?</summary>
                     <div class="faq-answer">
                         <p>Először röviden beszélgetünk: mit szeretnél, hol érzed feszültnek magad, és van-e olyan panaszod, betegséged vagy gyógyszered, amiről tudnom kell. Ezután egyedül maradsz az átöltözéshez, felfekszel a masszázságyra, és letakarlak.</p>
@@ -1627,14 +1712,14 @@
                     </div>
                 </details>
 
-                <details class="faq-item">
+                <details class="faq-item" data-kw="érkezés késés korábban pontosan időben várakozás mikor jöjjek hamarabb perccel elkések csúszás">
                     <summary>Mennyivel érkezzek korábban?</summary>
                     <div class="faq-answer">
                         <p>5–10 perccel a lefoglalt időpont előtt. Ennyi idő kell az átöltözésre és a rövid beszélgetésre. A lefoglalt idő magának a kezelésnek az ideje, tehát ha pontosan érkezel, abból megy el a bemelegítő beszélgetés.</p>
                     </div>
                 </details>
 
-                <details class="faq-item">
+                <details class="faq-item" data-kw="vinni hozni törölköző csomag felszerelés szükséges holmi papucs váltóruha tisztálkodószer saját lepedő">
                     <summary>Mit vigyek magammal?</summary>
                     <div class="faq-answer">
                         <p>Semmit. A törölközőt és az eldobható higiéniai alátétet, takarót én biztosítom, ezek benne vannak a kezelés árában.</p>
@@ -1642,7 +1727,7 @@
                     </div>
                 </details>
 
-                <details class="faq-item">
+                <details class="faq-item" data-kw="vetkőzés levetkőzni meztelen alsónemű bugyi fehérnemű ruha takaró szemérmes kínos felöltözve pucér melltartó">
                     <summary>Le kell vetkőznöm?</summary>
                     <div class="faq-answer">
                         <p>Ahogy neked kényelmes — három változat közül választhatsz:</p>
@@ -1655,14 +1740,14 @@
                     </div>
                 </details>
 
-                <details class="faq-item">
+                <details class="faq-item" data-kw="zuhany zuhanyzás fürdés tisztálkodás mosakodás olajos hajmosás haj mos mosni mosdó fürdőszoba">
                     <summary>Tudok zuhanyozni a kezelés után?</summary>
                     <div class="faq-answer">
                         <p>Igen, a helyszínen van zuhanyzási lehetőség. Olajos kezelés után sokaknak ez a kellemesebb, főleg ha utána még dolgozni vagy társaságba mész.</p>
                     </div>
                 </details>
 
-                <details class="faq-item">
+                <details class="faq-item" data-kw="parkolás parkoló autó kocsi gépjármű megállás zóna díj behajtás tömegközlekedés metró villamos busz megközelítés">
                     <summary>Hol tudok parkolni?</summary>
                     <div class="faq-answer">
                         <p>A Hungária körút és környéke fizetős parkolási övezet, viszont <strong>időtartam-korlátozás nélküli</strong>, tehát a hosszabb kezelések idejére is nyugodtan kiváltható a jegy. A díj automatánál vagy mobilapplikációval fizethető.</p>
@@ -1674,7 +1759,7 @@
             <div class="gold-surface" style="margin-bottom:18px;">
                 <h3 class="card-title" style="color:var(--accent-bright);">Melyik kezelést válasszam?</h3>
 
-                <details class="faq-item">
+                <details class="faq-item" data-kw="választás ajánlás javaslat típus különbség svéd trigger pont shiatsu talpreflexológia champi manager székes melyiket ajánlasz">
                     <summary>Melyik masszázs való nekem?</summary>
                     <div class="faq-answer">
                         <p>Rövid útmutató:</p>
@@ -1690,7 +1775,7 @@
                     </div>
                 </details>
 
-                <details class="faq-item">
+                <details class="faq-item" data-kw="gyógymasszázs gyógyászati orvosi terápiás betegség beutaló társadalombiztosítás recept fizioterápia gyógytorna gerincsérv porckorong meggyógyít kezelés derékfájás">
                     <summary>Mi a különbség a frissítő és a gyógymasszázs között?</summary>
                     <div class="faq-answer">
                         <p>Ez fontos különbség, érdemes tisztán látni. Amit én nyújtok, az <strong>frissítő, relaxáló, közérzetjavító masszázs</strong>: a célja a lazítás, a feszültség oldása és a közérzet javítása.</p>
@@ -1699,7 +1784,7 @@
                     </div>
                 </details>
 
-                <details class="faq-item">
+                <details class="faq-item" data-kw="időtartam hossz perc hatvan kilencven ideig tart hosszú rövid">
                     <summary>Rövidebb vagy hosszabb kezelést válasszak?</summary>
                     <div class="faq-answer">
                         <p>A rövidebb kezelés egy célzott területre elég — például nyak-váll-hát, vagy láb. A hosszabb változatba kényelmesen befér a teljes test, és marad idő a makacsabb pontokon elidőzni anélkül, hogy kapkodni kellene.</p>
@@ -1707,7 +1792,7 @@
                     </div>
                 </details>
 
-                <details class="faq-item">
+                <details class="faq-item" data-kw="gyakoriság gyakran rendszeresen rendszeresség hetente havonta alkalom bérlet ismétlés visszajárni">
                     <summary>Milyen gyakran érdemes járni?</summary>
                     <div class="faq-answer">
                         <p>Attól függ, miért jössz. Ha konkrét feszültséget vagy csomót szeretnél oldani, az elején sűrűbben — hetente vagy kéthetente — érdemes, amíg a panasz enged. Utána ritkítható.</p>
@@ -1719,7 +1804,7 @@
             <div class="gold-surface" style="margin-bottom:18px;">
                 <h3 class="card-title" style="color:var(--accent-bright);">A kezelés alatt</h3>
 
-                <details class="faq-item">
+                <details class="faq-item" data-kw="fájdalom fájás fáj kellemetlen bírni tűrni elviselni kemény durva">
                     <summary>Fájni fog?</summary>
                     <div class="faq-answer">
                         <p>A jó masszázs lehet intenzív, de nem éles fájdalom. Van egy jóleső, „ez most pont ott van” érzés — ez rendben van. Az viszont nem, ha összeszorulsz, visszatartod a levegőt, vagy elrántod magad.</p>
@@ -1727,7 +1812,7 @@
                     </div>
                 </details>
 
-                <details class="faq-item">
+                <details class="faq-item" data-kw="erősség nyomás gyengébben erősebben jelzés szólni kommunikáció kényelmetlen fázom halkabban">
                     <summary>Szólhatok, ha túl erős vagy túl gyenge?</summary>
                     <div class="faq-answer">
                         <p>Nemcsak szólhatsz — kérlek is rá. Nem látom belülről, mit érzel, és az emberek tűréshatára nagyon különböző.</p>
@@ -1735,7 +1820,7 @@
                     </div>
                 </details>
 
-                <details class="faq-item">
+                <details class="faq-item" data-kw="beszélgetés beszéd csend néma hallgatás zene alszom elalszik kínos társalgás">
                     <summary>Kell beszélgetni a kezelés alatt?</summary>
                     <div class="faq-answer">
                         <p>Nem. Sokan végig csendben pihennek, mások szívesen beszélgetnek — mindkettő teljesen rendben van. A lényeget az elején megbeszéljük, utána annyit beszélünk, amennyi neked jólesik. Ha elalszol, azt jó jelnek veszem.</p>
@@ -1746,7 +1831,7 @@
             <div class="gold-surface" style="margin-bottom:18px;">
                 <h3 class="card-title" style="color:var(--accent-bright);">Előtte és utána</h3>
 
-                <details class="faq-item">
+                <details class="faq-item" data-kw="evés étkezés enni éhgyomor tele has kaja reggeli ebéd vacsora koplalás iszom kávé">
                     <summary>Ehetek a masszázs előtt?</summary>
                     <div class="faq-answer">
                         <p>Közvetlenül előtte ne. Tele hassal hason fekve kellemetlen, és a hasi területen végzett munka sem esik jól. Másfél-két órával korábban nyugodtan egyél.</p>
@@ -1754,7 +1839,7 @@
                     </div>
                 </details>
 
-                <details class="faq-item">
+                <details class="faq-item" data-kw="utána pihenés folyadék víz ivás edzés sport alkohol fürdő teendő vezetés">
                     <summary>Mit csináljak a kezelés után?</summary>
                     <div class="faq-answer">
                         <p>Igyál a szokásosnál többet a nap hátralévő részében, és ha teheted, ne rohanj azonnal tovább.</p>
@@ -1762,7 +1847,7 @@
                     </div>
                 </details>
 
-                <details class="faq-item">
+                <details class="faq-item" data-kw="izomláz másnap érzékenység utóhatás kék folt zúzódás nyomás utófájdalom sajog">
                     <summary>Miért fáj másnap az izmom?</summary>
                     <div class="faq-answer">
                         <p>Ez normális, és nem azt jelenti, hogy baj történt. Mélyebb munka után egy-két napig izomláz-szerű érzékenység léphet fel, különösen akkor, ha régen voltál masszázson, vagy ha makacs csomókon dolgoztunk. Jellemzően 24–48 óra alatt elmúlik, és a folyadék meg a mozgás segít.</p>
@@ -1774,7 +1859,7 @@
             <div class="gold-surface" style="margin-bottom:18px;">
                 <h3 class="card-title" style="color:var(--accent-bright);">Mikor ne jöjjek</h3>
 
-                <details class="faq-item">
+                <details class="faq-item" data-kw="ellenjavallat tilos nem szabad láz beteg betegség fertőzés gyulladás trombózis véralvadásgátló seb műtét daganat kockázat veszélyes visszér magas vérnyomás cukorbeteg">
                     <summary>Mikor nem javasolt a masszázs?</summary>
                     <div class="faq-answer">
                         <p>Az alapelv egyszerű: ha lázad van, fertőző betegséged, friss sérülésed vagy gyulladásod, akkor a masszázs nemcsak hatástalan, hanem árthat is. Ugyanez igaz véralvadásgátló kezelésre, trombózisra és néhány további állapotra.</p>
@@ -1782,7 +1867,7 @@
                     </div>
                 </details>
 
-                <details class="faq-item">
+                <details class="faq-item" data-kw="terhes terhesség várandós baba kismama szoptatás pocak hónapos">
                     <summary>Terhesen lehet masszázsra jönni?</summary>
                     <div class="faq-answer">
                         <p>Ezt minden esetben előre, az orvosoddal kell egyeztetni, és a kezelés típusát is hozzá kell igazítani. Terhesség alatt bizonyos technikák és testtájak kerülendők, más kezelések viszont kifejezetten jólesnek.</p>
@@ -1794,7 +1879,7 @@
             <div class="gold-surface" style="margin-bottom:18px;">
                 <h3 class="card-title" style="color:var(--accent-bright);">Kiskorú vendégek</h3>
 
-                <details class="faq-item">
+                <details class="faq-item" data-kw="gyerek gyermek kiskorú fiatal éves szülő hozzájárulás engedély kísérő tinédzser fiam lányom serdülő iskolás">
                     <summary>Jöhet a gyerekem masszázsra?</summary>
                     <div class="faq-answer">
                         <p>Igen, de kizárólag a szülő — pontosabban a törvényes képviselő — bevonásával.</p>
@@ -1806,7 +1891,7 @@
                     </div>
                 </details>
 
-                <details class="faq-item">
+                <details class="faq-item" data-kw="visszavonás abbahagyás megszakítás nem akarja sír fél gyerek meggondolja leállítás">
                     <summary>Mi van, ha a gyerek menet közben meggondolja magát?</summary>
                     <div class="faq-answer">
                         <p>Akkor abbahagyjuk, azonnal. A kezeléshez a kiskorú saját egyetértése is kell — a szülői hozzájárulás önmagában nem elég.</p>
@@ -1818,7 +1903,15 @@
             <div class="gold-surface" style="margin-bottom:0;">
                 <h3 class="card-title" style="color:var(--accent-bright);">Foglalás, fizetés, utalvány</h3>
 
-                <details class="faq-item">
+                <details class="faq-item" data-kw="ár árak mennyibe kerül költség díj összeg tarifa drága olcsó árlista">
+                    <summary>Mennyibe kerül egy kezelés?</summary>
+                    <div class="faq-answer">
+                        <p>Az aktuális árakat kezelésenként a <a href="#kezelesek" data-tab="kezelesek">Kezelések</a> oldal tartalmazza, a kezelés hosszával együtt.</p>
+                        <p>Az árak forintban értendők, és ezek a végső árak — nem jön rájuk semmilyen felár. Ha rendszeresen járnál, az 5 alkalmas bérlet alkalmanként kedvezőbb.</p>
+                    </div>
+                </details>
+
+                <details class="faq-item" data-kw="fizetés fizetni készpénz kártya bankkártya átutalás számla pénz költség előleg terminál paypal">
                     <summary>Hogyan fizethetek?</summary>
                     <div class="faq-answer">
                         <p>Jelenleg <strong>készpénzzel</strong>, a helyszínen. Bankkártyás fizetésre egyelőre nincs lehetőség, ezért kérlek, készpénzzel érkezz.</p>
@@ -1826,7 +1919,7 @@
                     </div>
                 </details>
 
-                <details class="faq-item">
+                <details class="faq-item" data-kw="lemondás lemondani módosítás átrakás halasztás időpont változtatás három óra visszamondás nem tudok jönni">
                     <summary>Hogyan mondhatom le vagy módosíthatom az időpontot?</summary>
                     <div class="faq-answer">
                         <p>Díjmentesen, legkésőbb a kezelés előtt <strong>3 órával</strong>, telefonon vagy e-mailben. Az elérhetőségeimet a visszaigazoló e-mailben és a <a href="#kapcsolat" data-tab="kapcsolat">Kapcsolat</a> oldalon is megtalálod.</p>
@@ -1834,7 +1927,7 @@
                     </div>
                 </details>
 
-                <details class="faq-item">
+                <details class="faq-item" data-kw="bérlet ajándékutalvány utalvány ajándék vásárlás érvényesség lejárat átruházható meglepetés kupon alkalmas">
                     <summary>Hogyan működik a bérlet és az ajándékutalvány?</summary>
                     <div class="faq-answer">
                         <p>Az <strong>5 alkalmas bérlet</strong> kedvezőbb, mint öt külön kezelés, és nem kell előre lefoglalnod mind az öt időpontot — az alkalmakat szabadon használod fel.</p>
@@ -1842,7 +1935,7 @@
                     </div>
                 </details>
 
-                <details class="faq-item">
+                <details class="faq-item" data-kw="cég iroda irodába munkahely helyszíni kiszállás kijön kijönnek kijöttök kijövök rendezvény csapatépítés székmasszázs kolléga vállalat céges otthon házhoz">
                     <summary>Kimentek céghez vagy rendezvényre is?</summary>
                     <div class="faq-answer">
                         <p>Igen. A Manager / irodai székes masszázs helyszíni formában is kérhető. Felöltözve, speciális masszázsszéken történik, és nem kell hozzá külön helyiség — elég egy nyugodt sarok.</p>
@@ -2006,6 +2099,177 @@
     <!-- Diszkrét verziószám a bal alsó sarokban (gyorsítótár-ellenőrzéshez) -->
 
     <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+    <!-- GYIK kereso-chat: teljesen bongeszo-oldali, nincs kulso hivas es nincs API kulcs -->
+    <script>
+    (function () {
+        var wrap = document.getElementById('faq-ask');
+        if (!wrap) return;
+        var chatEl  = document.getElementById('faq-chat');
+        var chipsEl = document.getElementById('faq-chips');
+        var formEl  = document.getElementById('faq-ask-form');
+        var inputEl = document.getElementById('faq-ask-input');
+
+        /* Ekezet- es irasjelmentes kisbetus alak: "Vetkőzés?" -> "vetkozes" */
+        function norm(s) {
+            return (s || '').toLowerCase()
+                .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+                .replace(/[^a-z0-9\s]/g, ' ')
+                .replace(/\s+/g, ' ').trim();
+        }
+
+        /* Tartalom nelkuli szavak, hogy ne ezek dontsek el a talalatot */
+        var STOP = {};
+        ('a az egy es vagy de hogy mi mit mik milyen mennyit hany hogyan hol mikor miert kell lehet van nincs nem igen '
+       + 'ha is se sem meg mar csak ez ezt azt ilyen olyan valami nekem neked en te ok be ki le fel at ra re '
+       + 'szerint utan elott kozben kerem kerlek szia sziasztok jo napot koszonom kerdes szeretnem tudni tudok tudna '
+       + 'lenne volna fogok erdekel kene kellene ott itt oda ide amit ami aki vagyok vagy majd').split(' ')
+            .forEach(function (w) { STOP[w] = 1; });
+
+        function tokens(s, keepStop) {
+            var t = norm(s).split(' ').filter(function (w) { return w.length > 1; });
+            if (keepStop) return t;
+            var f = t.filter(function (w) { return !STOP[w]; });
+            return f.length ? f : t;   /* ha minden kiszurodott, inkabb az eredetit hasznaljuk */
+        }
+
+        /* Magyar ragozas kezelese: kozos szotoere illesztunk.
+           "vetkozni" + "vetkozes" -> kozos elotag 6 karakter -> talalat.
+           Rovid szavaknal csak elotag-egyezes, hogy ne legyen vaktalalat. */
+        function tokMatch(a, b) {
+            if (a === b) return true;
+            var m = Math.min(a.length, b.length);
+            if (m <= 4) return a.indexOf(b) === 0 || b.indexOf(a) === 0;
+            var i = 0;
+            while (i < m && a.charAt(i) === b.charAt(i)) i++;
+            return i >= 5;
+        }
+
+        function hitsAny(list, q) {
+            for (var i = 0; i < list.length; i++) { if (tokMatch(q, list[i])) return true; }
+            return false;
+        }
+
+        /* Az index a DOM-bol epul: a lenti kerdesek az egyetlen forras.
+           Ha kesobb atirod valamelyik valaszt, a chat automatikusan azt fogja mondani. */
+        var INDEX = [];
+        Array.prototype.forEach.call(
+            document.querySelectorAll('#tab-gyik details.faq-item'),
+            function (d) {
+                var sum = d.querySelector('summary');
+                var ans = d.querySelector('.faq-answer');
+                if (!sum || !ans) return;
+                INDEX.push({
+                    question: sum.textContent.trim(),
+                    html: ans.innerHTML,
+                    kw: tokens(d.getAttribute('data-kw') || '', true),
+                    qt: tokens(sum.textContent),
+                    /* textContent, nem innerText: a szekcio induláskor rejtett, az innerText ures lenne */
+                    at: tokens(ans.textContent)
+                });
+            }
+        );
+
+        function search(query) {
+            var qs = tokens(query);
+            if (!qs.length) return [];
+            var out = [];
+            INDEX.forEach(function (it) {
+                var score = 0, covered = 0;
+                qs.forEach(function (q) {
+                    var w = 0;
+                    if (hitsAny(it.kw, q)) w = 6;
+                    else if (hitsAny(it.qt, q)) w = 4;
+                    else if (hitsAny(it.at, q)) w = 1;
+                    if (w) { score += w; covered++; }
+                });
+                if (score >= 4) out.push({ it: it, score: score, covered: covered });
+            });
+            out.sort(function (a, b) { return (b.score - a.score) || (b.covered - a.covered); });
+            return out;
+        }
+
+        function esc(s) {
+            return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+                            .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        function bubble(cls, html) {
+            var b = document.createElement('div');
+            b.className = 'faq-bubble ' + cls;
+            b.innerHTML = html;
+            chatEl.appendChild(b);
+            chatEl.scrollTop = chatEl.scrollHeight;
+        }
+
+        function answerWith(rec) {
+            bubble('is-bot', '<span class="faq-bubble-q">' + esc(rec.it.question) + '</span>' + rec.it.html);
+        }
+
+        function altChips(list) {
+            var row = document.createElement('div');
+            row.className = 'faq-chips';
+            row.style.marginTop = '2px';
+            list.forEach(function (r) {
+                var c = document.createElement('button');
+                c.type = 'button';
+                c.className = 'faq-chip';
+                c.textContent = r.it.question;
+                c.addEventListener('click', function () { ask(r.it.question); });
+                row.appendChild(c);
+            });
+            chatEl.appendChild(row);
+            chatEl.scrollTop = chatEl.scrollHeight;
+        }
+
+        function ask(q) {
+            q = (q || '').trim();
+            if (!q) return;
+            bubble('is-user', esc(q));
+            var res = search(q);
+
+            if (!res.length) {
+                bubble('is-bot',
+                    '<p>Erre nem találtam választ a gyakori kérdések között — lehet, hogy rosszul keresek, vagy tényleg nincs még itt.</p>' +
+                    '<p>Írj nyugodtan: <a href="mailto:info@moshokutherapy.hu">info@moshokutherapy.hu</a>, ' +
+                    'vagy hívj a <a href="tel:+36704335545">+36 70 433 5545</a> számon.</p>');
+                return;
+            }
+
+            /* Bizonytalan talalat: tobb kerdes is illik ra, inkabb valasszon a kerdezo */
+            if (res.length > 3 && res[0].score <= 6) {
+                bubble('is-bot', '<p>Erre több kérdés is illik. Melyikre gondoltál?</p>');
+                altChips(res.slice(0, 4));
+                return;
+            }
+
+            answerWith(res[0]);
+
+            var alts = res.slice(1, 3).filter(function (r) { return r.score >= res[0].score * 0.5; });
+            if (alts.length) {
+                bubble('is-bot', '<p>Ez is érdekelhet:</p>');
+                altChips(alts);
+            }
+        }
+
+        /* Indito javaslatok */
+        ['Le kell vetkőznöm?', 'Hogyan fizethetek?', 'Melyik masszázs való nekem?',
+         'Mikor ne jöjjek?', 'Jöhet a gyerekem?'].forEach(function (q) {
+            var c = document.createElement('button');
+            c.type = 'button';
+            c.className = 'faq-chip';
+            c.textContent = q;
+            c.addEventListener('click', function () { ask(q); });
+            chipsEl.appendChild(c);
+        });
+
+        formEl.addEventListener('submit', function (e) {
+            e.preventDefault();
+            ask(inputEl.value);
+            inputEl.value = '';
+        });
+    }());
+    </script>
+
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getFirestore, doc, runTransaction, onSnapshot, collection, addDoc, query, where, limit, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";

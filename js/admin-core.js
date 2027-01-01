@@ -483,6 +483,20 @@ function buildBookingDayCard(dateStr, todayStr) {
     const byTime = {};
     entries.forEach(function (e) { if (e.booking && e.booking.time) byTime[e.booking.time] = e; });
 
+    /* 90 perces kezeles = 90 perc + 30 perc pihi, vagyis ket ora.
+       A kovetkezo orat akkor is foglaltnak jeloljuk, ha nincs hozza
+       kulon automatikus blokkolo bejegyzes a rendszerben. */
+    const derivedCont = {};
+    Object.keys(byTime).forEach(function (t) {
+        const b = byTime[t].booking;
+        if (!b || isAutoBlockBooking(b)) return;
+        if (!/90\s*perc/i.test(String(b.treatment || ''))) return;
+        const h = parseInt(String(t).slice(0, 2), 10);
+        if (!isFinite(h)) return;
+        const nextT = String(h + 1).padStart(2, '0') + ':00';
+        if (!byTime[nextT]) derivedCont[nextT] = true;
+    });
+
     const closed = Boolean(state.closedDates && state.closedDates[dateStr]) &&
                    !(state.openDates && state.openDates[dateStr]);
     const d = parseLocalDate(dateStr);
@@ -504,7 +518,7 @@ function buildBookingDayCard(dateStr, todayStr) {
            nyomtalanul eltunne a kartyarol. */
         const hours = [];
         for (let h = startH; h < endH; h++) hours.push(h);
-        Object.keys(byTime).forEach(function (t) {
+        Object.keys(byTime).concat(Object.keys(derivedCont)).forEach(function (t) {
             const bh = parseInt(String(t).slice(0, 2), 10);
             if (isFinite(bh) && hours.indexOf(bh) === -1) hours.push(bh);
         });
@@ -525,6 +539,10 @@ function buildBookingDayCard(dateStr, todayStr) {
                     (lab.what ? '<small>' + escapeHtml(lab.what) + '</small>' : '') +
                     (outside ? '<small>nyitvatartáson kívül</small>' : '') +
                     '</span></button>';
+            } else if (derivedCont[t]) {
+                if (!outside) takenCount++;
+                rowsHtml += '<div class="bk-slot is-cont"><span class="bk-time">' + t + '</span>' +
+                    '<span class="bk-who">a 90 perces kezelés folytatása</span></div>';
             } else {
                 rowsHtml += '<div class="bk-slot is-free"><span class="bk-time">' + t + '</span>' +
                     '<span class="bk-who">szabad</span></div>';
@@ -532,6 +550,9 @@ function buildBookingDayCard(dateStr, todayStr) {
         });
     }
 
+    const bookable = isDateBookable(dateStr, todayStr);
+    const future = !closed && !bookable && diffDaysLocal(dateStr, todayStr) > 0;
+    if (future) card.classList.add('is-notyet');
     const hoursLabel = closed ? 'zárva' : (win.start + ' – ' + win.end + (win.isCustom ? ' (egyedi)' : ''));
     card.innerHTML =
         '<header class="bk-head">' +
@@ -540,7 +561,8 @@ function buildBookingDayCard(dateStr, todayStr) {
             '<span class="bk-hours">' + escapeHtml(hoursLabel) + '</span>' +
         '</header>' +
         '<div class="bk-slots">' + rowsHtml + '</div>' +
-        (totalSlots ? '<footer class="bk-foot">' + takenCount + ' / ' + totalSlots + ' óra foglalt</footer>' : '');
+        (totalSlots ? '<footer class="bk-foot">' + takenCount + ' / ' + totalSlots + ' óra foglalt' +
+            (future ? ' · még nem foglalható' : '') + '</footer>' : '');
 
     card.querySelectorAll('.bk-slot[data-key]').forEach(function (btn) {
         btn.addEventListener('click', function () { openDetailModal(btn.getAttribute('data-key')); });
@@ -560,11 +582,11 @@ function renderBookingsTab() {
     if (pastBox) pastBox.innerHTML = '';
 
     const todayStr = getTodayStr();
-    const maxDays = Math.max(1, Number((state.settings && state.settings.maxDaysAhead) || 7) || 7);
-
-    // A foglalhato idoszak napjai: matol a 7 napos ablak vegeig
+    // Mindig 8 napkartya latszik (teli 4x2 racs), fuggetlenul attol,
+    // hogy a foglalhato ablak eppen hany napos.
+    const BK_CARD_DAYS = 8;
     const windowDates = [];
-    for (let i = 0; i < maxDays; i++) windowDates.push(shiftDate(todayStr, i));
+    for (let i = 0; i < BK_CARD_DAYS; i++) windowDates.push(shiftDate(todayStr, i));
 
     // Minden mas nap, amin van foglalás (jellemzoen a mult) - kulon, lenyithatoan
     const otherDates = [];

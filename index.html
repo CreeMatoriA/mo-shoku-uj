@@ -349,6 +349,38 @@
         .consent-label a { color: var(--accent-bright); text-decoration: underline; }
         .consent-group .consent-label { text-transform: none; letter-spacing: normal; font-weight: 400; font-size: 0.88rem; }
 
+        /* JELENLEG NINCS HASZNALATBAN - keszen all, ha bevezetjuk a lemondasi dijat.
+           Akkor a foglalasi urlapra vissza kell tenni a .cancel-notice dobozt sajat
+           jelolonegyzettel (#book-cancel-consent), mert a Ptk. 6:78. § (2)-(3) szerint
+           az ilyen kikotes csak kulon tajekoztatas utani kifejezett elfogadassal valik
+           a szerzodes reszeve -- es ez a tajekoztatas nem lehet csak az ASZF-ben. */
+        .cancel-notice {
+            margin-top: 14px;
+            padding: 13px 15px;
+            border: 1px solid rgba(217, 165, 32, 0.55);
+            border-left-width: 4px;
+            border-radius: 12px;
+            background: rgba(217, 165, 32, 0.10);
+        }
+        .cancel-notice-title {
+            font-size: 0.74rem;
+            letter-spacing: 0.13em;
+            text-transform: uppercase;
+            font-weight: 800;
+            color: #e8c264;
+            margin-bottom: 7px;
+        }
+        .cancel-notice-text {
+            font-size: 0.87rem;
+            line-height: 1.55;
+            color: var(--text-main);
+            margin-bottom: 11px;
+        }
+        .cancel-notice .consent-label {
+            text-transform: none; letter-spacing: normal;
+            font-weight: 600; font-size: 0.87rem;
+        }
+
         .booking-meta-note {
             margin-top: 6px;
             font-size: 0.82rem;
@@ -1038,6 +1070,58 @@
             box-shadow: 0 20px 44px rgba(0, 0, 0, 0.72), 0 0 26px rgba(200, 169, 126, 0.1);
         }
 
+
+        /* ---- GYIK: lenyilo kerdesblokkok (native details/summary, nincs hozza JS) ---- */
+        .faq-item { border-bottom: 1px solid var(--border-accent); }
+        .faq-item:last-child { border-bottom: none; }
+        .faq-item > summary {
+            cursor: pointer;
+            list-style: none;
+            padding: 15px 36px 15px 0;
+            position: relative;
+            font-family: var(--font-serif);
+            font-size: 1.03rem;
+            line-height: 1.45;
+            color: var(--text-main);
+            transition: color 0.2s ease;
+        }
+        .faq-item > summary::-webkit-details-marker { display: none; }
+        .faq-item > summary:hover,
+        .faq-item[open] > summary { color: var(--accent-bright); }
+        .faq-item > summary:focus-visible {
+            outline: 2px solid var(--accent-bright);
+            outline-offset: 3px;
+            border-radius: 4px;
+        }
+        /* Nyil: lefele mutat zarva, felfele nyitva */
+        .faq-item > summary::after {
+            content: "";
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            width: 9px;
+            height: 9px;
+            border-right: 2px solid var(--accent);
+            border-bottom: 2px solid var(--accent);
+            transform: translateY(-70%) rotate(45deg);
+            transition: transform 0.25s ease;
+        }
+        .faq-item[open] > summary::after { transform: translateY(-25%) rotate(225deg); }
+        .faq-answer {
+            padding: 0 36px 18px 0;
+            color: var(--text-muted);
+            line-height: 1.72;
+        }
+        .faq-answer p { margin: 0 0 11px; }
+        .faq-answer p:last-child { margin-bottom: 0; }
+        .faq-answer ul { margin: 0 0 11px; padding-left: 20px; }
+        .faq-answer li { margin-bottom: 7px; }
+        .faq-answer a { color: var(--accent-bright); }
+        @media (max-width: 560px) {
+            .faq-item > summary { font-size: 0.97rem; padding-right: 30px; }
+            .faq-answer { padding-right: 0; }
+        }
+
         .site-footer {
             border-top: 1px solid var(--border);
             padding: 24px 16px;
@@ -1181,7 +1265,7 @@
                                 </div>
 
 <div class="form-group consent-group">
-                                    <label class="consent-label"><input type="checkbox" id="book-consent" required> Elolvastam és elfogadom az <a href="#tab-adatvedelem" data-tab="adatvedelem">adatkezelési tájékoztatóban</a> foglalt feltételeket.</label>
+                                    <label class="consent-label"><input type="checkbox" id="book-consent" required> Elolvastam és elfogadom az <a href="#tab-aszf" data-tab="aszf">Általános Szerződési Feltételeket</a> és az <a href="#tab-adatvedelem" data-tab="adatvedelem">adatkezelési tájékoztatót</a>.</label>
                                 </div>
 
                                 <button type="submit" id="booking-submit-btn" class="btn btn-primary" style="width: 100%; margin-top: 6px;">Foglalás elküldése</button>
@@ -1480,12 +1564,13 @@
                         <p>• <strong>Metró:</strong> M2 (Puskás Ferenc Stadion — kb. 6–8 perc séta)</p>
                         <p>• <strong>Busz:</strong> 5, 7, 7E, 108E, 110, 112, 133E</p>
                         <p>• <strong>Troli:</strong> 75, 77, 80</p>
-                        <p style="margin-top:6px;"><strong style="color:var(--accent-bright);">Parkolás:</strong> A környező mellékutcákban (Zugló, XIV. kerület) fizetős parkolási zóna van érvényben hétköznapokon; a környéken általában könnyen található parkolóhely.</p>
+                        <p style="margin-top:6px;"><strong style="color:var(--accent-bright);">Parkolás:</strong> A Hungária körút és környéke Zugló (XIV. kerület) fizetős parkolási övezetébe tartozik. A díj a parkolójegy-automatánál vagy mobilapplikációval fizethető. Ez <strong>időtartam-korlátozás nélküli</strong> terület, tehát a hosszabb kezelések idejére is kiváltható a jegy. A mindenkori díjköteles időszakot és díjakat a <a href="https://www.zugloiparkolas.hu" target="_blank" rel="noopener noreferrer" style="color:var(--accent-bright);">zugloiparkolas.hu</a> oldalon érdemes ellenőrizni.</p>
                     </div>
                     <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px;">
                         <a href="tel:+36704335545" class="btn btn-primary">Hívás most</a>
                         <a href="https://maps.google.com/?q=1143+Budapest,+Hung%C3%A1ria+k%C3%B6r%C3%BAt+35" target="_blank" rel="noopener noreferrer" class="btn btn-outline">Útvonaltervezés</a>
                     </div>
+                    <p style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border); font-size:0.9rem; color:var(--text-muted);">Mielőtt írsz: a leggyakoribb kérdésekre — öltözés, érkezés, fizetés, ellenjavallatok — a <a href="#gyik" data-tab="gyik" style="color:var(--accent-bright);">Gyakran ismételt kérdések</a> oldalon készen áll a válasz.</p>
                 </div>
                 <iframe
                     class="map-frame"
@@ -1526,10 +1611,395 @@
                 </div>
             </div>
         </section>
+
+        <section id="tab-gyik" class="page-section hidden">
+            <h2 class="section-title">Gyakran ismételt kérdések</h2>
+            <p class="section-lead">Amit a vendégek a leggyakrabban kérdeznek — az első alkalomtól a fizetésig. Ha olyasmire keresel választ, ami nincs itt, írj bátran.</p>
+
+            <div class="gold-surface" style="margin-bottom:18px;">
+                <h3 class="card-title" style="color:var(--accent-bright);">Az első alkalom</h3>
+
+                <details class="faq-item">
+                    <summary>Még sosem voltam masszázson. Mire számítsak?</summary>
+                    <div class="faq-answer">
+                        <p>Először röviden beszélgetünk: mit szeretnél, hol érzed feszültnek magad, és van-e olyan panaszod, betegséged vagy gyógyszered, amiről tudnom kell. Ezután egyedül maradsz az átöltözéshez, felfekszel a masszázságyra, és letakarlak.</p>
+                        <p>A kezelés alatt mindig csak azt a testrészt hajtom le, amelyiken éppen dolgozom — a többi végig takarva marad. A végén kapsz néhány percet, hogy nyugodtan felkelj, mert a hirtelen felállás szédülést okozhat.</p>
+                    </div>
+                </details>
+
+                <details class="faq-item">
+                    <summary>Mennyivel érkezzek korábban?</summary>
+                    <div class="faq-answer">
+                        <p>5–10 perccel a lefoglalt időpont előtt. Ennyi idő kell az átöltözésre és a rövid beszélgetésre. A lefoglalt idő magának a kezelésnek az ideje, tehát ha pontosan érkezel, abból megy el a bemelegítő beszélgetés.</p>
+                    </div>
+                </details>
+
+                <details class="faq-item">
+                    <summary>Mit vigyek magammal?</summary>
+                    <div class="faq-answer">
+                        <p>Semmit. A törölközőt és az eldobható higiéniai alátétet, takarót én biztosítom, ezek benne vannak a kezelés árában.</p>
+                        <p>Egy dolgot érdemes előre végiggondolni: a Champi fej- és hátmasszázsnál olaj kerül a hajba és a fejbőrbe, ezért azt jobb úgy időzíteni, hogy utána hajat tudj mosni. Helyben van erre lehetőség.</p>
+                    </div>
+                </details>
+
+                <details class="faq-item">
+                    <summary>Le kell vetkőznöm?</summary>
+                    <div class="faq-answer">
+                        <p>Ahogy neked kényelmes — három változat közül választhatsz:</p>
+                        <ul>
+                            <li><strong>Levetkőzve</strong> fehérneműre vagy anélkül. Ilyenkor végig letakarlak, és csak a dolgozott területet hajtom le.</li>
+                            <li><strong>Fehérneműben</strong>, ha úgy nyugodtabb vagy.</li>
+                            <li><strong>Felöltözve</strong>: a Manager / irodai székes masszázs és a Shiatsu kifejezetten ruhán keresztül történik.</li>
+                        </ul>
+                        <p>Olyan testrész sosem marad fedetlenül, amelyiken éppen nem dolgozom. Ha bármikor kényelmetlenül érzed magad, szólj.</p>
+                    </div>
+                </details>
+
+                <details class="faq-item">
+                    <summary>Tudok zuhanyozni a kezelés után?</summary>
+                    <div class="faq-answer">
+                        <p>Igen, a helyszínen van zuhanyzási lehetőség. Olajos kezelés után sokaknak ez a kellemesebb, főleg ha utána még dolgozni vagy társaságba mész.</p>
+                    </div>
+                </details>
+
+                <details class="faq-item">
+                    <summary>Hol tudok parkolni?</summary>
+                    <div class="faq-answer">
+                        <p>A Hungária körút és környéke fizetős parkolási övezet, viszont <strong>időtartam-korlátozás nélküli</strong>, tehát a hosszabb kezelések idejére is nyugodtan kiváltható a jegy. A díj automatánál vagy mobilapplikációval fizethető.</p>
+                        <p>A pontos díjakat, a díjköteles időszakot és a tömegközlekedési lehetőségeket a <a href="#kapcsolat" data-tab="kapcsolat">Kapcsolat</a> oldalon gyűjtöttem össze. Ha elakadsz, hívj, és segítek.</p>
+                    </div>
+                </details>
+            </div>
+
+            <div class="gold-surface" style="margin-bottom:18px;">
+                <h3 class="card-title" style="color:var(--accent-bright);">Melyik kezelést válasszam?</h3>
+
+                <details class="faq-item">
+                    <summary>Melyik masszázs való nekem?</summary>
+                    <div class="faq-answer">
+                        <p>Rövid útmutató:</p>
+                        <ul>
+                            <li><strong>Svédmasszázs</strong> — általános lazítás, keringésélénkítés. Ha most ismerkedsz a masszázzsal, ez a legjobb első választás.</li>
+                            <li><strong>Trigger pont masszázs</strong> — ha konkrét, kitapintható csomó, görcs vagy kisugárzó feszülés van, jellemzően nyakban, vállban, hátban.</li>
+                            <li><strong>Shiatsu</strong> — ruhán keresztüli, nyomásos technika. Ha nem szeretnél olajos lenni, vagy a test egészére szeretnél ráhangolódni.</li>
+                            <li><strong>Talpreflexológia</strong> — ha egész nap állsz vagy jársz, vagy ha úgy szeretnél lazítani, hogy a hátadhoz nem nyúlnak hozzá.</li>
+                            <li><strong>Manager / irodai / székes masszázs</strong> — rövid, felöltözve, széken: nyak, váll, hát, kar. Ülőmunkához és céges helyszínre.</li>
+                            <li><strong>Champi fej- és hátmasszázs</strong> — fejbőr, nyak, váll, hát. Fejfájásra, szemfáradtságra, képernyő előtt töltött napokra.</li>
+                        </ul>
+                        <p>Ha bizonytalan vagy, írd meg, mi a panaszod, és ajánlok — ez nem kerül semmibe.</p>
+                    </div>
+                </details>
+
+                <details class="faq-item">
+                    <summary>Mi a különbség a frissítő és a gyógymasszázs között?</summary>
+                    <div class="faq-answer">
+                        <p>Ez fontos különbség, érdemes tisztán látni. Amit én nyújtok, az <strong>frissítő, relaxáló, közérzetjavító masszázs</strong>: a célja a lazítás, a feszültség oldása és a közérzet javítása.</p>
+                        <p>Ez <strong>nem gyógyászati tevékenység</strong> — nem gyógyít betegséget, és nem helyettesíti az orvosi vizsgálatot, a gyógytornát vagy a fizioterápiát. A gyógymasszázs ezzel szemben orvosi javaslatra, diagnózis alapján végzett egészségügyi ellátás.</p>
+                        <p>Ha konkrét betegséged, sérülésed vagy tartós fájdalmad van, először orvoshoz fordulj. Utána szívesen dolgozom veled, ha a kezelés belefér abba, amit ő mondott.</p>
+                    </div>
+                </details>
+
+                <details class="faq-item">
+                    <summary>Rövidebb vagy hosszabb kezelést válasszak?</summary>
+                    <div class="faq-answer">
+                        <p>A rövidebb kezelés egy célzott területre elég — például nyak-váll-hát, vagy láb. A hosszabb változatba kényelmesen befér a teljes test, és marad idő a makacsabb pontokon elidőzni anélkül, hogy kapkodni kellene.</p>
+                        <p>Ha először jössz, a rövidebb jó kezdés: kiderül, hogyan reagálsz rá. Az egyes kezelések elérhető hosszát és árát a <a href="#kezelesek" data-tab="kezelesek">Kezelések</a> oldalon találod.</p>
+                    </div>
+                </details>
+
+                <details class="faq-item">
+                    <summary>Milyen gyakran érdemes járni?</summary>
+                    <div class="faq-answer">
+                        <p>Attól függ, miért jössz. Ha konkrét feszültséget vagy csomót szeretnél oldani, az elején sűrűbben — hetente vagy kéthetente — érdemes, amíg a panasz enged. Utána ritkítható.</p>
+                        <p>Karbantartásra, ülőmunka mellett a havi egy alkalom jellemzően jól működik. Egyszeri alkalom is jólesik, csak a hatása rövidebb ideig tart. Ha rendszeresen járnál, az <strong>5 alkalmas bérlet</strong> kedvezőbb, mint az öt külön kezelés.</p>
+                    </div>
+                </details>
+            </div>
+
+            <div class="gold-surface" style="margin-bottom:18px;">
+                <h3 class="card-title" style="color:var(--accent-bright);">A kezelés alatt</h3>
+
+                <details class="faq-item">
+                    <summary>Fájni fog?</summary>
+                    <div class="faq-answer">
+                        <p>A jó masszázs lehet intenzív, de nem éles fájdalom. Van egy jóleső, „ez most pont ott van” érzés — ez rendben van. Az viszont nem, ha összeszorulsz, visszatartod a levegőt, vagy elrántod magad.</p>
+                        <p>A fájdalom nem a hatékonyság mércéje. A védekező izom nem enged el, úgyhogy ha túl erős, azzal nem jobb, hanem rosszabb lesz az eredmény. Szólj, és azonnal lazítok rajta.</p>
+                    </div>
+                </details>
+
+                <details class="faq-item">
+                    <summary>Szólhatok, ha túl erős vagy túl gyenge?</summary>
+                    <div class="faq-answer">
+                        <p>Nemcsak szólhatsz — kérlek is rá. Nem látom belülről, mit érzel, és az emberek tűréshatára nagyon különböző.</p>
+                        <p>Bármikor mondhatod, hogy erősebben, gyengébben, ne ezt a területet, fázom, vagy hogy kényelmetlen a fekvés. Ez nem sértés, hanem információ, amiből jobb kezelés lesz.</p>
+                    </div>
+                </details>
+
+                <details class="faq-item">
+                    <summary>Kell beszélgetni a kezelés alatt?</summary>
+                    <div class="faq-answer">
+                        <p>Nem. Sokan végig csendben pihennek, mások szívesen beszélgetnek — mindkettő teljesen rendben van. A lényeget az elején megbeszéljük, utána annyit beszélünk, amennyi neked jólesik. Ha elalszol, azt jó jelnek veszem.</p>
+                    </div>
+                </details>
+            </div>
+
+            <div class="gold-surface" style="margin-bottom:18px;">
+                <h3 class="card-title" style="color:var(--accent-bright);">Előtte és utána</h3>
+
+                <details class="faq-item">
+                    <summary>Ehetek a masszázs előtt?</summary>
+                    <div class="faq-answer">
+                        <p>Közvetlenül előtte ne. Tele hassal hason fekve kellemetlen, és a hasi területen végzett munka sem esik jól. Másfél-két órával korábban nyugodtan egyél.</p>
+                        <p>Éhesen se gyere viszont, mert az szédülést, gyengeséget okozhat. Egy könnyű nassolás nagyjából egy órával a kezelés előtt a legjobb megoldás.</p>
+                    </div>
+                </details>
+
+                <details class="faq-item">
+                    <summary>Mit csináljak a kezelés után?</summary>
+                    <div class="faq-answer">
+                        <p>Igyál a szokásosnál többet a nap hátralévő részében, és ha teheted, ne rohanj azonnal tovább.</p>
+                        <p>Erős edzést aznapra ne tervezz — a séta viszont kifejezetten jót tesz. Alkoholt aznap érdemes kerülni: a masszázs után élénkebb a keringésed, és hamarabb megérzed a hatását. Egy meleg fürdő vagy zuhany szintén jólesik.</p>
+                    </div>
+                </details>
+
+                <details class="faq-item">
+                    <summary>Miért fáj másnap az izmom?</summary>
+                    <div class="faq-answer">
+                        <p>Ez normális, és nem azt jelenti, hogy baj történt. Mélyebb munka után egy-két napig izomláz-szerű érzékenység léphet fel, különösen akkor, ha régen voltál masszázson, vagy ha makacs csomókon dolgoztunk. Jellemzően 24–48 óra alatt elmúlik, és a folyadék meg a mozgás segít.</p>
+                        <p>Ha viszont éles, szúró fájdalmat érzel, vagy egy hétnél tovább tart, az már nem ebbe a körbe tartozik: szólj nekem, és fordulj orvoshoz.</p>
+                    </div>
+                </details>
+            </div>
+
+            <div class="gold-surface" style="margin-bottom:18px;">
+                <h3 class="card-title" style="color:var(--accent-bright);">Mikor ne jöjjek</h3>
+
+                <details class="faq-item">
+                    <summary>Mikor nem javasolt a masszázs?</summary>
+                    <div class="faq-answer">
+                        <p>Az alapelv egyszerű: ha lázad van, fertőző betegséged, friss sérülésed vagy gyulladásod, akkor a masszázs nemcsak hatástalan, hanem árthat is. Ugyanez igaz véralvadásgátló kezelésre, trombózisra és néhány további állapotra.</p>
+                        <p>A teljes felsorolást a <a href="#hazirend" data-tab="hazirend">Házirend</a> oldalon találod — kérlek, foglalás előtt fusd át. Ha bizonytalan vagy, kérdezd meg az orvosodat, vagy írj nekem előtte, és megbeszéljük.</p>
+                    </div>
+                </details>
+
+                <details class="faq-item">
+                    <summary>Terhesen lehet masszázsra jönni?</summary>
+                    <div class="faq-answer">
+                        <p>Ezt minden esetben előre, az orvosoddal kell egyeztetni, és a kezelés típusát is hozzá kell igazítani. Terhesség alatt bizonyos technikák és testtájak kerülendők, más kezelések viszont kifejezetten jólesnek.</p>
+                        <p>Kérlek, ne foglalj vakon: írj vagy hívj, és megbeszéljük, mi fér bele.</p>
+                    </div>
+                </details>
+            </div>
+
+            <div class="gold-surface" style="margin-bottom:18px;">
+                <h3 class="card-title" style="color:var(--accent-bright);">Kiskorú vendégek</h3>
+
+                <details class="faq-item">
+                    <summary>Jöhet a gyerekem masszázsra?</summary>
+                    <div class="faq-answer">
+                        <p>Igen, de kizárólag a szülő — pontosabban a törvényes képviselő — bevonásával.</p>
+                        <ul>
+                            <li><strong>14 év alatt:</strong> a foglalást a szülő teszi meg, és a kezelés végig felnőtt kísérő jelenlétében zajlik. Ez lehet a szülő, vagy az általa megnevezett nagykorú.</li>
+                            <li><strong>14 és 18 év között:</strong> a szülő előzetes, igazolható hozzájárulása szükséges. Ezt a legegyszerűbb e-mailben megadni, így marad nyoma.</li>
+                        </ul>
+                        <p>Bármely életkorban előírhatom, hogy felnőtt kísérő legyen jelen. A gyerek egészségi állapotáról a szülő köteles tájékoztatni, ugyanúgy, ahogy a felnőtt vendégek magukról.</p>
+                    </div>
+                </details>
+
+                <details class="faq-item">
+                    <summary>Mi van, ha a gyerek menet közben meggondolja magát?</summary>
+                    <div class="faq-answer">
+                        <p>Akkor abbahagyjuk, azonnal. A kezeléshez a kiskorú saját egyetértése is kell — a szülői hozzájárulás önmagában nem elég.</p>
+                        <p>Ezt az egyetértést bármikor, indokolás nélkül visszavonhatja, és ilyenkor a kezelést megszakítom. Ezt a gyerekkel a kezelés elején meg is beszélem, hogy tudja: bármikor szólhat.</p>
+                    </div>
+                </details>
+            </div>
+
+            <div class="gold-surface" style="margin-bottom:0;">
+                <h3 class="card-title" style="color:var(--accent-bright);">Foglalás, fizetés, utalvány</h3>
+
+                <details class="faq-item">
+                    <summary>Hogyan fizethetek?</summary>
+                    <div class="faq-answer">
+                        <p>Jelenleg <strong>készpénzzel</strong>, a helyszínen. Bankkártyás fizetésre egyelőre nincs lehetőség, ezért kérlek, készpénzzel érkezz.</p>
+                        <p>A foglaláskor nem kérek előleget, és online fizetésre sincs mód — a weboldalon csak az időpontot rögzíted.</p>
+                    </div>
+                </details>
+
+                <details class="faq-item">
+                    <summary>Hogyan mondhatom le vagy módosíthatom az időpontot?</summary>
+                    <div class="faq-answer">
+                        <p>Díjmentesen, legkésőbb a kezelés előtt <strong>3 órával</strong>, telefonon vagy e-mailben. Az elérhetőségeimet a visszaigazoló e-mailben és a <a href="#kapcsolat" data-tab="kapcsolat">Kapcsolat</a> oldalon is megtalálod.</p>
+                        <p>Ha ennél későn derül ki, hogy nem tudsz jönni, akkor is szólj nyugodtan — jobb tudni róla, mint üresen várni.</p>
+                    </div>
+                </details>
+
+                <details class="faq-item">
+                    <summary>Hogyan működik a bérlet és az ajándékutalvány?</summary>
+                    <div class="faq-answer">
+                        <p>Az <strong>5 alkalmas bérlet</strong> kedvezőbb, mint öt külön kezelés, és nem kell előre lefoglalnod mind az öt időpontot — az alkalmakat szabadon használod fel.</p>
+                        <p>Az <strong>ajándékutalvány</strong> a vásárlástól számított 6 hónapig érvényes, és átruházható: nem baj, ha végül más váltja be. Mindkettőt a <a href="#kapcsolat" data-tab="kapcsolat">Kapcsolat</a> oldalon keresztül tudod igényelni.</p>
+                    </div>
+                </details>
+
+                <details class="faq-item">
+                    <summary>Kimentek céghez vagy rendezvényre is?</summary>
+                    <div class="faq-answer">
+                        <p>Igen. A Manager / irodai székes masszázs helyszíni formában is kérhető. Felöltözve, speciális masszázsszéken történik, és nem kell hozzá külön helyiség — elég egy nyugodt sarok.</p>
+                        <p>Cégeknél tipikusan több munkatárs kap egymás után rövidebb kezelést. Az ellátási területről, a kiszállásról és a minimális megrendelésről a <a href="#kapcsolat" data-tab="kapcsolat">Kapcsolat</a> oldalon keresztül egyeztetünk.</p>
+                    </div>
+                </details>
+            </div>
+
+        </section>
+
+        <section id="tab-aszf" class="page-section hidden">
+            <h2 class="section-title">Általános Szerződési Feltételek</h2>
+            <p class="section-lead">Hatályos: 2027. január 1-jétől. Az ÁSZF a Polgári Törvénykönyv 6:77. §-a szerinti általános szerződési feltétel, amelyet a Vendég az időpontfoglalással fogad el.</p>
+
+            <div class="gold-surface" style="margin-bottom:18px;">
+                <h3 class="card-title" style="color:var(--accent-bright);">1. Az ÁSZF hatálya és elfogadása</h3>
+                <p>1.1. Jelen Általános Szerződési Feltételek (a továbbiakban: ÁSZF) a Szolgáltató által nyújtott masszázs- és közérzetjavító szolgáltatásokra, valamint a moshokutherapy.hu weboldalon keresztül kezdeményezett időpontfoglalásra vonatkoznak.</p>
+                <p>1.2. A Vendég az időpontfoglalás elküldésével kijelenti, hogy az ÁSZF tartalmát megismerte, és azt magára nézve kötelezőnek fogadja el. Az ÁSZF a foglalás előtt a weboldalon bármikor elolvasható, és kérésre e-mailben is megküldjük.</p>
+                <p>1.3. A Szolgáltató nem egészségügyi szolgáltató. A kezelések közérzetjavító, relaxációs és izomlazító célúak, nem minősülnek gyógyászati tevékenységnek, gyógyulást nem garantálnak, és nem helyettesítik az orvosi vizsgálatot vagy kezelést.</p>
+            </div>
+
+            <div class="gold-surface" style="margin-bottom:18px;">
+                <h3 class="card-title" style="color:var(--accent-bright);">2. A Szolgáltató adatai</h3>
+                <p><strong>Szolgáltató:</strong> Gábor Attila Csaba</p>
+                <p><strong>Székhely / a szolgáltatás helye:</strong> 1143 Budapest, Hungária körút 35.</p>
+                <p><strong>Nyilvántartási szám / adószám:</strong> <mark class="todo">[kitöltendő: adószám vagy vállalkozói igazolvány száma]</mark></p>
+                <p><strong>E-mail:</strong> <a href="mailto:info@moshokutherapy.hu" style="color:var(--accent-bright);">info@moshokutherapy.hu</a> &nbsp;·&nbsp; <strong>Telefon:</strong> <a href="tel:+36704335545" style="color:var(--accent-bright);">+36 70 433 5545</a></p>
+                <p><strong>Tárhely-szolgáltató:</strong> <mark class="todo">[kitöltendő: a weboldalt üzemeltető szolgáltató neve és címe]</mark></p>
+                <p><strong>A szerződés nyelve:</strong> magyar. A szerződés nem minősül írásba foglalt szerződésnek, azt a Szolgáltató elektronikus formában tárolja, és utólag nem hozzáférhető, nem iktatott.</p>
+            </div>
+
+            <div class="gold-surface" style="margin-bottom:18px;">
+                <h3 class="card-title" style="color:var(--accent-bright);">3. Az időpontfoglalás és a szerződés létrejötte</h3>
+                <p>3.1. A Vendég a weboldalon a kezelés és az időpont kiválasztásával, a neve, telefonszáma és e-mail címe megadásával, valamint a kötelező nyilatkozatok elfogadásával kezdeményezi a foglalást.</p>
+                <p>3.2. A foglalás a Szolgáltató visszaigazolásával jön létre. A visszaigazolás e-mailben érkezik a megadott címre. Ameddig a visszaigazolás nem érkezik meg, a Vendég nem kötött.</p>
+                <p>3.3. Foglalási díj és előleg nincs, regisztráció nem szükséges. A fizetés a kezelés helyszínén történik. A weboldalon online fizetésre nincs lehetőség.</p>
+                <p>3.4. Időpont a foglalási rendszerben a következő hét napra kérhető. Ezen túli időpontot telefonon vagy e-mailben lehet egyeztetni.</p>
+                <p>3.5. A Vendég köteles valós adatokat megadni. A hibásan megadott elérhetőségből eredő következményekért a Szolgáltató nem felel.</p>
+                <p>3.6. A Szolgáltató fenntartja a jogot, hogy a foglalást indokolt esetben visszautasítsa vagy módosítsa; ilyenkor a Vendéget haladéktalanul értesíti, és új időpontot ajánl fel.</p>
+            </div>
+
+            <div class="gold-surface" style="margin-bottom:18px;">
+                <h3 class="card-title" style="color:var(--accent-bright);">4. Árak, fizetés és számlázás</h3>
+                <p>4.1. A kezelések mindenkori árát a weboldal Kezelések oldala tartalmazza. Az árak forintban értendők, és a végső fogyasztói árak.</p>
+                <p>4.2. A bevezető árak visszavonásig érvényesek. Az árváltozás a már visszaigazolt foglalásokat nem érinti.</p>
+                <p>4.3. A fizetés a kezelés után, a helyszínen történik. Az elfogadott fizetési módokról a Szolgáltató a helyszínen és kérésre előzetesen is tájékoztat.</p>
+                <p>4.4. A Szolgáltató a szolgáltatásról a jogszabályoknak megfelelő bizonylatot (nyugtát vagy számlát) állít ki. Számlaigényt a Vendég legkésőbb a fizetéskor jelezhet, a számlázási adatok megadásával.</p>
+            </div>
+
+            <div class="gold-surface" style="margin-bottom:18px;">
+                <h3 class="card-title" style="color:var(--accent-bright);">5. Lemondás, módosítás és meg nem jelenés</h3>
+                <p>5.1. A foglalás <strong>díjmentesen lemondható vagy módosítható legkésőbb a kezelés kezdete előtt 3 órával</strong>, telefonon vagy e-mailben.</p>
+                <p>5.2. Ha a Vendég a kezelésen nem tud megjelenni, kérjük, a lehető legkorábban jelezze. A Szolgáltató a késedelmes lemondásért és a meg nem jelenésért jelenleg <strong>díjat nem számít fel</strong>, a felszabaduló időpont azonban így más Vendég számára elérhetővé válik.</p>
+                <p>5.3. A Vendég késése a kezelés idejéből levonódik, a kezelés díja nem csökken. 20 percet meghaladó késés esetén a Szolgáltató a kezelést meg nem jelenésnek tekintheti.</p>
+                <p>5.4. Ha a kezelés a Szolgáltató érdekkörében felmerült okból marad el, a Vendéget semmilyen fizetési kötelezettség nem terheli, és a Szolgáltató új időpontot ajánl fel.</p>
+            </div>
+
+            <div class="gold-surface" style="margin-bottom:18px;">
+                <h3 class="card-title" style="color:var(--accent-bright);">6. A Vendég egészségügyi tájékoztatási kötelezettsége</h3>
+                <p>6.1. A Vendég köteles a kezelés megkezdése előtt <strong>szóban</strong> tájékoztatni a Szolgáltatót minden olyan egészségügyi állapotról, betegségről, sérülésről, allergiáról, gyógyszerszedésről vagy várandósságról, amely a masszázs biztonságos elvégzését befolyásolhatja.</p>
+                <p>6.2. <strong>Kérjük, hogy egészségügyi adatot, diagnózist vagy betegségre utaló információt ne küldj e-mailben vagy írásos üzenetben.</strong> Ezek különleges személyes adatnak minősülnek. A foglalási űrlap ilyen adatot nem kér és nem is tárol; a Szolgáltató az egészségi állapotot kizárólag a kezelés előtti szóbeli egyeztetés keretében ismeri meg, és azt a foglalási rendszerben nem rögzíti.</p>
+                <p>6.3. A kizáró okok (kontraindikációk) felsorolását a weboldal Házirend oldala tartalmazza. A Vendég felelőssége, hogy ezeket a foglalás előtt áttekintse.</p>
+                <p>6.4. Várandósság esetén a Szolgáltató a kezelést csak panaszmentes terhességnél és kizárólag a kezelőorvos jóváhagyásával vállalja; az első trimeszterben, valamint a várható szülés előtti utolsó hónapban a kezelést nem végzi el.</p>
+                <p>6.5. A tájékoztatás elmulasztásából vagy valótlan tájékoztatásból eredő következményekért a Szolgáltató nem vállal felelősséget.</p>
+                <p>6.6. Ha a Vendég állapota a kezelés alatt romlik, vagy fájdalmat érez, azt köteles azonnal jelezni; a Szolgáltató ilyenkor a kezelést megszakítja.</p>
+            </div>
+
+            <div class="gold-surface" style="margin-bottom:18px;">
+                <h3 class="card-title" style="color:var(--accent-bright);">7. Kiskorú vendégek</h3>
+                <p>7.1. A Szolgáltató kiskorú Vendég részére kizárólag a törvényes képviselő előzetes bevonásával nyújt szolgáltatást.</p>
+                <p>7.2. <strong>14 éven aluli</strong> kiskorú esetén a foglalást a törvényes képviselő teszi meg, és a kezelés alatt a kiskorút a törvényes képviselő vagy az általa megnevezett nagykorú kísérő végig kíséri.</p>
+                <p>7.3. <strong>14 és 18 év közötti</strong> kiskorú esetén a törvényes képviselő előzetes, igazolható hozzájárulása szükséges. A Szolgáltató bármely kiskorú esetén előírhatja nagykorú kísérő jelenlétét.</p>
+                <p>7.4. A kezeléshez a kiskorú saját egyetértése is szükséges. Ezt a kiskorú bármikor, indokolás nélkül visszavonhatja, és a kezelést ilyenkor azonnal megszakítjuk.</p>
+                <p>7.5. A kiskorú egészségi állapotáról a törvényes képviselő köteles tájékoztatást adni a 6. pont szerint.</p>
+            </div>
+
+            <div class="gold-surface" style="margin-bottom:18px;">
+                <h3 class="card-title" style="color:var(--accent-bright);">8. Magatartási, higiéniai és etikai szabályok</h3>
+                <p>8.1. A Szolgáltató kizárólag szakmai, közérzetjavító masszázst nyújt. Bármilyen szexuális tartalmú kérés, célzás vagy viselkedés esetén a kezelést azonnal megszakítja, és a teljes díj felszámításra kerül.</p>
+                <p>8.2. A Szolgáltató megtagadhatja vagy megszakíthatja a kezelést ittas vagy bódult állapotban érkező Vendég, fertőző betegség gyanúja, illetve a higiéniai feltételek hiánya esetén.</p>
+                <p>8.3. A Vendég köteles a kezelésre tiszta, ápolt állapotban érkezni, és a helyszínen a Szolgáltató higiéniai és biztonsági utasításait követni.</p>
+                <p>8.4. <strong>A kezelőhelyiségben hang-, kép- és videofelvétel készítése kizárólag minden érintett előzetes, kifejezett hozzájárulásával megengedett.</strong></p>
+                <p>8.5. A Vendég köteles megtéríteni azt a kárt, amelyet a Szolgáltató berendezéseiben vagy eszközeiben szándékosan vagy felróható magatartásával okoz.</p>
+                <p>8.6. A Szolgáltató a kezelés helyszínére bevitt értéktárgyakért felelősséget nem vállal, és azok őrzését nem vállalja.</p>
+            </div>
+
+            <div class="gold-surface" style="margin-bottom:18px;">
+                <h3 class="card-title" style="color:var(--accent-bright);">9. Külső helyszíni és céges megrendelések (székmasszázs)</h3>
+                <p>9.1. A Szolgáltató székmasszázst és irodai masszázst külső helyszínen, a Megrendelő által biztosított helyiségben is nyújt, előzetes egyeztetés alapján.</p>
+                <p>9.2. A külső helyszíni szolgáltatás feltételeit (időtartam, létszám, díjazás, kiszállás) a felek egyedileg, előzetesen rögzítik. Eltérés esetén az egyedi megállapodás megelőzi jelen ÁSZF-et.</p>
+                <p>9.3. <strong>Ellátási terület és kiszállási díj:</strong> <mark class="todo">[kitöltendő: mely településeken vállaltok kiszállást, és mennyi a kiszállási díj]</mark></p>
+                <p>9.4. <strong>Minimális megrendelés:</strong> <mark class="todo">[kitöltendő: pl. minimális időtartam vagy létszám külső helyszínen]</mark></p>
+                <p>9.5. A Megrendelő köteles a kezeléshez alkalmas, nyugodt, tiszta és fűtött helyiséget biztosítani, megfelelő méretben a masszázsszék felállításához.</p>
+                <p>9.6. Külső helyszíni megrendelés lemondása legkésőbb a megbeszélt időpont előtt 24 órával, írásban lehetséges. Ennél későbbi lemondás esetén a Szolgáltató a már felmerült, igazolt költségeit érvényesítheti.</p>
+                <p>9.7. A Szolgáltató a Megrendelő helyiségében bekövetkezett, nem a Szolgáltató tevékenységéből eredő károkért nem felel. A külső helyszín munkavédelmi és biztonsági megfelelőségéért a Megrendelő felel.</p>
+                <p>9.8. A kezelésben részt vevő személyekre jelen ÁSZF 6., 7. és 8. pontja ugyanúgy vonatkozik.</p>
+            </div>
+
+            <div class="gold-surface" style="margin-bottom:18px;">
+                <h3 class="card-title" style="color:var(--accent-bright);">10. Ajándékutalvány és bérlet</h3>
+                <p>10.1. Az ajándékutalvány és a bérlet kizárólag a helyszínen vásárolható meg; a weboldalon online vásárlásra nincs lehetőség.</p>
+                <p>10.2. <strong>Az ajándékutalvány és a bérlet a kiállítástól számított 6 hónapig érvényes.</strong> A pontos lejárati dátum magán az utalványon, illetve a bérleten szerepel.</p>
+                <p>10.3. A lejárt utalvány és bérlet nem váltható be, és az érvényességi idő nem hosszabbítható meg. Kérjük, a lejárat előtt időben foglalj időpontot.</p>
+                <p>10.4. Az utalvány és a bérlet készpénzre nem váltható, részösszegben nem fizethető vissza, és a fel nem használt érték nem téríthető meg.</p>
+                <p>10.5. Az utalvány bemutatóra szól, a rajta szereplő egyedi kód alapján kerül beváltásra. Egy kód csak egyszer használható fel.</p>
+                <p>10.6. Az utalvány vagy bérlet felhasználásához is időpontfoglalás szükséges, és arra jelen ÁSZF lemondási szabályai ugyanúgy vonatkoznak.</p>
+                <p>10.7. Az elveszett vagy megrongálódott utalványt a Szolgáltató nem pótolja, kivéve, ha annak egyedi azonosítója alapján az érvényessége egyértelműen megállapítható.</p>
+            </div>
+
+            <div class="gold-surface" style="margin-bottom:18px;">
+                <h3 class="card-title" style="color:var(--accent-bright);">11. Elállási és felmondási jog</h3>
+                <p>11.1. A weboldalon keresztül kezdeményezett időpontfoglalás meghatározott időpontra szóló, szabadidős tevékenységhez kapcsolódó szolgáltatásra irányul. A fogyasztó és a vállalkozás közötti szerződések részletes szabályairól szóló 45/2014. (II. 26.) Korm. rendelet alapján az ilyen szolgáltatás esetén a fogyasztót a tizennégy napos elállási jog nem illeti meg.</p>
+                <p>11.2. Ez nem érinti a Vendég jogát arra, hogy a foglalást az 5. pont szerint díjmentesen lemondja.</p>
+                <p>11.3. A helyszínen vásárolt ajándékutalványra és bérletre az elállási jog nem vonatkozik, mert azok megvásárlása nem távollévők között kötött szerződés keretében történik.</p>
+            </div>
+
+            <div class="gold-surface" style="margin-bottom:18px;">
+                <h3 class="card-title" style="color:var(--accent-bright);">12. Felelősség és vis maior</h3>
+                <p>12.1. A Szolgáltató a szolgáltatást a tőle elvárható gondossággal, a szakmai szabályok szerint nyújtja.</p>
+                <p>12.2. A Szolgáltató nem felel azért a kárért, amely a Vendég hiányos vagy valótlan egészségügyi tájékoztatásából ered.</p>
+                <p>12.3. <strong>Vis maior:</strong> egyik fél sem felel a szerződés teljesítésének elmaradásáért, ha azt rajta kívül álló, elháríthatatlan ok idézte elő — így különösen természeti csapás, tűz, áram- vagy közműkimaradás, hatósági korlátozás, járvány, valamint <strong>a Szolgáltató váratlan betegsége vagy balesete</strong>.</p>
+                <p>12.4. Vis maior esetén a felek elsődlegesen új időpontban állapodnak meg. Ha ez nem lehetséges, vagy a Vendég nem kéri, az esetlegesen előre kifizetett, fel nem használt díjat a Szolgáltató visszatéríti.</p>
+                <p>12.5. A weboldal vagy a foglalási rendszer átmeneti üzemzavaráért a Szolgáltató nem vállal felelősséget; ilyenkor az időpont telefonon vagy e-mailben egyeztethető.</p>
+                <p>12.6. Jelen pont nem korlátozza a Szolgáltató felelősségét a szándékosan okozott, valamint az emberi életet, testi épséget vagy egészséget megkárosító szerződésszegésért.</p>
+            </div>
+
+            <div class="gold-surface" style="margin-bottom:18px;">
+                <h3 class="card-title" style="color:var(--accent-bright);">13. Adatkezelés</h3>
+                <p>13.1. A személyes adatok kezelésének részleteit a weboldal <a href="#tab-adatvedelem" data-tab="adatvedelem" style="color:var(--accent-bright);">Impresszum &amp; adatkezelés</a> oldalán található adatkezelési tájékoztató tartalmazza.</p>
+                <p>13.2. A foglaláshoz megadott adatok kezelésének jogalapja a szerződés teljesítése. Az adatkezelési tájékoztató elfogadása a foglalás feltétele.</p>
+                <p>13.3. A Szolgáltató egészségügyi adatot a foglalási rendszerben nem rögzít; lásd a 6.2. pontot.</p>
+            </div>
+
+            <div class="gold-surface" style="margin-bottom:18px;">
+                <h3 class="card-title" style="color:var(--accent-bright);">14. Panaszkezelés és vitarendezés</h3>
+                <p>14.1. A Vendég panaszát szóban a helyszínen, írásban az info@moshokutherapy.hu címen vagy a +36 70 433 5545 telefonszámon terjesztheti elő.</p>
+                <p>14.2. A Szolgáltató az írásbeli panaszt a beérkezéstől számított <strong>30 napon belül</strong> írásban, érdemben megválaszolja, és elutasítás esetén a választ megindokolja.</p>
+                <p>14.3. A panasz elutasítása esetén a Szolgáltató tájékoztatja a Vendéget arról, hogy panaszával mely hatóság vagy békéltető testület eljárását kezdeményezheti.</p>
+                <p>14.4. <strong>Fogyasztóvédelmi hatóság:</strong> a Vendég lakóhelye szerint illetékes fővárosi vagy vármegyei kormányhivatal.</p>
+                <p>14.5. <strong>Békéltető testület:</strong> a fogyasztói jogvita bírósági eljáráson kívüli rendezése érdekében a Vendég a lakóhelye vagy tartózkodási helye szerinti békéltető testülethez fordulhat. A Szolgáltató székhelye szerint illetékes a <strong>Budapesti Békéltető Testület</strong> (1016 Budapest, Krisztina krt. 99., telefon: 06-1-488-2131, e-mail: bekelteto.testulet@bkik.hu). A békéltető testületekről bővebb tájékoztatás: <a href="https://bekeltetes.hu" target="_blank" rel="noopener" style="color:var(--accent-bright);">bekeltetes.hu</a>.</p>
+                <p>14.6. <strong>Alávetési nyilatkozat:</strong> a Szolgáltató a békéltető testületnél általános alávetési nyilatkozatot nem tett, az eljárásban azonban együttműködik.</p>
+                <p>14.7. A felek a jogvitáikat elsődlegesen békés úton rendezik. Ennek eredménytelensége esetén a hatáskörrel és illetékességgel rendelkező magyar bíróság jár el.</p>
+            </div>
+
+            <div class="gold-surface" style="margin-bottom:0;">
+                <h3 class="card-title" style="color:var(--accent-bright);">15. Az ÁSZF módosítása és záró rendelkezések</h3>
+                <p>15.1. A Szolgáltató jogosult az ÁSZF-et egyoldalúan módosítani. A módosításról a weboldalon történő közzététellel tájékoztat, a hatálybalépés előtt legalább 8 nappal.</p>
+                <p>15.2. A már visszaigazolt foglalásokra a foglalás időpontjában hatályos ÁSZF az irányadó.</p>
+                <p>15.3. A jelen ÁSZF-ben nem szabályozott kérdésekben a Polgári Törvénykönyvről szóló 2013. évi V. törvény, az elektronikus kereskedelmi szolgáltatásokról szóló 2001. évi CVIII. törvény, a fogyasztóvédelemről szóló 1997. évi CLV. törvény, valamint a 45/2014. (II. 26.) Korm. rendelet rendelkezései irányadók.</p>
+                <p>15.4. Ha az ÁSZF valamely rendelkezése érvénytelennek bizonyul, az a többi rendelkezés érvényességét nem érinti.</p>
+            </div>
+
+        </section>
     </main>
 
     <footer class="site-footer">
-        <p class="footer-links"><a href="#tab-adatvedelem" data-tab="adatvedelem">Impresszum &amp; adatkezelés</a></p>
+        <p class="footer-links"><a href="#tab-gyik" data-tab="gyik">GYIK</a> &nbsp;·&nbsp; <a href="#tab-aszf" data-tab="aszf">Általános Szerződési Feltételek</a> &nbsp;·&nbsp; <a href="#tab-adatvedelem" data-tab="adatvedelem">Impresszum &amp; adatkezelés</a></p>
         <p>&copy; 2026 Mo Shoku Therapy • 1143 Budapest, Hungária körút 35.</p>
     </footer>
 

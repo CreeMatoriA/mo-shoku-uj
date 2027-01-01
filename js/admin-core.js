@@ -151,7 +151,7 @@ function createDefaultState() {
             weekendClose: '16:00',
             maxDaysAhead: '7',
             duration: '60',
-            cancelHours: '3',
+            cancelHours: '3',   // fix ertek, az adminban nem allithato
             cancelTemplate: DEFAULT_CANCEL_TEMPLATE
         }
     };
@@ -730,12 +730,10 @@ function loadSettingsForm() {
     const emailEl = document.getElementById('set-email');
     const phoneEl = document.getElementById('set-phone');
     const durEl = document.getElementById('set-duration');
-    const cancelHoursEl = document.getElementById('set-cancel-hours');
     const cancelTplEl = document.getElementById('set-cancel-template');
     if (emailEl) emailEl.value = state.settings.email || '';
     if (phoneEl) phoneEl.value = state.settings.phone || '';
     if (durEl) durEl.value = state.settings.duration || '60';
-    if (cancelHoursEl) cancelHoursEl.value = state.settings.cancelHours || '3';
     if (cancelTplEl) cancelTplEl.value = state.settings.cancelTemplate || DEFAULT_CANCEL_TEMPLATE;
 }
 
@@ -1097,7 +1095,6 @@ document.addEventListener('DOMContentLoaded', function () {
             state.settings.email = document.getElementById('set-email').value.trim();
             state.settings.phone = document.getElementById('set-phone').value.trim();
             state.settings.duration = document.getElementById('set-duration').value;
-            state.settings.cancelHours = document.getElementById('set-cancel-hours').value;
             state.settings.cancelTemplate = document.getElementById('set-cancel-template').value.trim();
             const ok = saveState();
             const fb = document.getElementById('settings-saved-msg');

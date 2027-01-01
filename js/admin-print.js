@@ -318,12 +318,17 @@ function getSelectedPrintQty(prefix) {
     return Math.max(0, Math.min(200, Number(sel.value) || 0));
 }
 
+function isBizCardIncluded() {
+    const cb = document.getElementById('print-include-bizcard');
+    return Boolean(cb && cb.checked);
+}
+
 function updatePrintPackageSummary() {
     const summaryEl = document.getElementById('print-package-summary');
     if (!summaryEl) return;
     const qPass = getSelectedPrintQty('print-qty-pass');
     const qVoucher = getSelectedPrintQty('print-qty-voucher');
-    const qBiz = getSelectedPrintQty('print-qty-bizcard');
+    const qBiz = isBizCardIncluded() ? 1 : 0;
     if (!qPass && !qVoucher && !qBiz) {
         summaryEl.textContent = 'Jelenleg 0 db van kijelölve — válassz darabszámot a ZIP generáláshoz.';
         return;
@@ -331,7 +336,7 @@ function updatePrintPackageSummary() {
     const parts = [];
     if (qPass > 0) parts.push(qPass + ' db bérlet (+ hátlap)');
     if (qVoucher > 0) parts.push(qVoucher + ' db utalvány (+ hátlap)');
-    if (qBiz > 0) parts.push(qBiz + ' db névjegy (+ hátlap)');
+    if (qBiz > 0) parts.push('névjegy elő- és hátlap');
     summaryEl.textContent = 'Csomag tartalma: ' + parts.join(', ') + ' (300 DPI PNG ZIP).';
 }
 
@@ -357,7 +362,10 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 
-    ['print-qty-pass', 'print-qty-voucher', 'print-qty-bizcard'].forEach(function (prefix) {
+    const bizCb = document.getElementById('print-include-bizcard');
+    if (bizCb) bizCb.addEventListener('change', updatePrintPackageSummary);
+
+    ['print-qty-pass', 'print-qty-voucher'].forEach(function (prefix) {
         const sel = document.getElementById(prefix + '-select');
         const cust = document.getElementById(prefix + '-custom');
         if (sel) {
@@ -463,17 +471,23 @@ document.addEventListener('DOMContentLoaded', function () {
         printGenerateAllBtn.addEventListener('click', async function () {
             const qtyPass = getSelectedPrintQty('print-qty-pass');
             const qtyVoucher = getSelectedPrintQty('print-qty-voucher');
-            const qtyBiz = getSelectedPrintQty('print-qty-bizcard');
+            const includeBiz = isBizCardIncluded();
             const vVal = '60 perces masszázs';
             const fb = document.getElementById('print-feedback');
 
-            if (!qtyPass && !qtyVoucher && !qtyBiz) {
+            if (!qtyPass && !qtyVoucher && !includeBiz) {
                 emitPrintFeedback(fb, false, 'Válassz legalább 1 darabot valamelyikből!');
                 return;
             }
 
             if (typeof window.JSZip !== 'function') {
-                emitPrintFeedback(fb, false, 'A ZIP csomagoló még nem töltődött be — frissítsd az oldalt és próbáld újra!');
+                emitPrintFeedback(fb, false, 'A ZIP csomagoló (JSZip) nem töltődött be — frissítsd az oldalt és próbáld újra!');
+                return;
+            }
+
+            // A berlet es az utalvany QR-kodot tartalmaz, ahhoz kell a qrcode konyvtar.
+            if ((qtyPass || qtyVoucher) && typeof window.qrcode !== 'function') {
+                emitPrintFeedback(fb, false, 'A QR-kód könyvtár nem töltődött be — frissítsd az oldalt és próbáld újra!');
                 return;
             }
 
@@ -543,16 +557,16 @@ document.addEventListener('DOMContentLoaded', function () {
                     }
                 }
 
-                if (qtyBiz > 0) {
+                // A nevjegyen nincs egyedi azonosito, ezert EGYETLEN fajl megy a csomagba.
+                // A peldanyszamot a nyomdanal kell megadni.
+                if (includeBiz) {
                     const bizCardCanvas = document.getElementById('bizcard-canvas');
-                    const bizFolder = zip.folder('nevjegykartyak-85x55mm');
                     drawBizCardCanvas();
                     if (bizCardCanvas) {
+                        const bizFolder = zip.folder('nevjegykartyak-85x55mm');
                         const bizBase64 = bizCardCanvas.toDataURL('image/png').split(',')[1];
-                        for (let k = 0; k < qtyBiz; k++) {
-                            bizFolder.file('moshoku-nevjegykartya-' + String(k + 1).padStart(3, '0') + '-85x55mm-300dpi.png', bizBase64, { base64: true });
-                            totalFiles++;
-                        }
+                        bizFolder.file('moshoku-nevjegykartya-85x55mm-300dpi.png', bizBase64, { base64: true });
+                        totalFiles++;
                     }
                 }
 
@@ -565,7 +579,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     backFolder.file('moshoku-hatoldal-utalvany-148x105mm-300dpi.png', renderBacksideBase64(1748, 1240, 'WWW.MOSHOKUTHERAPY.HU  •  +36 70 433 5545'), { base64: true });
                     totalFiles++;
                 }
-                if (qtyBiz > 0) {
+                if (includeBiz) {
                     backFolder.file('moshoku-hatoldal-nevjegy-85x55mm-300dpi.png', renderBacksideBase64(1004, 650, 'WWW.MOSHOKUTHERAPY.HU'), { base64: true });
                     totalFiles++;
                 }
@@ -590,7 +604,8 @@ document.addEventListener('DOMContentLoaded', function () {
                 emitPrintFeedback(fb, true, 'Kész! Letöltődött a moshoku-nyomdai-csomag-' + getTodayStr() + '.zip (' + totalFiles + ' db 300 DPI PNG, külön mappákba rendezve).');
             } catch (err) {
                 console.warn('ZIP generálási hiba:', err);
-                emitPrintFeedback(fb, false, 'Hiba történt a ZIP csomag készítésekor. Próbáld meg kisebb darabszámmal!');
+                const reason = (err && (err.message || err.name)) ? String(err.message || err.name) : 'ismeretlen hiba';
+                emitPrintFeedback(fb, false, 'Hiba a ZIP csomag készítésekor: ' + reason + ' — ha nagy darabszámmal próbálkoztál, csökkentsd.');
             } finally {
                 printGenerateAllBtn.disabled = false;
             }
